@@ -28,6 +28,7 @@ import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.InformationBaggage
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -134,11 +135,7 @@ fun ResumeCard(
                     )
                 }
             }
-            HorizontalDivider(
-                thickness = AppDimensions.secondaryBorderWidth,
-                color = Palette.silverGray,
-                modifier = Modifier.padding(vertical = AppSpacing.p8)
-            )
+            Separator()
             Column(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {
@@ -154,11 +151,7 @@ fun ResumeCard(
                 }
             }
             if (seat != null) {
-                HorizontalDivider(
-                    thickness = AppDimensions.secondaryBorderWidth,
-                    color = Palette.silverGray,
-                    modifier = Modifier.padding(vertical = AppSpacing.p8)
-                )
+                Separator()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
