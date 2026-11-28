@@ -2,7 +2,9 @@ package com.carlostcdev.ilicitanairlines.ui.sections
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,9 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
@@ -85,30 +89,89 @@ fun SelectSeatCard(
                     fontWeight = FontWeight.Medium
                 )
                 AppButton(
-                    "Seleccionar asiento",
+                    stringResource(R.string.select_seat),
                     onClick = onSelectSeat
                 )
                 AppButton(
-                    "Asiento aleatorio",
+                    stringResource(R.string.select_random_seat),
                     onClick = onSelectRandomSeat,
                     buttonType = AppButtonType.SECONDARY
                 )
             } else {
-                Text(
-                    text = stringResource(R.string.seat_selected_description, seatSelected),
-                    fontSize = AppTextSizes.t14,
-                    fontWeight = FontWeight.Medium
-                )
-                Text(
-                    text = stringResource(R.string.class_selected_description, classSelected),
-                    fontSize = AppTextSizes.t14,
-                    fontWeight = FontWeight.Medium
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(AppShapes.b10)
+                        .background(Palette.primary)
+                        .border(AppDimensions.primaryBorderWidth, Palette.primary, AppShapes.b10),
+                    verticalArrangement = Arrangement.spacedBy(AppDimensions.primaryBorderWidth)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.seat_selected_description),
+                            color = Palette.white,
+                            fontSize = AppTextSizes.t18,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .padding(start = AppSpacing.p8)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .background(Palette.white)
+                                .padding(vertical = AppSpacing.p12, horizontal = AppSpacing.p16),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = seatSelected,
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t18,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.class_selected_description),
+                            color = Palette.white,
+                            fontSize = AppTextSizes.t18,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .weight(1.4f)
+                                .padding(start = AppSpacing.p8)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .background(Palette.white)
+                                .padding(vertical = AppSpacing.p12, horizontal = AppSpacing.p16),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = classSelected.uppercase(Locale.ROOT),
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t18,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
                 ActionButton(
-                    text = "Eliminar asiento seleccionado",
+                    text = stringResource(R.string.delete_selected_seat),
                     icon = R.drawable.ic_delete,
                     onClick = onDeleteSeat,
-                    actionButtonType = ActionButtonType.SECONDARY,
+                    actionButtonType = ActionButtonType.WARNING,
                     enabled = seatSelected.isNotEmpty() && classSelected.isNotEmpty()
                 )
             }
