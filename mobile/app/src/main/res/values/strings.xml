@@ -27,4 +27,6 @@
     <string name="select_seat">Seleccionar asiento</string>
     <string name="select_random_seat">Asiento aleatorio</string>
     <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
+
+    <string name="seat">Asiento</string>
 </resources>
