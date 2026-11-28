@@ -136,7 +136,7 @@ fun ResumeCard(
             }
             HorizontalDivider(
                 thickness = AppDimensions.secondaryBorderWidth,
-                color = Palette.lightGray,
+                color = Palette.silverGray,
                 modifier = Modifier.padding(vertical = AppSpacing.p8)
             )
             Column(
@@ -156,7 +156,7 @@ fun ResumeCard(
             if (seat != null) {
                 HorizontalDivider(
                     thickness = AppDimensions.secondaryBorderWidth,
-                    color = Palette.lightGray,
+                    color = Palette.silverGray,
                     modifier = Modifier.padding(vertical = AppSpacing.p8)
                 )
                 Row(
