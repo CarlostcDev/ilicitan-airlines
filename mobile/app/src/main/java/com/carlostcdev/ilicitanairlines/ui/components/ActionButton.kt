@@ -58,6 +58,13 @@ fun ActionButton(
             disabledContainerColor = Palette.transparentBlack,
             disabledContentColor = Palette.white
         )
+        ActionButtonType.WARNING -> ButtonDefaults.buttonColors(
+            containerColor = Palette.error,
+            contentColor = Palette.white,
+            disabledContainerColor = Palette.transparentError,
+            disabledContentColor = Palette.white
+
+        )
     }
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
@@ -100,7 +107,7 @@ private fun ActionButtonPreview() {
         ) {
             ActionButton(
                 text = "Realizar check-in",
-                icon = R.drawable.ic_edit,
+                icon = R.drawable.ic_flight_ticket,
                 actionButtonType = ActionButtonType.PRIMARY,
                 onClick = {}
             )
@@ -119,6 +126,12 @@ private fun ActionButtonPreview() {
             ActionButton(
                 text = "Realizar check-in",
                 icon = R.drawable.ic_edit,
+                actionButtonType = ActionButtonType.WARNING,
+                onClick = {}
+            )
+            ActionButton(
+                text = "Realizar check-in",
+                icon = R.drawable.ic_flight_ticket,
                 actionButtonType = ActionButtonType.PRIMARY,
                 enabled = false,
                 onClick = {}

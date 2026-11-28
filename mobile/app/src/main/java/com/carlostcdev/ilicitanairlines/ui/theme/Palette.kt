@@ -18,5 +18,6 @@ object Palette {
     val warn = Color(0xFFDE4103)
     val transparentGreen = Color(0x6600803E)
     val transparentBlack = Color(0x66000000)
+    val transparentError = Color(0x66CC0000)
     val transparent = Color(0x00000000)
 }

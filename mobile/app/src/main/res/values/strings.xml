@@ -21,4 +21,6 @@
     <string name="baggage_dimensions_weight">%1$dcm x %2$dcm x %3$dcm · %4$.0fkg</string>
     <string name="section_title">De %1$s a %2$s</string>
     <string name="free">Gratis</string>
+    <string name="seat_selected_description">Asiento seleccionado: %1$s</string>
+    <string name="class_selected_description">Clase seleccionada: %1$s</string>
 </resources>
