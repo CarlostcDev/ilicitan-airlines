@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
@@ -45,8 +46,8 @@ fun SelectSeatCard(
     onSelectSeat: () -> Unit,
     onSelectRandomSeat: () -> Unit,
     onDeleteSeat: () -> Unit,
-    seatSelected: String?,
-    classSelected: String?,
+    seatSelected: Seat?,
+    isRandomSeat: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -82,7 +83,7 @@ fun SelectSeatCard(
                     fontWeight = FontWeight.Bold
                 )
             }
-            if (seatSelected == null || classSelected == null) {
+            if (seatSelected == null && !isRandomSeat) {
                 Text(
                     text = description,
                     fontSize = AppTextSizes.t14,
@@ -128,7 +129,7 @@ fun SelectSeatCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = seatSelected,
+                                text = seatSelected?.value ?: stringResource(R.string.random),
                                 color = Palette.black,
                                 fontSize = AppTextSizes.t18,
                                 fontWeight = FontWeight.Medium,
@@ -158,7 +159,7 @@ fun SelectSeatCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = classSelected.uppercase(Locale.ROOT),
+                                text = (seatSelected?.cabinClass ?: "ECONOMY").uppercase(Locale.ROOT),
                                 color = Palette.black,
                                 fontSize = AppTextSizes.t18,
                                 fontWeight = FontWeight.Medium,
@@ -171,8 +172,7 @@ fun SelectSeatCard(
                     text = stringResource(R.string.delete_selected_seat),
                     icon = R.drawable.ic_delete,
                     onClick = onDeleteSeat,
-                    actionButtonType = ActionButtonType.WARNING,
-                    enabled = seatSelected.isNotEmpty() && classSelected.isNotEmpty()
+                    actionButtonType = ActionButtonType.WARNING
                 )
             }
         }
@@ -194,8 +194,7 @@ private fun SelectSeatCardPreview() {
                 description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.",
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
-                seatSelected = "47A",
-                classSelected = "Economy",
+                seatSelected = Seat(flightSeatId = 1L, number = 47, letter = 'A', cabinClass = "ECONOMY"),
                 onDeleteSeat = {}
             )
             SelectSeatCard(
@@ -206,8 +205,18 @@ private fun SelectSeatCardPreview() {
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
                 seatSelected = null,
-                classSelected = null,
                 onDeleteSeat = {}
+            )
+            SelectSeatCard(
+                icon = R.drawable.ic_flight_land,
+                originIataCode = "HND",
+                destinationIataCode = "MAD",
+                description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.",
+                onSelectSeat = {},
+                onSelectRandomSeat = {},
+                seatSelected = null,
+                onDeleteSeat = {},
+                isRandomSeat = true
             )
         }
     }

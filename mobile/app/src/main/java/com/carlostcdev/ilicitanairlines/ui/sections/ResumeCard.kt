@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -150,28 +149,30 @@ fun ResumeCard(
                     )
                 }
             }
-            if (seat != null) {
-                Separator()
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_seat),
-                        contentDescription = null,
-                        tint = Palette.primary,
-                        modifier = Modifier.size(AppDimensions.ic40)
+            Separator()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_seat),
+                    contentDescription = null,
+                    tint = if (seat != null) Palette.primary else Palette.darkGray,
+                    modifier = Modifier.size(AppDimensions.ic40)
+                )
+                Column {
+                    Text(
+                        text = if (seat != null) stringResource(R.string.seat) else stringResource(R.string.seat_without_select),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = AppTextSizes.t18
                     )
-                    Column {
-                        Text(
-                            text = stringResource(R.string.seat),
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = AppTextSizes.t18
-                        )
-                        Text(
-                            text = seat.cabinClass.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
-                        )
-                    }
+                    Text(
+                        text = (seat?.cabinClass ?: stringResource(R.string.economy_class))
+                            .lowercase(Locale.ROOT)
+                            .replaceFirstChar { it.titlecase(Locale.ROOT) }
+                    )
+                }
+                if (seat != null) {
                     Text(
                         text = seat.value,
                         fontWeight = FontWeight.SemiBold,

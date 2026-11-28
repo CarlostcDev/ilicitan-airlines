@@ -29,4 +29,6 @@
     <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
 
     <string name="seat">Asiento</string>
+    <string name="random">Aleatorio</string>
+    <string name="seat_without_select">Asiento aleatorio</string>
 </resources>
