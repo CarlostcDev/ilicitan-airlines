@@ -20,4 +20,6 @@ object Palette {
     val transparentBlack = Color(0x66000000)
     val transparentError = Color(0x66CC0000)
     val transparent = Color(0x00000000)
+    val yellow = Color(0xFFDEAB03)
+    val orange = Color(0xFFBF6C00)
 }
