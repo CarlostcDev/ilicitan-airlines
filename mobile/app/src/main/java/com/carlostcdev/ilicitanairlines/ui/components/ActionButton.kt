@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -106,47 +108,57 @@ private fun ActionButtonPreview() {
             modifier = Modifier.padding(AppSpacing.p12)
         ) {
             ActionButton(
-                text = "Realizar check-in",
-                icon = R.drawable.ic_flight_ticket,
+                text = "Obtener ayuda",
+                icon = R.drawable.ic_help,
                 actionButtonType = ActionButtonType.PRIMARY,
                 onClick = {}
             )
             ActionButton(
                 text = "Realizar check-in",
-                icon = R.drawable.ic_edit,
+                icon = R.drawable.ic_flight_ticket,
                 actionButtonType = ActionButtonType.SECONDARY,
                 onClick = {}
             )
             ActionButton(
-                text = "Realizar check-in",
+                text = "Modificar reserva",
                 icon = R.drawable.ic_edit,
                 actionButtonType = ActionButtonType.TERTIARY,
                 onClick = {}
             )
             ActionButton(
-                text = "Realizar check-in",
-                icon = R.drawable.ic_edit,
+                text = "Cancelar reserva",
+                icon = R.drawable.ic_delete,
                 actionButtonType = ActionButtonType.WARNING,
                 onClick = {}
             )
+            Spacer(
+                modifier = Modifier.height(AppSpacing.p12)
+            )
             ActionButton(
-                text = "Realizar check-in",
-                icon = R.drawable.ic_flight_ticket,
+                text = "Obtener ayuda",
+                icon = R.drawable.ic_help,
                 actionButtonType = ActionButtonType.PRIMARY,
                 enabled = false,
                 onClick = {}
             )
             ActionButton(
                 text = "Realizar check-in",
-                icon = R.drawable.ic_edit,
+                icon = R.drawable.ic_flight_ticket,
                 actionButtonType = ActionButtonType.SECONDARY,
                 enabled = false,
                 onClick = {}
             )
             ActionButton(
-                text = "Realizar check-in",
+                text = "Modificar reserva",
                 icon = R.drawable.ic_edit,
                 actionButtonType = ActionButtonType.TERTIARY,
+                enabled = false,
+                onClick = {}
+            )
+            ActionButton(
+                text = "Cancelar reserva",
+                icon = R.drawable.ic_delete,
+                actionButtonType = ActionButtonType.WARNING,
                 enabled = false,
                 onClick = {}
             )
