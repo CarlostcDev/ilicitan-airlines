@@ -33,7 +33,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Seat
@@ -181,12 +180,14 @@ fun FareSummaryCard(
                         label = "Tarifa base",
                         price = baseFare
                     )
+                    Separator()
                     baggagesSelected.forEach { baggage ->
                         FareConceptRow(
                             label = baggage.name,
                             price = if (baggage.included) 0.0 else baggage.price
                         )
                     }
+                    Separator()
                     FareConceptRow(
                         label = if (seatSelected != null) "Asiento ${seatSelected.value}" else "Asiento aleatorio",
                         price = if (seatSelected != null) seatPrice else 0.0
@@ -216,7 +217,7 @@ private fun FareConceptRow(
             Box(
                 modifier = Modifier
                     .background(Palette.lightGray, AppShapes.b5)
-                    .padding(horizontal = AppSpacing.p8, vertical = 2.dp)
+                    .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4)
             ) {
                 Text(
                     text = "${quantity}x",
@@ -237,7 +238,7 @@ private fun FareConceptRow(
                 modifier = Modifier
                     .background(Palette.white, AppShapes.b5)
                     .border(AppDimensions.secondaryBorderWidth, Palette.primary, AppShapes.b5)
-                    .padding(horizontal = AppSpacing.p8, vertical = 2.dp)
+                    .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4)
             ) {
                 Text(
                     text = stringResource(R.string.free),
