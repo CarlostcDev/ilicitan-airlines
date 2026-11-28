@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
@@ -51,7 +52,7 @@ fun ResumeCard(
     arrivalDate: String,
     arrivalTime: String,
     baggages: List<Baggage>,
-    seat: Seat,
+    seat: Seat?,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -86,7 +87,7 @@ fun ResumeCard(
                     fontWeight = FontWeight.Bold
                 )
             }
-            Spacer(modifier = Modifier.padding(vertical = AppSpacing.p4))
+            Spacer(modifier = Modifier.height(AppSpacing.p8))
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -113,7 +114,7 @@ fun ResumeCard(
                 Column {
                     Text(
                         text = departureDate,
-                        fontSize = AppTextSizes.t12
+                        fontSize = AppTextSizes.t12,
                     )
                     Text(
                         text = departureTime,
@@ -152,35 +153,38 @@ fun ResumeCard(
                     )
                 }
             }
-            HorizontalDivider(
-                thickness = AppDimensions.secondaryBorderWidth,
-                color = Palette.lightGray,
-                modifier = Modifier.padding(vertical = AppSpacing.p8)
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_seat),
-                    contentDescription = null,
-                    tint = Palette.primary
+            if (seat != null) {
+                HorizontalDivider(
+                    thickness = AppDimensions.secondaryBorderWidth,
+                    color = Palette.lightGray,
+                    modifier = Modifier.padding(vertical = AppSpacing.p8)
                 )
-                Column {
-                    Text(
-                        text = stringResource(R.string.seat),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = AppTextSizes.t18
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_seat),
+                        contentDescription = null,
+                        tint = Palette.primary,
+                        modifier = Modifier.size(AppDimensions.ic40)
                     )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.seat),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = AppTextSizes.t18
+                        )
+                        Text(
+                            text = seat.cabinClass.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
+                        )
+                    }
                     Text(
-                        text = seat.cabinClass.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
+                        text = seat.value,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = AppTextSizes.t20
                     )
                 }
-                Text(
-                    text = seat.value,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = AppTextSizes.t20
-                )
             }
         }
     }
@@ -209,34 +213,15 @@ private fun ResumeCardPreview() {
                 arrivalTime = "09:40",
                 baggages = listOf(
                     Baggage(
-                        id = 1L,
-                        name = "Maleta de mano",
-                        type = BaggageType.PERSONAL_ITEM,
-                        weight = 7.0,
-                        height = 40,
-                        width = 30,
-                        length = 15,
-                        price = 0.0,
-                        included = true
+                        id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0, height = 40,
+                        width = 30, length = 15, price = 0.0, included = true
                     ),
                     Baggage(
-                        id = 2L,
-                        name = "Maleta de cabina",
-                        type = BaggageType.CABIN,
-                        weight = 14.0,
-                        height = 56,
-                        width = 25,
-                        length = 20,
-                        price = 24.99,
-                        included = false
+                        id = 2L, name = "Maleta de cabina", type = BaggageType.CABIN, weight = 14.0, height = 56,
+                        width = 25, length = 20, price = 24.99, included = false
                     )
                 ),
-                seat = Seat(
-                    flightSeatId = 1L,
-                    number = 12,
-                    letter = 'A',
-                    cabinClass = "ECONOMY"
-                )
+                seat = Seat(flightSeatId = 1L, number = 12, letter = 'A', cabinClass = "ECONOMY")
             )
             ResumeCard(
                 icon = R.drawable.ic_flight_land,
@@ -253,34 +238,15 @@ private fun ResumeCardPreview() {
                 arrivalTime = "09:45",
                 baggages = listOf(
                     Baggage(
-                        id = 1L,
-                        name = "Maleta de mano",
-                        type = BaggageType.PERSONAL_ITEM,
-                        weight = 7.0,
-                        height = 40,
-                        width = 30,
-                        length = 15,
-                        price = 0.0,
-                        included = true
+                        id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0,
+                        height = 40, width = 30, length = 15, price = 0.0, included = true
                     ),
                     Baggage(
-                        id = 3L,
-                        name = "Maleta facturada",
-                        type = BaggageType.CHECKED,
-                        weight = 23.0,
-                        height = 70,
-                        width = 40,
-                        length = 30,
-                        price = 34.99,
-                        included = false
+                        id = 3L, name = "Maleta facturada", type = BaggageType.CHECKED, weight = 23.0, height = 70,
+                        width = 40, length = 30, price = 34.99, included = false
                     )
                 ),
-                seat = Seat(
-                    flightSeatId = 2L,
-                    number = 38,
-                    letter = 'A',
-                    cabinClass = "ECONOMY"
-                )
+                seat = null
             )
         }
     }
