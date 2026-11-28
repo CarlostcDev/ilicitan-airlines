@@ -39,7 +39,7 @@ fun FlightRouteTimeline(
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Bottom,
+        verticalAlignment = Alignment.Bottom
     ) {
         Column {
             Text(
@@ -56,14 +56,17 @@ fun FlightRouteTimeline(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 5.dp)
-                .fillMaxWidth(),
+                .padding(horizontal = AppSpacing.p8),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                DashedLine(modifier = Modifier.weight(1f))
+                DashedLine(
+                    dotAtStart = true,
+                    modifier = Modifier.weight(1f)
+                )
                 Icon(
                     painter = painterResource(R.drawable.ic_aircraft),
                     contentDescription = null,
@@ -73,7 +76,10 @@ fun FlightRouteTimeline(
                         .size(AppDimensions.ic30),
                     tint = Palette.dark
                 )
-                DashedLine(modifier = Modifier.weight(1f))
+                DashedLine(
+                    dotAtStart = false,
+                    modifier = Modifier.weight(1f)
+                )
             }
             Text(
                 text = duration,
@@ -98,14 +104,28 @@ fun FlightRouteTimeline(
 }
 
 @Composable
-private fun DashedLine(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier.height(1.dp)) {
+private fun DashedLine(
+    dotAtStart: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.height(8.dp)) {
+        val centerY = size.height / 2f
+        val dotRadius = 3.5.dp.toPx()
+        val dotX = if (dotAtStart) dotRadius else size.width - dotRadius
+        val lineStart = if (dotAtStart) dotRadius else 0f
+        val lineEnd = if (dotAtStart) size.width else size.width - dotRadius
+
         drawLine(
             color = Palette.black,
-            start = Offset(0f, 0f),
-            end = Offset(size.width, 0f),
+            start = Offset(lineStart, centerY),
+            end = Offset(lineEnd, centerY),
             strokeWidth = AppDimensions.primaryBorderWidth.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
+        )
+        drawCircle(
+            color = Palette.black,
+            radius = dotRadius,
+            center = Offset(dotX, centerY)
         )
     }
 }
@@ -123,5 +143,4 @@ private fun FlightRouteTimelinePreview() {
             modifier = Modifier.padding(AppSpacing.p8)
         )
     }
-
 }
