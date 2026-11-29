@@ -91,7 +91,7 @@ fun HomeScreen(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun HomeScreenPreview() {
+private fun HomeScreenPreview() {
     IlicitanAirlinesTheme {
         HomeScreen()
     }

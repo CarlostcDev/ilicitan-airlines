@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.StatusText
@@ -39,20 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun FlightCard(
-    statusText: String,
-    statusType: StatusTextType,
-    iataCode: String,
-    originCode: String,
-    originCity: String,
-    destinationCode: String,
-    destinationCity: String,
-    duration: String,
-    cabinClass: String,
-    departureDate: String,
-    departureTime: String,
-    arrivalDate: String,
-    arrivalTime: String,
-    price: String,
+    flight: Flight,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -79,19 +67,19 @@ fun FlightCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     StatusText(
-                        text = statusText,
-                        status = statusType
+                        text = flight.status,
+                        status = StatusTextType.fromStatus(flight.status)
                     )
                     IataFlight(
-                        iataCode = iataCode
+                        iataCode = flight.iataCode
                     )
                 }
                 FlightRouteTimeline(
-                    originCode = originCode,
-                    originCity = originCity,
-                    destinationCode = destinationCode,
-                    destinationCity = destinationCity,
-                    duration = duration
+                    originCode = flight.originCode,
+                    originCity = flight.originCity,
+                    destinationCode = flight.destinationCode,
+                    destinationCity = flight.destinationCity,
+                    duration = stringResource(R.string.flight_time, flight.timeHour, flight.timeMinuts)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -99,11 +87,11 @@ fun FlightCard(
                 ) {
                     Column {
                         Text(
-                            text = departureDate,
+                            text = flight.departureDate,
                             fontSize = AppTextSizes.t12
                         )
                         Text(
-                            text = departureTime,
+                            text = flight.departureTime,
                             fontSize = AppTextSizes.t12
                         )
                     }
@@ -111,11 +99,11 @@ fun FlightCard(
                         horizontalAlignment = Alignment.End
                     ) {
                         Text(
-                            text = arrivalDate,
+                            text = flight.arrivalDate,
                             fontSize = AppTextSizes.t12
                         )
                         Text(
-                            text = arrivalTime,
+                            text = flight.arrivalTime,
                             fontSize = AppTextSizes.t12
                         )
                     }
@@ -146,7 +134,7 @@ fun FlightCard(
                     modifier = Modifier.padding(top = 20.dp)
                 )
                 Text(
-                    text = cabinClass.trim().replace(" ", "\n"),
+                    text = flight.cabinClass.trim().replace(" ", "\n"),
                     fontSize = AppTextSizes.t18,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
@@ -154,7 +142,7 @@ fun FlightCard(
                     softWrap = false
                 )
                 Text(
-                    text = price.trim(),
+                    text = stringResource(R.string.price, flight.price),
                     fontSize = AppTextSizes.t20,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
@@ -170,60 +158,28 @@ fun FlightCard(
 @Preview(showBackground = true, device = Devices.PIXEL_9_PRO_XL)
 @Composable
 private fun FlightCardPreview() {
+    val sampleFlight = Flight(
+        id = "FL-101", status = "En hora", iataCode = "IL954", originCode = "ALC",
+        originCity = "Alicante", destinationCode = "HND", destinationCity = "Tokio",
+        timeHour = 13, timeMinuts = 45, cabinClass = "Turista", departureDate = "9/12/2026",
+        departureTime = "10:30", arrivalDate = "10/12/2026", arrivalTime = "08:15", price = 649.99
+    )
+
     IlicitanAirlinesTheme {
         Column(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p16),
             modifier = Modifier.padding(AppSpacing.p16)
         ) {
             FlightCard(
-                statusText = "En hora",
-                statusType = StatusTextType.SUCCESS,
-                iataCode = "IL789",
-                originCode = "MAD",
-                originCity = "Madrid",
-                destinationCode = "HND",
-                destinationCity = "Tokyo",
-                duration = stringResource(R.string.flight_time, 13, 25),
-                cabinClass = stringResource(R.string.economy_premium_class),
-                departureDate = "Oct 10, 2027",
-                departureTime = "12:45",
-                arrivalDate = "Oct 11, 2027",
-                arrivalTime = "09:10",
-                price = stringResource(R.string.price, 859.99),
+                flight = sampleFlight,
                 onClick = {}
             )
             FlightCard(
-                statusText = "Retrasado",
-                statusType = StatusTextType.WARN,
-                iataCode = "IL412",
-                originCode = "ALC",
-                originCity = "Alicante",
-                destinationCode = "NRT",
-                destinationCity = "Tokyo",
-                duration = stringResource(R.string.flight_time, 14, 10),
-                cabinClass = stringResource(R.string.business_class),
-                departureDate = "Nov 15, 2027",
-                departureTime = "08:30",
-                arrivalDate = "Nov 15, 2027",
-                arrivalTime = "22:40",
-                price = stringResource(R.string.price, 1400.20),
+                flight = sampleFlight,
                 onClick = {}
             )
             FlightCard(
-                statusText = "Cancelado",
-                statusType = StatusTextType.ALERT,
-                iataCode = "IL105",
-                originCode = "BCN",
-                originCity = "Barcelona",
-                destinationCode = "ICN",
-                destinationCity = "Seoul",
-                duration = stringResource(R.string.flight_time, 12, 10),
-                cabinClass = stringResource(R.string.economy_class),
-                departureDate = "Dec 22, 2027",
-                departureTime = "17:20",
-                arrivalDate = "Dec 23, 2027",
-                arrivalTime = "14:10",
-                price = stringResource(R.string.price, 689.50),
+                flight = sampleFlight,
                 onClick = {}
             )
         }
