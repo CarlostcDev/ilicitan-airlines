@@ -38,4 +38,13 @@
     <string name="reservations">Reservas</string>
     <string name="profile">Perfil</string>
     <string name="more">Más</string>
+
+    <string name="origin_input_title">Origen</string>
+    <string name="origin_input_placeholder">Ej. MAD</string>
+    <string name="destination_input_title">Destino</string>
+    <string name="destination_input_placeholder">Ej. HND</string>
+    <string name="search_flights">Buscar vuelos</string>
+    <string name="input_error_empty">El campo no puede estar vacío</string>
+    <string name="input_error_length">El valor debe tener %1$d letras</string>
+    <string name="input_error_same">El valor no puede ser igual al anterior</string>
 </resources>

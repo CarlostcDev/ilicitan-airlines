@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -21,10 +20,11 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
+import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeViewModel
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import kotlin.collections.mutableListOf
 
 @Composable
 fun IlicitanAirlinesApp() {
@@ -50,13 +50,9 @@ fun IlicitanAirlinesApp() {
                 modifier = Modifier.padding(innerPadding),
                 entryProvider = entryProvider {
                     entry<Home> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        HomeScreen(
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     }
                     entry<Search> {
                         Column {
