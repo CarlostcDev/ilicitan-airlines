@@ -33,4 +33,9 @@
     <string name="seat_without_select">Asiento aleatorio</string>
     <string name="departure">Ida</string>
     <string name="checkin">Realizar check-in</string>
+    <string name="home">Inicio</string>
+    <string name="search">Buscar</string>
+    <string name="reservations">Reservas</string>
+    <string name="profile">Perfil</string>
+    <string name="more">Más</string>
 </resources>

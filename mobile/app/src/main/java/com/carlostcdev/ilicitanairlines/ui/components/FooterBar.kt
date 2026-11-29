@@ -13,8 +13,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.carlostcdev.ilicitanairlines.R
+import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.model.FooterItem
+import com.carlostcdev.ilicitanairlines.ui.navigation.Home
+import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -23,19 +25,20 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun FooterBar(
     items: List<FooterItem>,
-    selectedRoute: String,
-    onSelect: (String) -> Unit,
+    selectedKey: NavKey?,
+    onSelect: (NavKey) -> Unit,
     modifier: Modifier = Modifier
 ) {
     NavigationBar(
         modifier = modifier.shadow(AppDimensions.shadow),
-        containerColor = Palette.white
+        containerColor = Palette.white,
+        tonalElevation = 0.dp
     ) {
         items.forEach { item ->
-            val selected = item.route == selectedRoute
+            val selected = item.key == selectedKey
             NavigationBarItem(
                 selected = selected,
-                onClick = { onSelect(item.route) },
+                onClick = { onSelect(item.key) },
                 icon = {
                     Icon(
                         painter = painterResource(item.icon),
@@ -51,9 +54,9 @@ fun FooterBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Palette.white,
+                    selectedIconColor = Palette.primary,
                     selectedTextColor = Palette.primary,
-                    indicatorColor = Palette.primary,
+                    indicatorColor = Palette.lightGray,
                     unselectedIconColor = Palette.black,
                     unselectedTextColor = Palette.black
                 )
@@ -67,14 +70,8 @@ fun FooterBar(
 private fun FooterBarPreview() {
     IlicitanAirlinesTheme {
         FooterBar(
-            items = listOf(
-                FooterItem("home", "Inicio", R.drawable.ic_home),
-                FooterItem("search", "Buscar", R.drawable.ic_search),
-                FooterItem("reservations", "Reservas", R.drawable.ic_aircraft),
-                FooterItem("profile", "Perfil", R.drawable.ic_user),
-                FooterItem("menu", "Más", R.drawable.ic_menu)
-            ),
-            selectedRoute = "home",
+            items = footerItemList(),
+            selectedKey = Home,
             onSelect = {}
         )
     }
