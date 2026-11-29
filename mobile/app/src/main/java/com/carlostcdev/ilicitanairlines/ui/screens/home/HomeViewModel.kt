@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.time.LocalDate
 
 class HomeViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -23,26 +24,49 @@ class HomeViewModel : ViewModel() {
         }
     }
 
+    fun onDatesSelected(start: LocalDate?, end: LocalDate?) {
+        _uiState.update {
+            it.copy(
+                departureDate = start,
+                arrivalDate = end,
+                departureError = null,
+                arrivalError = null
+            )
+        }
+    }
+
     fun validate(): Boolean {
-        val oErr = when {
-            _uiState.value.origin.isBlank() -> R.string.input_error_empty
-            _uiState.value.origin.trim().length != 3 -> R.string.input_error_length
+        val current = _uiState.value
+        val originError = when {
+            current.origin.isBlank() -> R.string.input_error_empty
+            current.origin.trim().length != 3 -> R.string.input_error_length
             else -> null
         }
-        val dErr = when {
-            _uiState.value.destination.isBlank() -> R.string.input_error_empty
-            _uiState.value.destination.trim().equals(_uiState.value.origin.trim(), ignoreCase = true) -> R.string.input_error_same
-            _uiState.value.destination.trim().length != 3 -> R.string.input_error_length
+        val destinationError = when {
+            current.destination.isBlank() -> R.string.input_error_empty
+            current.destination.trim().equals(current.origin.trim(), ignoreCase = true) -> R.string.input_error_same
+            current.destination.trim().length != 3 -> R.string.input_error_length
+            else -> null
+        }
+        val departureError = when {
+            current.departureDate == null -> R.string.input_error_empty
+            else -> null
+        }
+        val arrivalError = when {
+            current.arrivalDate == null -> R.string.input_error_empty
+            current.departureDate != null && current.arrivalDate.isBefore(current.departureDate) -> R.string.input_error_future_date
             else -> null
         }
 
         _uiState.update {
             it.copy(
-                originError = oErr,
-                destinationError = dErr
+                originError = originError,
+                destinationError = destinationError,
+                departureError = departureError,
+                arrivalError = arrivalError
             )
         }
 
-        return oErr == null && dErr == null
+        return originError == null && destinationError == null && departureError == null && arrivalError == null
     }
 }

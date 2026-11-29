@@ -16,6 +16,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -23,7 +24,6 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import java.time.LocalDate
 
 @Composable
 fun HomeScreen(
@@ -62,16 +62,27 @@ fun HomeScreen(
                     errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
                     icon = R.drawable.ic_flight_land
                 )
+                Separator()
                 DateRangePicker(
-                    startDate = null,
-                    endDate = null,
-                    onDatesSelected = { _, _ -> }
+                    startDate = state.departureDate,
+                    endDate = state.arrivalDate,
+                    onDatesSelected = viewModel::onDatesSelected,
+                    startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+                    endError = state.arrivalError?.let { stringResource(it) }.orEmpty()
                 )
                 AppButton(
                     label = stringResource(R.string.search_flights),
-                    onClick = {},
-                    buttonType = AppButtonType.PRIMARY,
-                    enabled = state.originError != null && state.destinationError != null
+                    onClick = {
+                        if (viewModel.validate()) {
+//                            onSearchFlights(
+//                                state.origin.trim().uppercase(),
+//                                state.destination.trim().uppercase(),
+//                                state.departureDate,
+//                                state.arrivalDate
+//                            )
+                        }
+                    },
+                    buttonType = AppButtonType.PRIMARY
                 )
             }
         }
