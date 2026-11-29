@@ -6,5 +6,5 @@ data class Seat(
     val letter: Char,
     val cabinClass: String
 ) {
-    val value get() = "$number$letter"
+    val value get(): String = "$number$letter"
 }

@@ -1,13 +1,9 @@
 package com.carlostcdev.ilicitanairlines.ui.sections
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
@@ -39,7 +35,6 @@ import java.util.Locale
 
 @Composable
 fun InformationCard(
-    @DrawableRes icon: Int,
     aircraftModel: String,
     iataCode: String,
     originCode: String,
@@ -58,30 +53,6 @@ fun InformationCard(
     Column(
         modifier = modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Palette.lightGray, AppShapes.b15)
-                .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p12),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(AppDimensions.ic24)
-            )
-            Text(
-                text = stringResource(
-                    R.string.section_title,
-                    originCode.uppercase(Locale.ROOT),
-                    destinationCode.uppercase(Locale.ROOT)
-                ),
-                fontSize = AppTextSizes.t20,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(modifier = Modifier.height(AppSpacing.p8))
         Row(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
@@ -192,7 +163,6 @@ private fun InformationCardPreview() {
                 elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)
             ) {
                 InformationCard(
-                    icon = R.drawable.ic_flight_takeoff,
                     aircraftModel = "Airbus A320neo",
                     iataCode = "IL1001",
                     originCode = "ALC",
@@ -225,7 +195,6 @@ private fun InformationCardPreview() {
                 elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)
             ) {
                 InformationCard(
-                    icon = R.drawable.ic_flight_land,
                     aircraftModel = "Airbus A320neo",
                     iataCode = "IL1002",
                     originCode = "MAD",
