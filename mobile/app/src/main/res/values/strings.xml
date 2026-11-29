@@ -47,4 +47,6 @@
     <string name="input_error_empty">El campo no puede estar vacío</string>
     <string name="input_error_length">El valor debe tener %1$d letras</string>
     <string name="input_error_same">El valor no puede ser igual al anterior</string>
+    <string name="departure_date_placeholder">Salida</string>
+    <string name="arrival_date_placeholder">Llegada</string>
 </resources>

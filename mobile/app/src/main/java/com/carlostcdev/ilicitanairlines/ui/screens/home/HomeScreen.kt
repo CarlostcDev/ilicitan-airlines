@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -22,6 +23,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import java.time.LocalDate
 
 @Composable
 fun HomeScreen(
@@ -59,6 +61,11 @@ fun HomeScreen(
                     placeholder = stringResource(R.string.destination_input_placeholder),
                     errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
                     icon = R.drawable.ic_flight_land
+                )
+                DateRangePicker(
+                    startDate = null,
+                    endDate = null,
+                    onDatesSelected = { _, _ -> }
                 )
                 AppButton(
                     label = stringResource(R.string.search_flights),
