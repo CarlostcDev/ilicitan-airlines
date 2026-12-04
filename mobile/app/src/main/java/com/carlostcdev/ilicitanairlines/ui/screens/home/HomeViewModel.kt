@@ -1,14 +1,25 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.carlostcdev.ilicitanairlines.IlicitanAirlinesApplication
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.repository.AirportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlin.coroutines.cancellation.CancellationException
 
-class HomeViewModel : ViewModel() {
+class HomeViewModel(
+    private val airportRepository: AirportRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
@@ -68,5 +79,42 @@ class HomeViewModel : ViewModel() {
         }
 
         return originError == null && destinationError == null && departureError == null && arrivalError == null
+    }
+
+    init {
+        loadDepartureAirports()
+    }
+
+    fun loadDepartureAirports() {
+        if (_uiState.value.departureAirportsStatus is AirportRequestStatus.Loading) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(departureAirportsStatus = AirportRequestStatus.Loading)
+            }
+
+            try {
+                val airports = airportRepository.getDepartureAirports()
+
+                _uiState.update {
+                    it.copy(departureAirportsStatus = AirportRequestStatus.Success(airports))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(departureAirportsStatus = AirportRequestStatus.Error)
+                }
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val application = this[APPLICATION_KEY] as IlicitanAirlinesApplication
+                HomeViewModel(application.container.airportRepository)
+            }
+        }
     }
 }

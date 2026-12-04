@@ -38,9 +38,14 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel()
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val departureAirports = when (val status = state.departureAirportsStatus) {
+        is AirportRequestStatus.Success -> status.airports
+        else -> emptyList()
+    }
 
     Box(
         modifier = modifier
@@ -88,7 +93,12 @@ fun HomeScreen(
                         onValueChange = viewModel::onOriginChange,
                         placeholder = stringResource(R.string.origin_input_placeholder),
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_takeoff
+                        icon = R.drawable.ic_flight_takeoff,
+                        airports = departureAirports.filter {
+                            it.iataCode.contains(state.origin, ignoreCase = true) ||
+                            it.cityName.contains(state.origin, ignoreCase = true) ||
+                            it.airportName.contains(state.origin, ignoreCase = true)
+                        }
                     )
                     TextField(
                         title = stringResource(R.string.destination_input_title),

@@ -1,0 +1,7 @@
+package com.carlostcdev.ilicitanairlines.data.repository
+
+import com.carlostcdev.ilicitanairlines.model.Airport
+
+interface AirportRepository {
+    suspend fun getDepartureAirports(): List<Airport>
+}

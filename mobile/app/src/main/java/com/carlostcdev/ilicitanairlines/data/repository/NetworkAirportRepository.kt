@@ -1,0 +1,13 @@
+package com.carlostcdev.ilicitanairlines.data.repository
+
+import com.carlostcdev.ilicitanairlines.data.remote.AirportApiService
+import com.carlostcdev.ilicitanairlines.model.Airport
+
+class NetworkAirportRepository(
+    private val airportApiService: AirportApiService
+) : AirportRepository {
+
+    override suspend fun getDepartureAirports(): List<Airport> {
+        return airportApiService.getDepartureAirports()
+    }
+}

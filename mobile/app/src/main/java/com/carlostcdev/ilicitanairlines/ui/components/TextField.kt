@@ -1,18 +1,21 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
@@ -26,16 +29,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Airport
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
@@ -100,6 +108,7 @@ fun TextField(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(bottom = AppSpacing.p4)
                     .then(
                         if (showBorder) Modifier.border(AppDimensions.primaryBorderWidth, borderColor, AppShapes.b5)
                         else Modifier
@@ -156,22 +165,41 @@ fun TextField(
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { showOptions = false },
+                modifier = Modifier.heightIn(max = 200.dp),
                 containerColor = Palette.white,
-                shape = AppShapes.b5
+                shape = AppShapes.b5,
+                border = BorderStroke(AppDimensions.primaryBorderWidth, Palette.primary)
             ) {
-                airports.forEach { airport ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = airport.iataCode,
-                                color = Palette.black
-                            )
-                        },
-                        onClick = {
-                            onValueChange(airport.iataCode)
-                            showOptions = false
-                        }
-                    )
+                airports.forEachIndexed { index, airport ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(AppShapes.b5)
+                            .padding(horizontal = AppSpacing.p8)
+                            .clickable {
+                                onValueChange(airport.iataCode)
+                                showOptions = false
+                            }
+                    ) {
+                        Text(
+                            text = airport.airportInformation,
+                            color = Palette.black,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = airport.locationInformation,
+                            color = Palette.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = AppTextSizes.t14
+                        )
+                    }
+
+                    if (index != airports.lastIndex) {
+                        Separator()
+                    }
                 }
             }
         }

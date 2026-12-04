@@ -11,5 +11,6 @@ data class HomeUiState(
     val departureDate: LocalDate? = null,
     @param:StringRes val departureError: Int? = null,
     val arrivalDate: LocalDate? = null,
-    @param:StringRes val arrivalError: Int? = null
+    @param:StringRes val arrivalError: Int? = null,
+    val departureAirportsStatus: AirportRequestStatus = AirportRequestStatus.Idle
 )
