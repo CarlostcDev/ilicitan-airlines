@@ -108,9 +108,7 @@ fun HomeScreen(
                     )
                     AppButton(
                         label = stringResource(R.string.search_flights),
-                        onClick = {
-                            viewModel.validate()
-                        },
+                        onClick = { viewModel.validate() },
                         buttonType = AppButtonType.PRIMARY
                     )
                 }

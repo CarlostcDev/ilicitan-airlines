@@ -9,15 +9,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -25,6 +32,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Airport
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -45,10 +53,17 @@ fun TextField(
         keyboardType = KeyboardType.Text,
         imeAction = ImeAction.Next
     ),
+    airports: List<Airport> = emptyList()
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val showBorder = isFocused || value.isNotBlank() || errorMsg.isNotBlank()
+    var showOptions by remember { mutableStateOf(true) }
+    val expanded = isFocused && showOptions && airports.isNotEmpty()
+
+    LaunchedEffect(isFocused) {
+        if (!isFocused) showOptions = true
+    }
 
     val titleColor = when {
         errorMsg.isNotBlank() -> Palette.error
@@ -77,52 +92,88 @@ fun TextField(
             color = titleColor
         )
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (showBorder) Modifier.border(AppDimensions.primaryBorderWidth, borderColor, AppShapes.b5)
-                    else Modifier
-                )
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { showOptions = it },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            OutlinedTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth(),
-                interactionSource = interactionSource,
-                placeholder = { Text(placeholder) },
-                trailingIcon = if (icon != null) { {
-                    Icon(
-                        painter = painterResource(icon),
-                        contentDescription = title,
-                        tint = iconColor,
-                        modifier = Modifier.size(AppDimensions.ic24)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .then(
+                        if (showBorder) Modifier.border(AppDimensions.primaryBorderWidth, borderColor, AppShapes.b5)
+                        else Modifier
                     )
-                } } else null,
-                readOnly = !writable,
-                singleLine = true,
-                isError = errorMsg.isNotBlank(),
-                shape = AppShapes.b5,
-                keyboardOptions = action,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Palette.lightGray,
-                    unfocusedContainerColor = Palette.lightGray,
-                    disabledContainerColor = Palette.lightGray,
-                    errorContainerColor = Palette.lightGray,
-                    focusedTextColor = Palette.black,
-                    unfocusedTextColor = Palette.black,
-                    errorTextColor = Palette.black,
-                    focusedPlaceholderColor = Palette.darkGray,
-                    unfocusedPlaceholderColor = Palette.darkGray,
-                    errorPlaceholderColor = Palette.darkGray,
-                    focusedBorderColor = Palette.transparent,
-                    unfocusedBorderColor = Palette.transparent,
-                    disabledBorderColor = Palette.transparent,
-                    errorBorderColor = Palette.transparent,
-                    cursorColor = Palette.primary,
-                    errorCursorColor = Palette.error
+            ) {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = {
+                        onValueChange(it)
+                        showOptions = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(
+                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                            enabled = airports.isNotEmpty()
+                        ),
+                    interactionSource = interactionSource,
+                    placeholder = { Text(placeholder) },
+                    trailingIcon = if (icon != null) { {
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = title,
+                            tint = iconColor,
+                            modifier = Modifier.size(AppDimensions.ic24)
+                        )
+                    } } else null,
+                    readOnly = !writable,
+                    singleLine = true,
+                    isError = errorMsg.isNotBlank(),
+                    shape = AppShapes.b5,
+                    keyboardOptions = action,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = Palette.lightGray,
+                        unfocusedContainerColor = Palette.lightGray,
+                        disabledContainerColor = Palette.lightGray,
+                        errorContainerColor = Palette.lightGray,
+                        focusedTextColor = Palette.black,
+                        unfocusedTextColor = Palette.black,
+                        errorTextColor = Palette.black,
+                        focusedPlaceholderColor = Palette.darkGray,
+                        unfocusedPlaceholderColor = Palette.darkGray,
+                        errorPlaceholderColor = Palette.darkGray,
+                        focusedBorderColor = Palette.transparent,
+                        unfocusedBorderColor = Palette.transparent,
+                        disabledBorderColor = Palette.transparent,
+                        errorBorderColor = Palette.transparent,
+                        cursorColor = Palette.primary,
+                        errorCursorColor = Palette.error
+                    )
                 )
-            )
+            }
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { showOptions = false },
+                containerColor = Palette.white,
+                shape = AppShapes.b5
+            ) {
+                airports.forEach { airport ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = airport.iataCode,
+                                color = Palette.black
+                            )
+                        },
+                        onClick = {
+                            onValueChange(airport.iataCode)
+                            showOptions = false
+                        }
+                    )
+                }
+            }
         }
 
         if (errorMsg.isNotBlank()) {
