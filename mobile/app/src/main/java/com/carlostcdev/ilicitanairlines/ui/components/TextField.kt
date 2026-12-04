@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -20,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -37,7 +40,11 @@ fun TextField(
     modifier: Modifier = Modifier,
     errorMsg: String = "",
     @DrawableRes icon: Int? = null,
-    writable: Boolean = true
+    writable: Boolean = true,
+    action: KeyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Text,
+        imeAction = ImeAction.Next
+    ),
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -96,6 +103,7 @@ fun TextField(
                 singleLine = true,
                 isError = errorMsg.isNotBlank(),
                 shape = AppShapes.b5,
+                keyboardOptions = action,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Palette.lightGray,
                     unfocusedContainerColor = Palette.lightGray,

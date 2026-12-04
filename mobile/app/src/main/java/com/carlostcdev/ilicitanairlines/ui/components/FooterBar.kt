@@ -27,11 +27,12 @@ fun FooterBar(
     items: List<FooterItem>,
     selectedKey: NavKey?,
     onSelect: (NavKey) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onHome: Boolean = false
 ) {
     NavigationBar(
-        modifier = modifier.shadow(AppDimensions.shadow),
-        containerColor = Palette.white,
+        modifier = if (onHome) modifier else modifier.shadow(AppDimensions.shadow),
+        containerColor = if (onHome) Palette.transparent else Palette.white,
         tonalElevation = 0.dp
     ) {
         items.forEach { item ->
@@ -56,9 +57,9 @@ fun FooterBar(
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Palette.primary,
                     selectedTextColor = Palette.primary,
-                    indicatorColor = Palette.lightGray,
-                    unselectedIconColor = Palette.black,
-                    unselectedTextColor = Palette.black
+                    indicatorColor = if (onHome) Palette.transparent else Palette.lightGray,
+                    unselectedIconColor = if (onHome) Palette.white else Palette.black,
+                    unselectedTextColor = if (onHome) Palette.white else Palette.black
                 )
             )
         }
@@ -72,7 +73,8 @@ private fun FooterBarPreview() {
         FooterBar(
             items = footerItemList(),
             selectedKey = Home,
-            onSelect = {}
+            onSelect = {},
+            onHome = true
         )
     }
 }

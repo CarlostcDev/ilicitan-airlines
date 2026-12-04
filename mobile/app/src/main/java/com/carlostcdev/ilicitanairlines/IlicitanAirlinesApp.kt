@@ -1,9 +1,12 @@
 package com.carlostcdev.ilicitanairlines
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -21,7 +24,6 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeViewModel
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -38,10 +40,16 @@ fun IlicitanAirlinesApp() {
                 FooterBar(
                     items = footerItems,
                     selectedKey = currentKey,
-                    onSelect = { key -> if (currentKey != key) backStack.add(key) }
+                    onSelect = { key -> if (currentKey != key) backStack.add(key) },
+                    onHome = currentKey is Home
                 )
             },
-            containerColor = Color.White,
+            contentWindowInsets = if (currentKey == Home) {
+                ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            } else {
+                ScaffoldDefaults.contentWindowInsets
+            },
+            containerColor = if (currentKey is Home) Palette.darkBlack else Palette.white,
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
             NavDisplay(
@@ -50,9 +58,7 @@ fun IlicitanAirlinesApp() {
                 modifier = Modifier.padding(innerPadding),
                 entryProvider = entryProvider {
                     entry<Home> {
-                        HomeScreen(
-                            modifier = Modifier.padding(innerPadding)
-                        )
+                        HomeScreen()
                     }
                     entry<Search> {
                         Column {
