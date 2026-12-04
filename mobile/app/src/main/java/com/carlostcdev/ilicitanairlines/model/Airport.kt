@@ -1,8 +1,10 @@
 package com.carlostcdev.ilicitanairlines.model
 
 data class Airport(
+    val id: Long,
     val iataCode: String,
-    val city: String,
-    val name: String,
-    val country: String,
+    val cityName: String,
+    val airportName: String,
+    val countryIsoCode: String,
+    val cityBannerUrl: String
 )
