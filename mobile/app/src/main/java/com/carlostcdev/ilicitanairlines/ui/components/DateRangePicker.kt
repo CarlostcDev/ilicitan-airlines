@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
+import android.view.Gravity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,20 +34,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogWindowProvider
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.time.LocalDate
@@ -63,8 +69,11 @@ fun DateRangePicker(
     startPlaceholder: String = stringResource(R.string.departure_date_placeholder),
     endPlaceholder: String = stringResource(R.string.arrival_date_placeholder),
     startError: String = "",
-    endError: String = ""
+    endError: String = "",
+    maxBookingMonths: Int = 6
 ) {
+    require(maxBookingMonths >= 0)
+
     var showCalendar by remember { mutableStateOf(false) }
     var activeField by remember { mutableStateOf<Int?>(null) }
     val formatter = remember { DateTimeFormatter.ofPattern("d/M/yyyy") }
@@ -101,6 +110,7 @@ fun DateRangePicker(
         DateRangeCalendarDialog(
             initialStartDate = startDate,
             initialEndDate = endDate,
+            maxBookingMonths = maxBookingMonths,
             onDismiss = {
                 showCalendar = false
                 activeField = null
@@ -130,7 +140,7 @@ private fun DateInputBox(
 
     val border = when {
         errorMsg.isNotBlank() -> BorderStroke(AppDimensions.primaryBorderWidth, Palette.error)
-        isHighlighted -> BorderStroke(2.dp, Palette.primary)
+        isHighlighted -> BorderStroke(AppDimensions.primaryBorderWidth, Palette.primary)
         else -> null
     }
 
@@ -152,7 +162,7 @@ private fun DateInputBox(
             border = border,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(56.dp)
+                .height(AppDimensions.h56)
         ) {
             Row(
                 modifier = Modifier
@@ -164,7 +174,7 @@ private fun DateInputBox(
                 Text(
                     text = text.ifBlank { placeholder },
                     color = if (hasValue) Palette.black else Palette.darkGray,
-                    fontSize = 16.sp
+                    fontSize = AppTextSizes.t16
                 )
                 Icon(
                     painter = painterResource(R.drawable.ic_calendar),
@@ -179,7 +189,7 @@ private fun DateInputBox(
             Text(
                 text = errorMsg,
                 color = Palette.error,
-                fontSize = 12.sp
+                fontSize = AppTextSizes.t12
             )
         }
     }
@@ -189,14 +199,19 @@ private fun DateInputBox(
 private fun DateRangeCalendarDialog(
     initialStartDate: LocalDate?,
     initialEndDate: LocalDate?,
+    maxBookingMonths: Int,
     onDismiss: () -> Unit,
     onRangeComplete: (LocalDate?, LocalDate?) -> Unit
 ) {
     val today = remember { LocalDate.now() }
-    val minMonth = remember { YearMonth.from(today) }
-    var currentMonth by remember { mutableStateOf(YearMonth.from(initialStartDate ?: today)) }
-    var tempStart by remember { mutableStateOf(initialStartDate) }
-    var tempEnd by remember { mutableStateOf(initialEndDate) }
+    val maxDate = remember(today, maxBookingMonths) { today.plusMonths(maxBookingMonths.toLong()) }
+    val minMonth = YearMonth.from(today)
+    val maxMonth = YearMonth.from(maxDate)
+    val validStart = initialStartDate?.takeIf { it.isAfter(today) && !it.isAfter(maxDate) }
+    val validEnd = initialEndDate?.takeIf { validStart != null && !it.isBefore(validStart) && !it.isAfter(maxDate) }
+    var currentMonth by remember(minMonth, maxMonth) { mutableStateOf(YearMonth.from(validStart ?: today)) }
+    var tempStart by remember(today, maxDate) { mutableStateOf(validStart) }
+    var tempEnd by remember(today, maxDate) { mutableStateOf(validEnd) }
     var monthMenuExpanded by remember { mutableStateOf(false) }
 
     val locale = remember { Locale.forLanguageTag("es-ES") }
@@ -205,15 +220,30 @@ private fun DateRangeCalendarDialog(
         .replace(".", "")
         .uppercase(locale)
 
-    val availableMonths = remember(minMonth) {
-        (0L..23L).map { minMonth.plusMonths(it) }
+    val availableMonths = remember(minMonth, maxMonth) {
+        (0L..maxBookingMonths.toLong()).map { minMonth.plusMonths(it) }
     }
 
     Dialog(onDismissRequest = onDismiss) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val topOffset = with(LocalDensity.current) { 100.dp.roundToPx() }
+
+        SideEffect {
+            window?.let {
+                val gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                val attributes = it.attributes
+                if (attributes.gravity != gravity || attributes.y != topOffset) {
+                    attributes.gravity = gravity
+                    attributes.y = topOffset
+                    it.attributes = attributes
+                }
+            }
+        }
+
         Surface(
             shape = AppShapes.b5,
             color = Palette.white,
-            border = BorderStroke(1.dp, Palette.blackGray),
+            border = BorderStroke(AppDimensions.secondaryBorderWidth, Palette.blackGray),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(bottom = AppSpacing.p16)) {
@@ -236,12 +266,13 @@ private fun DateRangeCalendarDialog(
                                 text = "$monthShort ${currentMonth.year}",
                                 color = Palette.blackGray,
                                 fontWeight = FontWeight.Medium,
-                                fontSize = 15.sp
+                                fontSize = AppTextSizes.t16
                             )
-                            Text(
-                                text = " ▾",
-                                color = Palette.blackGray,
-                                fontSize = 14.sp
+                            Icon(
+                                painter = painterResource(R.drawable.ic_drop_down),
+                                contentDescription = null,
+                                tint = Palette.blackGray,
+                                modifier = Modifier.size(AppDimensions.ic18)
                             )
                         }
 
@@ -268,27 +299,29 @@ private fun DateRangeCalendarDialog(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val canGoBack = currentMonth > minMonth
+                        val canGoForward = currentMonth < maxMonth
                         IconButton(
                             onClick = { currentMonth = currentMonth.minusMonths(1) },
                             enabled = canGoBack
                         ) {
-                            Text(
-                                text = "‹",
-                                fontSize = 22.sp,
-                                color = if (canGoBack) Palette.blackGray else Palette.darkGray.copy(alpha = 0.4f)
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = null,
+                                modifier = Modifier.size(AppDimensions.ic18),
+                                tint = if (canGoBack) Palette.blackGray else Palette.darkGray.copy(alpha = 0.4f)
                             )
                         }
 
                         IconButton(
                             onClick = { currentMonth = currentMonth.plusMonths(1) },
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(Palette.lightGray, CircleShape)
+                            enabled = canGoForward,
+                            modifier = Modifier.size(AppDimensions.ic40)
                         ) {
-                            Text(
-                                text = "›",
-                                fontSize = 22.sp,
-                                color = Palette.blackGray
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = null,
+                                modifier = Modifier.size(AppDimensions.ic18).rotate(180f),
+                                tint = if (canGoForward) Palette.blackGray else Palette.darkGray.copy(alpha = 0.4f)
                             )
                         }
                     }
@@ -304,19 +337,19 @@ private fun DateRangeCalendarDialog(
                             text = day,
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
-                            color = Palette.blackGray,
+                            color = Palette.darkBlack,
                             fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp
+                            fontSize = AppTextSizes.t14
                         )
                     }
                 }
 
-                HorizontalDivider(color = Palette.blackGray, thickness = 1.dp)
+                HorizontalDivider(color = Palette.blackGray, thickness = AppDimensions.secondaryBorderWidth)
 
                 Text(
                     text = monthShort,
                     color = Palette.blackGray,
-                    fontSize = 13.sp,
+                    fontSize = AppTextSizes.t14,
                     modifier = Modifier.padding(start = AppSpacing.p20, top = AppSpacing.p16, bottom = AppSpacing.p8)
                 )
 
@@ -340,6 +373,7 @@ private fun DateRangeCalendarDialog(
                                     val date = currentMonth.atDay(dayNumber)
                                     val isPast = date.isBefore(today)
                                     val isToday = date == today
+                                    val isAfterLimit = date.isAfter(maxDate)
                                     val isStart = date == tempStart
                                     val isEnd = date == tempEnd
                                     val isInRange = tempStart != null && tempEnd != null &&
@@ -358,14 +392,14 @@ private fun DateRangeCalendarDialog(
                                     val cellBg = when {
                                         isInRange || isStart -> Palette.primary
                                         isToday -> Palette.blackGray
-                                        isPast -> Palette.lightGray.copy(alpha = 0.65f)
+                                        isPast || isAfterLimit -> Palette.lightGray
                                         else -> Color.Transparent
                                     }
 
                                     val textColor = when {
                                         isInRange || isStart || isToday -> Palette.white
-                                        isPast -> Palette.darkGray.copy(alpha = 0.6f)
-                                        else -> Palette.blackGray
+                                        isPast || isAfterLimit -> Palette.gray
+                                        else -> Palette.darkBlack
                                     }
 
                                     Box(
@@ -373,10 +407,15 @@ private fun DateRangeCalendarDialog(
                                         modifier = Modifier
                                             .weight(1f)
                                             .aspectRatio(1f)
-                                            .padding(vertical = 2.dp)
+                                            .padding(
+                                                start = if (!isInRange || isStart) 1.dp else 0.dp,
+                                                end = if (!isInRange || isEnd) 1.dp else 0.dp,
+                                                top = AppSpacing.p4,
+                                                bottom = AppSpacing.p4
+                                            )
                                             .clip(cellShape)
                                             .background(cellBg)
-                                            .clickable(enabled = !isPast) {
+                                            .clickable(enabled = !isPast && !isToday && !isAfterLimit) {
                                                 if (tempStart == null || tempEnd != null) {
                                                     tempStart = date
                                                     tempEnd = null
@@ -392,7 +431,7 @@ private fun DateRangeCalendarDialog(
                                             text = dayNumber.toString(),
                                             color = textColor,
                                             fontWeight = if (isInRange || isStart || isToday) FontWeight.Bold else FontWeight.Normal,
-                                            fontSize = 14.sp
+                                            fontSize = AppTextSizes.t14
                                         )
                                     }
                                 } else {
