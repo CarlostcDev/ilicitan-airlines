@@ -13,6 +13,7 @@ data class HomeUiState(
     @param:StringRes val departureError: Int? = null,
     val arrivalDate: LocalDate? = null,
     @param:StringRes val arrivalError: Int? = null,
+    val returnMode: Boolean = true,
     val departureAirportsStatus: AirportRequestStatus = AirportRequestStatus.Idle,
     val arrivalAirportsStatus: AirportRequestStatus = AirportRequestStatus.Idle,
     val selectedOrigin: Airport? = null,
