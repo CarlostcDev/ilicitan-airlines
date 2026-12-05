@@ -31,9 +31,6 @@ public record BaggageOptionUpdateAdminRequest(
         @Schema(description = "Precio del equipaje", example = "23.99")
         @Positive BigDecimal price,
 
-        @Schema(description = "Divisa del precio del equipaje", example = "EUR")
-        @Pattern(regexp = "[A-Z]{3}") String currency,
-
         @Schema(description = "Estado del equipaje", example = "ACTIVE")
         BaggageStatus status
 ) {}

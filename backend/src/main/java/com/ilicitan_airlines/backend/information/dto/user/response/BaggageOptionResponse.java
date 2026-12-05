@@ -2,7 +2,6 @@ package com.ilicitan_airlines.backend.information.dto.user.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
-
 import java.math.BigDecimal;
 
 @Builder
@@ -24,8 +23,5 @@ public record BaggageOptionResponse(
         Short height,
 
         @Schema(description = "Precio del equipaje", example = "23.99")
-        BigDecimal price,
-
-        @Schema(description = "Divisa del precio del equipaje", example = "EUR")
-        String currency
+        BigDecimal price
 ) {}

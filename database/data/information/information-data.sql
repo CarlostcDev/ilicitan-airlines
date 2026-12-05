@@ -1,11 +1,7 @@
-INSERT INTO baggage_option (id, name, type, weight_kg, length_cm, width_cm, height_cm, price_amount, currency, status) VALUES
-(1, 'Additional Personal Item', 'PERSONAL_ITEM', 5.00, 40, 30, 15, 19.99, 'EUR', 'ACTIVE'),
-(2, 'Cabin Bag', 'CABIN', 10.00, 55, 40, 23, 45.00, 'EUR', 'ACTIVE'),
-(3, 'Checked Bag', 'CHECKED', 23.00, 75, 50, 30, 64.99, 'EUR', 'ACTIVE'),
-(4, 'Heavy Checked Bag', 'CHECKED', 32.00, 75, 50, 30, 109.99, 'EUR', 'ACTIVE'),
-(5, 'Oversized Checked Bag', 'CHECKED', 23.00, 100, 60, 40, 149.99, 'EUR', 'ACTIVE'),
-(6, 'Sports Equipment', 'CHECKED', 23.00, 140, 40, 30, 119.99, 'EUR', 'ACTIVE'),
-(7, 'Legacy Cabin Bag', 'CABIN', 8.00, 55, 40, 20, 39.99, 'EUR', 'INACTIVE');
+INSERT INTO baggage_option (id, name, type, weight_kg, length_cm, width_cm, height_cm, price_amount, status) VALUES
+(1, 'Artículo personal', 'PERSONAL_ITEM', 5.00, 40, 30, 15, 0.00, 'ACTIVE'),
+(2, 'Equipaje de cabina', 'CABIN', 10.00, 55, 40, 23, 45.00, 'ACTIVE'),
+(3, 'Equipaje facturado', 'CHECKED', 23.00, 75, 50, 30, 64.99, 'ACTIVE');
 
 INSERT INTO ticket (id, reservation_flight_id, reservation_passenger_id, flight_seat_id, ticket_number, status, base_fare, taxes) VALUES
 (1, 1, 1, 1, '1234567890001', 'CHECKED_IN', 350.00, 84.99),
@@ -41,10 +37,10 @@ INSERT INTO api_data (id, ticket_id, document_type, document_number, issuing_cou
 INSERT INTO baggage (id, ticket_id, baggage_option_id, quantity, weight_kg) VALUES
 (1, 1, 3, 1, 21.40),(2, 1, 2, 1, 8.20),(3, 2, 3, 1, 20.80),(4, 2, 2, 1, 7.60),(5, 2, 1, 1, 3.80),
 (6, 3, 3, 1, 21.40),(7, 3, 2, 1, 8.20),(8, 4, 3, 1, 20.80),(9, 4, 2, 1, 7.60),(10, 4, 1, 1, 3.80),
-(11, 5, 4, 1, 29.50),(12, 5, 2, 1, 9.00),(13, 6, 4, 1, 29.50),(14, 6, 2, 1, 9.00),(15, 10, 5, 1, 22.80),
-(16, 10, 2, 1, 8.90),(17, 11, 3, 1, 21.60),(18, 11, 2, 1, 8.50),(19, 11, 6, 1, 18.50),(20, 12, 3, 1, 15.80),
-(21, 12, 2, 1, 5.50),(22, 13, 5, 1, 22.80),(23, 13, 2, 1, 8.90),(24, 14, 3, 1, 21.60),(25, 14, 2, 1, 8.50),
-(26, 14, 6, 1, 18.50),(27, 15, 3, 1, 15.80),(28, 15, 2, 1, 5.50);
+(11, 5, 3, 1, 22.50),(12, 5, 2, 1, 9.00),(13, 6, 3, 1, 22.50),(14, 6, 2, 1, 9.00),(15, 10, 3, 1, 22.80),
+(16, 10, 2, 1, 8.90),(17, 11, 3, 2, 40.10),(18, 11, 2, 1, 8.50),(19, 12, 3, 1, 15.80),(20, 12, 2, 1, 5.50),
+(21, 13, 3, 1, 22.80),(22, 13, 2, 1, 8.90),(23, 14, 3, 2, 40.10),(24, 14, 2, 1, 8.50),(25, 15, 3, 1, 15.80),
+(26, 15, 2, 1, 5.50);
 
 INSERT INTO checkin (id, ticket_id, status, checked_in_at_utc) VALUES
 (1, 1, 'COMPLETED', '2027-06-01 10:00:00'),
