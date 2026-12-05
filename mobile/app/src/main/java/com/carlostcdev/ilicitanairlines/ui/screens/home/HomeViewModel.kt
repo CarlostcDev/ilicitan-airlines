@@ -1,15 +1,13 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.carlostcdev.ilicitanairlines.IlicitanAirlinesApplication
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +17,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.coroutines.cancellation.CancellationException
 
-class HomeViewModel(
+@HiltViewModel
+class HomeViewModel @Inject constructor(
     private val airportRepository: AirportRepository
 ) : ViewModel() {
     private var arrivalAirportsJob: Job? = null
@@ -41,7 +40,7 @@ class HomeViewModel(
                 destination = "",
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = AirportRequestStatus.Idle
+                arrivalAirportsStatus = RequestStatus.Idle
             )
         }
     }
@@ -68,7 +67,7 @@ class HomeViewModel(
                 destination = "",
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = AirportRequestStatus.Loading
+                arrivalAirportsStatus = RequestStatus.Loading
             )
         }
         loadArrivalAirports(airport.id)
@@ -96,16 +95,16 @@ class HomeViewModel(
     }
 
     fun loadDepartureAirports() {
-        if (_uiState.value.departureAirportsStatus is AirportRequestStatus.Loading) return
+        if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         viewModelScope.launch {
-            _uiState.update { it.copy(departureAirportsStatus = AirportRequestStatus.Loading) }
+            _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
             try {
                 val airports = airportRepository.getDepartureAirports()
-                _uiState.update { it.copy(departureAirportsStatus = AirportRequestStatus.Success(airports)) }
+                _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Success(airports)) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                _uiState.update { it.copy(departureAirportsStatus = AirportRequestStatus.Error) }
+                _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Error) }
             }
         }
     }
@@ -115,14 +114,14 @@ class HomeViewModel(
             try {
                 val airports = airportRepository.getArrivalAirports(originId)
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = AirportRequestStatus.Success(airports))
+                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
                     else it
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = AirportRequestStatus.Error)
+                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Error)
                     else it
                 }
             }
@@ -139,7 +138,9 @@ class HomeViewModel(
         }
         val destinationError = when {
             current.destination.isBlank() -> R.string.input_error_empty
-            current.destination.trim().equals(current.origin.trim(), ignoreCase = true) -> R.string.input_error_same
+            current.destination.trim()
+                .equals(current.origin.trim(), ignoreCase = true) -> R.string.input_error_same
+
             current.destination.trim().length != 3 -> R.string.input_error_length
             current.selectedDestination == null -> R.string.input_error_empty
             else -> null
@@ -164,14 +165,5 @@ class HomeViewModel(
         }
 
         return originError == null && destinationError == null && departureError == null && arrivalError == null
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[APPLICATION_KEY] as IlicitanAirlinesApplication
-                HomeViewModel(application.container.airportRepository)
-            }
-        }
     }
 }

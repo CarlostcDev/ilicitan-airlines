@@ -18,8 +18,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
@@ -30,7 +30,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun FlightsScreen(
     search: Flights,
     modifier: Modifier = Modifier,
-    viewModel: FlightsViewModel = viewModel(factory = FlightsViewModel.Factory)
+    viewModel: FlightsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRoundTrip = search.endDate != null

@@ -1,17 +1,14 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.flights
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.carlostcdev.ilicitanairlines.IlicitanAirlinesApplication
 import com.carlostcdev.ilicitanairlines.data.remote.dto.request.FlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import dagger.hilt.android.lifecycle.HiltViewModel
+import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +17,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
-class FlightsViewModel(
+@HiltViewModel
+class FlightsViewModel @Inject constructor(
     private val flightRepository: FlightRepository
 ) : ViewModel() {
     private var searchJob: Job? = null
@@ -80,15 +78,6 @@ class FlightsViewModel(
     fun setReturnFlight(flight: Flight) {
         _uiState.update {
             it.copy(selectedReturn = flight)
-        }
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val application = this[APPLICATION_KEY] as IlicitanAirlinesApplication
-                FlightsViewModel(application.container.flightRepository)
-            }
         }
     }
 }

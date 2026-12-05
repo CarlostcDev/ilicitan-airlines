@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
@@ -63,6 +65,10 @@ fun IlicitanAirlinesApp() {
                 transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator()
+                ),
                 entryProvider = entryProvider {
                     entry<Home> {
                         HomeScreen(
@@ -77,40 +83,16 @@ fun IlicitanAirlinesApp() {
                         )
                     }
                     entry<Search> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
                     }
                     entry<Reservations> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
                     }
                     entry<Profile> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
                     }
                     entry<Configuration> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
                     }
                 }
             )
@@ -119,14 +101,12 @@ fun IlicitanAirlinesApp() {
 }
 
 @Composable
-private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) {
-    when (currentKey) {
-        is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
-        is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
-        is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
-        is Flights -> HeaderBar(onBack = onBack, title = stringResource(R.string.section_title, currentKey.originIataCode, currentKey.destinationIataCode))
-        else -> {}
-    }
+private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
+    is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
+    is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
+    is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
+    is Flights -> HeaderBar(onBack = onBack, title = stringResource(R.string.section_title, currentKey.originIataCode, currentKey.destinationIataCode))
+    else -> {}
 }
 
 @Preview(showBackground = true, showSystemUi = true)

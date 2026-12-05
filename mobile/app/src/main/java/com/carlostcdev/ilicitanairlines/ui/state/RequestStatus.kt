@@ -1,0 +1,8 @@
+package com.carlostcdev.ilicitanairlines.ui.state
+
+sealed interface RequestStatus<out T> {
+    data object Idle : RequestStatus<Nothing>
+    data object Loading : RequestStatus<Nothing>
+    data object Error : RequestStatus<Nothing>
+    data class Success<T>(val data: T) : RequestStatus<T>
+}

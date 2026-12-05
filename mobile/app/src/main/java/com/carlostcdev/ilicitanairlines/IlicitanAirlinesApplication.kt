@@ -1,12 +1,7 @@
 package com.carlostcdev.ilicitanairlines
 
 import android.app.Application
-import com.carlostcdev.ilicitanairlines.data.AppContainer
-import com.carlostcdev.ilicitanairlines.data.DefaultAppContainer
+import dagger.hilt.android.HiltAndroidApp
 
-class IlicitanAirlinesApplication : Application() {
-
-    val container: AppContainer by lazy {
-        DefaultAppContainer()
-    }
-}
+@HiltAndroidApp
+class IlicitanAirlinesApplication : Application()
