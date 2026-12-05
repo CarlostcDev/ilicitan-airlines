@@ -41,11 +41,11 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
     val departureAirports = when (val status = state.departureAirportsStatus) {
         is AirportRequestStatus.Success -> status.airports
         else -> emptyList()
     }
+    val arrivalAirports = (state.arrivalAirportsStatus as? AirportRequestStatus.Success)?.airports.orEmpty()
 
     Box(
         modifier = modifier
@@ -91,6 +91,8 @@ fun HomeScreen(
                         title = stringResource(R.string.origin_input_title),
                         value = state.origin,
                         onValueChange = viewModel::onOriginChange,
+                        onAirportSelected = viewModel::onOriginSelected,
+                        isLoadingAirports = state.departureAirportsStatus is AirportRequestStatus.Loading,
                         placeholder = stringResource(R.string.origin_input_placeholder),
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                         icon = R.drawable.ic_flight_takeoff,
@@ -103,10 +105,18 @@ fun HomeScreen(
                     TextField(
                         title = stringResource(R.string.destination_input_title),
                         value = state.destination,
-                        onValueChange = viewModel::onDestinationChange,
                         placeholder = stringResource(R.string.destination_input_placeholder),
                         errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_land
+                        icon = R.drawable.ic_flight_land,
+                        onValueChange = viewModel::onDestinationChange,
+                        onAirportSelected = viewModel::onDestinationSelected,
+                        isLoadingAirports = state.arrivalAirportsStatus is AirportRequestStatus.Loading,
+                        writable = state.selectedOrigin != null,
+                        airports = arrivalAirports.filter {
+                            it.iataCode.contains(state.destination, ignoreCase = true) ||
+                            it.cityName.contains(state.destination, ignoreCase = true) ||
+                            it.airportName.contains(state.destination, ignoreCase = true)
+                        }
                     )
                     Separator()
                     DateRangePicker(

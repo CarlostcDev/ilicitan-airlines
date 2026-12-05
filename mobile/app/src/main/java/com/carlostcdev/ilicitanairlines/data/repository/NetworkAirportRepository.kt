@@ -10,4 +10,8 @@ class NetworkAirportRepository(
     override suspend fun getDepartureAirports(): List<Airport> {
         return airportApiService.getDepartureAirports()
     }
+
+    override suspend fun getArrivalAirports(id: Long): List<Airport> {
+        return airportApiService.getArrivalAirports(id)
+    }
 }

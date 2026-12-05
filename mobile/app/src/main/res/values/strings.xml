@@ -50,4 +50,6 @@
     <string name="departure_date_placeholder">Salida</string>
     <string name="arrival_date_placeholder">Llegada</string>
     <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
+    <string name="list_empty">No se encontraron %1$s disponibles</string>
+    <string name="list_loading">Cargando %1$s...</string>
 </resources>
