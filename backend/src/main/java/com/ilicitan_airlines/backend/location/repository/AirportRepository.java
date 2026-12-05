@@ -20,8 +20,6 @@ public interface AirportRepository extends JpaRepository<Airport, Long> {
     """)
     List<AirportUserResponse> findAllActiveDepartureAirports();
 
-    Optional<Airport> findByIataCode(String iataCode);
-
     @Query("""
     SELECT new com.ilicitan_airlines.backend.location.dto.user.response.AirportUserResponse(
         a.id, a.iataCode, c.name, a.name, co.isoCode, c.bannerCityUrl
@@ -31,4 +29,6 @@ public interface AirportRepository extends JpaRepository<Airport, Long> {
     ) ORDER BY c.name ASC
     """)
     List<AirportUserResponse> findAllActiveArrivalAirports(@Param("originId") Long originId);
+
+    Optional<Airport> findByIataCode(String iataCode);
 }

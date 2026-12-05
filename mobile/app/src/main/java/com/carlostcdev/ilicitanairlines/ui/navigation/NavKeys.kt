@@ -9,7 +9,7 @@ import java.time.LocalDate
 data object Home: NavKey
 
 @Serializable
-data class Flight(
+data class Flights(
     val originIataCode: String,
     val destinationIataCode: String,
     @Serializable(with = LocalDateSerializer::class)

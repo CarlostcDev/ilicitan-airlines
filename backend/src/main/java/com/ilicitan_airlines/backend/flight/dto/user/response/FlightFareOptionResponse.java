@@ -5,17 +5,32 @@ import java.math.BigDecimal;
 
 @Schema(name = "FlightFareOptionResponse", description = "Información de la tarifa y disponibilidad de una clase de cabina para un vuelo")
 public record FlightFareOptionResponse(
+        @Schema(description = "Identificador único de la tarifa", example = "1")
+        Long id,
+
+        @Schema(description = "Código de la tarifa", example = "ECONOMY")
+        String fareCode,
+
+        @Schema(description = "Código de la clase de cabina", example = "ECONOMY")
+        String cabinClassCode,
+
         @Schema(description = "Nombre de la clase de cabina", example = "Economy")
         String cabinClassName,
 
-        @Schema(description = "Número de asientos disponibles en esta clase para el vuelo", example = "12")
+        @Schema(description = "Número de asientos disponibles", example = "12")
         Integer availableSeats,
 
-        @Schema(description = "Precio base de la tarifa por pasajero", example = "420.50")
+        @Schema(description = "Precio base por pasajero", example = "420.50")
         BigDecimal basePrice,
 
-        @Schema(description = "Código ISO 4217 de la moneda del precio", example = "EUR")
+        @Schema(description = "Precio base total para los pasajeros solicitados", example = "841.00")
+        BigDecimal totalBasePrice,
+
+        @Schema(description = "Código ISO 4217 de la moneda", example = "EUR")
         String currency,
+
+        @Schema(description = "Equipaje incluido en kilogramos", example = "7.00")
+        BigDecimal baggageAllowance,
 
         @Schema(description = "Indica si la tarifa permite reembolsos", example = "false")
         Boolean refundable,
