@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface BaggageOptionRepository extends JpaRepository<BaggageOption, Long> {
-    List<BaggageOption> findAllByStatus(BaggageStatus status);
+    List<BaggageOption> findAllByStatusOrderByIdAsc(BaggageStatus status);
 }

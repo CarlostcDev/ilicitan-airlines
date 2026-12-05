@@ -18,16 +18,17 @@ public class BaggageOptionService {
     private final BaggageOptionRepository baggageOptionRepository;
 
     @Transactional(readOnly = true)
-    public List<BaggageOptionResponse> getBaggageOption(BaggageStatus status) {
-        return baggageOptionRepository.findAllByStatus(status).stream()
+    public List<BaggageOptionResponse> findAllActiveBaggageOptions() {
+        return baggageOptionRepository.findAllByStatusOrderByIdAsc(BaggageStatus.ACTIVE).stream()
                 .map(bo -> BaggageOptionResponse.builder()
+                        .id(bo.getId())
                         .name(bo.getName())
+                        .type(bo.getType())
                         .weight(bo.getWeight())
                         .length(bo.getLength())
                         .width(bo.getWidth())
                         .height(bo.getHeight())
                         .price(bo.getPrice())
-                        .currency(bo.getCurrency())
                         .build())
                 .toList();
     }
@@ -44,7 +45,6 @@ public class BaggageOptionService {
                         .width(bo.getWidth())
                         .height(bo.getHeight())
                         .price(bo.getPrice())
-                        .currency(bo.getCurrency())
                         .status(bo.getStatus())
                         .createdAt(bo.getCreatedAt())
                         .updatedAt(bo.getUpdatedAt())
@@ -65,7 +65,6 @@ public class BaggageOptionService {
                 request.width(),
                 request.height(),
                 request.price(),
-                request.currency(),
                 request.status()
         );
     }
