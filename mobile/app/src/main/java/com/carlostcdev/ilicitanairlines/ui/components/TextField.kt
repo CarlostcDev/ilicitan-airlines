@@ -83,13 +83,13 @@ fun TextField(
     val titleColor = when {
         errorMsg.isNotBlank() -> Palette.error
         value.isNotBlank() -> Palette.primary
-        else -> Palette.black
+        else -> Palette.dark
     }
 
     val iconColor = when {
         errorMsg.isNotBlank() -> Palette.error
         isFocused || value.isNotBlank() -> Palette.primary
-        else -> Palette.blackGray
+        else -> Palette.darkGray
     }
 
     val borderColor = when {

@@ -5,7 +5,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -15,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
+import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
@@ -36,25 +37,24 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
-    val footerItems = footerItemList()
 
     IlicitanAirlinesTheme {
         Scaffold(
             bottomBar = {
                 FooterBar(
-                    items = footerItems,
+                    items = footerItemList(),
                     selectedKey = currentKey,
                     onSelect = { key -> if (currentKey != key) backStack.add(key) },
                     onHome = currentKey is Home
                 )
             },
-            contentWindowInsets = if (currentKey == Home) {
+            topBar = { ScreenHeaderBar(currentKey) { backStack.removeLastOrNull() } },
+            contentWindowInsets = if (currentKey is Home) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
                 ScaffoldDefaults.contentWindowInsets
             },
             containerColor = if (currentKey is Home) Palette.darkBlack else Palette.white,
-            modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
@@ -66,11 +66,15 @@ fun IlicitanAirlinesApp() {
                 entryProvider = entryProvider {
                     entry<Home> {
                         HomeScreen(
-                            onSearchFlights = { backStack.add(it) }
+                            onSearchFlights = { backStack.add(it) },
+                            modifier = Modifier.padding(innerPadding)
                         )
                     }
                     entry<Flights> { search ->
-                        FlightsScreen(search = search)
+                        FlightsScreen(
+                            search = search,
+                            modifier = Modifier.padding(innerPadding)
+                        )
                     }
                     entry<Search> {
                         Column {
@@ -111,6 +115,17 @@ fun IlicitanAirlinesApp() {
                 }
             )
         }
+    }
+}
+
+@Composable
+private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) {
+    when (currentKey) {
+        is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
+        is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
+        is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
+        is Flights -> HeaderBar(onBack = onBack, title = stringResource(R.string.section_title, currentKey.originIataCode, currentKey.destinationIataCode))
+        else -> {}
     }
 }
 
