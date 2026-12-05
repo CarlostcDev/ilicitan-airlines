@@ -30,7 +30,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun FlightsScreen(
     search: Flights,
     modifier: Modifier = Modifier,
-    viewModel: FlightsViewModel = hiltViewModel()
+    viewModel: FlightsViewModel = hiltViewModel(),
+    onReturnStepChanged: (Boolean) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRoundTrip = search.endDate != null
@@ -38,9 +39,8 @@ fun FlightsScreen(
     val flights = if (showReturnFlights) state.returnFlights else state.outboundFlights
     val noFlightsAvailable = state.outboundFlights.isEmpty() || (isRoundTrip && state.returnFlights.isEmpty())
 
-    LaunchedEffect(search) {
-        viewModel.searchFlights(search)
-    }
+    LaunchedEffect(search) { viewModel.searchFlights(search) }
+    LaunchedEffect(showReturnFlights) { onReturnStepChanged(showReturnFlights) }
 
     when {
         state.isLoading -> {

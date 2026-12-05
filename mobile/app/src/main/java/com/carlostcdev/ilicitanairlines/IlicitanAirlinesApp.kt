@@ -11,6 +11,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +43,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
+    var showReturnFlights by remember(currentKey) { mutableStateOf(false) }
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -50,7 +55,7 @@ fun IlicitanAirlinesApp() {
                     onHome = currentKey is Home
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey) { backStack.removeLastOrNull() } },
+            topBar = { ScreenHeaderBar(currentKey, showReturnFlights) { backStack.removeLastOrNull() } },
             contentWindowInsets = if (currentKey is Home) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
@@ -72,14 +77,13 @@ fun IlicitanAirlinesApp() {
                 entryProvider = entryProvider {
                     entry<Home> {
                         HomeScreen(
-                            onSearchFlights = { backStack.add(it) },
-                            modifier = Modifier.padding(innerPadding)
+                            onSearchFlights = { backStack.add(it) }
                         )
                     }
                     entry<Flights> { search ->
                         FlightsScreen(
                             search = search,
-                            modifier = Modifier.padding(innerPadding)
+                            onReturnStepChanged = { showReturnFlights = it }
                         )
                     }
                     entry<Search> {
@@ -101,11 +105,18 @@ fun IlicitanAirlinesApp() {
 }
 
 @Composable
-private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
+private fun ScreenHeaderBar(currentKey: NavKey?, showReturnFlights: Boolean = false, onBack: () -> Unit) = when (currentKey) {
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
     is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
-    is Flights -> HeaderBar(onBack = onBack, title = stringResource(R.string.section_title, currentKey.originIataCode, currentKey.destinationIataCode))
+    is Flights -> HeaderBar(
+        onBack = onBack,
+        title = stringResource(
+            R.string.section_title,
+            if (showReturnFlights) currentKey.destinationIataCode else currentKey.originIataCode,
+            if (showReturnFlights) currentKey.originIataCode else currentKey.destinationIataCode
+        )
+    )
     else -> {}
 }
 

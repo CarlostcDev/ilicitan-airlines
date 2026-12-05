@@ -30,6 +30,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -43,11 +44,8 @@ fun HomeScreen(
     onSearchFlights: (Flights) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val departureAirports = when (val status = state.departureAirportsStatus) {
-        is AirportRequestStatus.Success -> status.airports
-        else -> emptyList()
-    }
-    val arrivalAirports = (state.arrivalAirportsStatus as? AirportRequestStatus.Success)?.airports.orEmpty()
+    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val arrivalAirports = (state.arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
 
     Box(
         modifier = modifier
@@ -94,7 +92,7 @@ fun HomeScreen(
                         value = state.origin,
                         onValueChange = viewModel::onOriginChange,
                         onAirportSelected = viewModel::onOriginSelected,
-                        isLoadingAirports = state.departureAirportsStatus is AirportRequestStatus.Loading,
+                        isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
                         placeholder = stringResource(R.string.origin_input_placeholder),
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                         icon = R.drawable.ic_flight_takeoff,
@@ -112,7 +110,7 @@ fun HomeScreen(
                         icon = R.drawable.ic_flight_land,
                         onValueChange = viewModel::onDestinationChange,
                         onAirportSelected = viewModel::onDestinationSelected,
-                        isLoadingAirports = state.arrivalAirportsStatus is AirportRequestStatus.Loading,
+                        isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
                         writable = state.selectedOrigin != null,
                         airports = arrivalAirports.filter {
                             it.iataCode.contains(state.destination, ignoreCase = true) ||

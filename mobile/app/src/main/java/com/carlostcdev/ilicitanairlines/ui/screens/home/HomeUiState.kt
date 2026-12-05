@@ -7,13 +7,25 @@ import java.time.LocalDate
 
 data class HomeUiState(
     val origin: String = "",
-    @param:StringRes val originError: Int? = null,
+
+    @param:StringRes
+    val originError: Int? = null,
+
     val destination: String = "",
-    @param:StringRes val destinationError: Int? = null,
+
+    @param:StringRes
+    val destinationError: Int? = null,
+
     val departureDate: LocalDate? = null,
-    @param:StringRes val departureError: Int? = null,
+
+    @param:StringRes
+    val departureError: Int? = null,
+
     val arrivalDate: LocalDate? = null,
-    @param:StringRes val arrivalError: Int? = null,
+
+    @param:StringRes
+    val arrivalError: Int? = null,
+
     val departureAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
     val arrivalAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
     val selectedOrigin: Airport? = null,
