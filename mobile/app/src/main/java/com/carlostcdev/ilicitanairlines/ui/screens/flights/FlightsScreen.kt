@@ -31,6 +31,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -45,7 +46,8 @@ fun FlightsScreen(
     search: Flights,
     viewModel: FlightsViewModel,
     modifier: Modifier = Modifier,
-    onNavigateToReturn: (Flights) -> Unit = {}
+    onNavigateToReturn: (Flights) -> Unit = {},
+    onNavigateToBaggages: (Baggages) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRoundTrip = search.endDate != null
@@ -58,9 +60,16 @@ fun FlightsScreen(
         showReturnFlights = search.isReturn,
         onOutboundSelected = { flight ->
             viewModel.setOutboundFlight(flight)
-            if (isRoundTrip) onNavigateToReturn(search.copy(isReturn = true))
+            if (isRoundTrip) {
+                onNavigateToReturn(search.copy(isReturn = true))
+            } else {
+                onNavigateToBaggages(Baggages(search.originIataCode, null))
+            }
         },
-        onReturnSelected = viewModel::setReturnFlight,
+        onReturnSelected = { flight ->
+            viewModel.setReturnFlight(flight)
+            onNavigateToBaggages(Baggages(search.originIataCode, search.destinationIataCode))
+        },
         onRetry = { viewModel.searchFlights(search.copy(isReturn = false)) },
         modifier = modifier
     )

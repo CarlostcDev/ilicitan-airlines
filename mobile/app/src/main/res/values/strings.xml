@@ -56,4 +56,5 @@
     <string name="retry_again">Prueba a</string>
     <string name="retry">reintentar.</string>
     <string name="not_found">No se encontraron vuelos disponibles.</string>
+    <string name="baggage_title">Equipaje</string>
 </resources>

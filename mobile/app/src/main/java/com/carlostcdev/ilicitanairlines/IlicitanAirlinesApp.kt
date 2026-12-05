@@ -16,20 +16,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
-import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
+import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
+import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
+import com.carlostcdev.ilicitanairlines.ui.screens.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
@@ -85,42 +86,63 @@ fun IlicitanAirlinesApp() {
                         FlightsScreen(
                             search = search,
                             viewModel = flightsViewModel,
-                            onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) }
+                            onNavigateToReturn = {
+                                if (backStack.lastOrNull() == search) backStack.add(
+                                    it
+                                )
+                            },
+                            onNavigateToBaggages = {
+                                if (backStack.lastOrNull() == search) backStack.add(
+                                    it
+                                )
+                            }
+                        )
+                    }
+                    entry<Baggages> { baggages ->
+                        BaggagesScreen(
+                            baggages = baggages
                         )
                     }
                     entry<Search> {
-                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
+                        Column {
+                            Text(
+                                text = stringResource(R.string.coming_soon),
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t24
+                            )
+                        }
                     }
                     entry<Reservations> {
-                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
+                        Column {
+                            Text(
+                                text = stringResource(R.string.coming_soon),
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t24
+                            )
+                        }
                     }
                     entry<Profile> {
-                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
+                        Column {
+                            Text(
+                                text = stringResource(R.string.coming_soon),
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t24
+                            )
+                        }
                     }
                     entry<Configuration> {
-                        Column { Text(text = stringResource(R.string.coming_soon), color = Palette.black, fontSize = AppTextSizes.t24) }
+                        Column {
+                            Text(
+                                text = stringResource(R.string.coming_soon),
+                                color = Palette.black,
+                                fontSize = AppTextSizes.t24
+                            )
+                        }
                     }
                 }
             )
         }
     }
-}
-
-@Composable
-private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
-    is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
-    is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
-    is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
-    is Flights -> HeaderBar(
-        onBack = onBack,
-        title = stringResource(
-            R.string.section_title,
-            if (currentKey.isReturn) currentKey.destinationIataCode else currentKey.originIataCode,
-            if (currentKey.isReturn) currentKey.originIataCode else currentKey.destinationIataCode
-        ),
-        icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
-    )
-    else -> {}
 }
 
 @Preview(showBackground = true, showSystemUi = true)
