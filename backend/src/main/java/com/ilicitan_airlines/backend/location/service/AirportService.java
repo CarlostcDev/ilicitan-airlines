@@ -14,4 +14,8 @@ public class AirportService {
     public List<AirportUserResponse> findAllActiveDepartureAirports() {
         return airportRepository.findAllActiveDepartureAirports();
     }
+
+    public List<AirportUserResponse> findAllActiveArrivalAirports(Long id) {
+        return airportRepository.findAllActiveArrivalAirports(id);
+    }
 }

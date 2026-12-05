@@ -3,3 +3,103 @@
 2026-12-05T00:27:44.082+01:00 DEBUG 23332 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
 2026-12-05T00:31:18.829+01:00 DEBUG 23332 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
 2026-12-05T00:35:15.649+01:00 DEBUG 23332 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-8] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-05T01:38:54.812+01:00  INFO 23332 --- [ilicitan-airlines] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05T01:38:54.818+01:00  INFO 23332 --- [ilicitan-airlines] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-05T01:38:54.832+01:00  INFO 23332 --- [ilicitan-airlines] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T01:38:54.840+01:00  INFO 23332 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-05T01:38:54.842+01:00  INFO 23332 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-05T11:34:24.139+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : Starting Backend using Java 25 with PID 23508 (C:\Users\gamep\Proyectos\ilicitan-airlines\backend\target\classes started by gamep in C:\Users\gamep\Proyectos\ilicitan-airlines\backend)
+2026-12-05T11:34:24.142+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T11:34:24.893+01:00  INFO 23508 --- [ilicitan-airlines] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05T11:34:24.986+01:00  INFO 23508 --- [ilicitan-airlines] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 87 ms. Found 25 JPA repository interfaces.
+2026-12-05T11:34:25.354+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-05T11:34:25.363+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-05T11:34:25.363+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05T11:34:25.399+01:00  INFO 23508 --- [ilicitan-airlines] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1227 ms
+2026-12-05T11:34:25.589+01:00  INFO 23508 --- [ilicitan-airlines] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05T11:34:25.622+01:00  INFO 23508 --- [ilicitan-airlines] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.14.Final
+2026-12-05T11:34:25.884+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05T11:34:25.905+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-05T11:34:25.961+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.mariadb.jdbc.Connection@12f3fcd
+2026-12-05T11:34:25.962+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-05T11:34:25.997+01:00  INFO 23508 --- [ilicitan-airlines] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mariadb://localhost/ilicitan_airlines]
+	Database driver: MariaDB Connector/J
+	Database dialect: MariaDBDialect
+	Database version: 12.3.3
+	Default catalog/schema: ilicitan_airlines/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05T11:34:26.892+01:00  INFO 23508 --- [ilicitan-airlines] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05T11:34:26.935+01:00  INFO 23508 --- [ilicitan-airlines] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T11:34:26.984+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05T11:34:27.715+01:00  WARN 23508 --- [ilicitan-airlines] [main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 1fe44645-f7ab-4c49-8383-172bcb6e52df
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05T11:34:27.720+01:00  INFO 23508 --- [ilicitan-airlines] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05T11:34:28.190+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05T11:34:28.239+01:00  INFO 23508 --- [ilicitan-airlines] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-05T11:34:28.245+01:00  INFO 23508 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : Started Backend in 4.409 seconds (process running for 4.849)
+2026-12-05T11:34:28.249+01:00  WARN 23508 --- [ilicitan-airlines] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-05T11:34:28.250+01:00  WARN 23508 --- [ilicitan-airlines] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-12-05T11:34:28.405+01:00  INFO 23508 --- [ilicitan-airlines] [RMI TCP Connection(2)-172.17.64.1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05T11:34:28.406+01:00  INFO 23508 --- [ilicitan-airlines] [RMI TCP Connection(2)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-05T11:34:28.408+01:00  INFO 23508 --- [ilicitan-airlines] [RMI TCP Connection(2)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-05T11:46:20.564+01:00  INFO 23508 --- [ilicitan-airlines] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05T11:46:20.566+01:00  INFO 23508 --- [ilicitan-airlines] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-05T11:46:20.573+01:00  INFO 23508 --- [ilicitan-airlines] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T11:46:20.575+01:00  INFO 23508 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-05T11:46:20.577+01:00  INFO 23508 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-12-05T11:46:23.026+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : Starting Backend using Java 25 with PID 25852 (C:\Users\gamep\Proyectos\ilicitan-airlines\backend\target\classes started by gamep in C:\Users\gamep\Proyectos\ilicitan-airlines\backend)
+2026-12-05T11:46:23.028+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : No active profile set, falling back to 1 default profile: "default"
+2026-12-05T11:46:23.771+01:00  INFO 25852 --- [ilicitan-airlines] [main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05T11:46:23.862+01:00  INFO 25852 --- [ilicitan-airlines] [main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 84 ms. Found 25 JPA repository interfaces.
+2026-12-05T11:46:24.326+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-05T11:46:24.338+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-05T11:46:24.338+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05T11:46:24.380+01:00  INFO 25852 --- [ilicitan-airlines] [main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1319 ms
+2026-12-05T11:46:24.599+01:00  INFO 25852 --- [ilicitan-airlines] [main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05T11:46:24.632+01:00  INFO 25852 --- [ilicitan-airlines] [main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.14.Final
+2026-12-05T11:46:24.911+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05T11:46:24.933+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-05T11:46:24.986+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.mariadb.jdbc.Connection@591a4d25
+2026-12-05T11:46:24.988+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-05T11:46:25.027+01:00  INFO 25852 --- [ilicitan-airlines] [main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mariadb://localhost/ilicitan_airlines]
+	Database driver: MariaDB Connector/J
+	Database dialect: MariaDBDialect
+	Database version: 12.3.3
+	Default catalog/schema: ilicitan_airlines/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05T11:46:25.925+01:00  INFO 25852 --- [ilicitan-airlines] [main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05T11:46:25.961+01:00  INFO 25852 --- [ilicitan-airlines] [main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05T11:46:26.008+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05T11:46:26.764+01:00  WARN 25852 --- [ilicitan-airlines] [main] .s.a.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: fd441496-8485-47f0-951a-50694bd50178
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05T11:46:26.768+01:00  INFO 25852 --- [ilicitan-airlines] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05T11:46:27.323+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05T11:46:27.378+01:00  INFO 25852 --- [ilicitan-airlines] [main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-05T11:46:27.385+01:00  INFO 25852 --- [ilicitan-airlines] [main] com.ilicitan_airlines.backend.Backend    : Started Backend in 4.639 seconds (process running for 5.037)
+2026-12-05T11:46:27.390+01:00  WARN 25852 --- [ilicitan-airlines] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-05T11:46:27.390+01:00  WARN 25852 --- [ilicitan-airlines] [main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-12-05T11:46:27.554+01:00  INFO 25852 --- [ilicitan-airlines] [RMI TCP Connection(3)-172.17.64.1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05T11:46:27.554+01:00  INFO 25852 --- [ilicitan-airlines] [RMI TCP Connection(3)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-05T11:46:27.556+01:00  INFO 25852 --- [ilicitan-airlines] [RMI TCP Connection(3)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-05T11:46:42.954+01:00 DEBUG 25852 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-05T11:46:42.954+01:00 TRACE 25852 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]

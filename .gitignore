@@ -1,6 +1,7 @@
 # Documentation
 site/
 .cache/
+*.log
 
 # Archives
 *.zip
