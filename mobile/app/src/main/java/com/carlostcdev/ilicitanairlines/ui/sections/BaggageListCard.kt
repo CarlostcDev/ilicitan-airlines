@@ -179,7 +179,7 @@ private fun BaggageListCardPreview() {
             icon = R.drawable.ic_flight_takeoff,
             originIataCode = "MAD",
             destinationIataCode = "HND",
-            description = "El vuelo incluye la maleta, puedes elegir más equipaje disponible.",
+            description = stringResource(R.string.baggage_description),
             baggages = baggages,
             selectedBaggageIds = emptySet(),
             onBaggageToggle = { _, _ -> },

@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.data.remote.dto.response
 
+import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -13,10 +14,3 @@ data class BaggageOptionResponse(
     val height: Int,
     val price: Double
 )
-
-@Serializable
-enum class BaggageType {
-    PERSONAL_ITEM,
-    CABIN,
-    CHECKED
-}

@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.di
 
 import com.carlostcdev.ilicitanairlines.data.remote.AirportApiService
+import com.carlostcdev.ilicitanairlines.data.remote.BaggageOptionApiService
 import com.carlostcdev.ilicitanairlines.data.remote.FlightApiService
 import dagger.Module
 import dagger.Provides
@@ -41,5 +42,11 @@ object NetworkModule {
     @Singleton
     fun provideFlightApiService(retrofit: Retrofit): FlightApiService {
         return retrofit.create(FlightApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBaggageOptionApiService(retrofit: Retrofit): BaggageOptionApiService {
+        return retrofit.create(BaggageOptionApiService::class.java)
     }
 }

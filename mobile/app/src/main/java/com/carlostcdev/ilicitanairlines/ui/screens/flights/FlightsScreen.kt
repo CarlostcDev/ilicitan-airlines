@@ -63,12 +63,12 @@ fun FlightsScreen(
             if (isRoundTrip) {
                 onNavigateToReturn(search.copy(isReturn = true))
             } else {
-                onNavigateToBaggages(Baggages(search.originIataCode, null))
+                onNavigateToBaggages(Baggages(search.originIataCode, search.destinationIataCode, false))
             }
         },
         onReturnSelected = { flight ->
             viewModel.setReturnFlight(flight)
-            onNavigateToBaggages(Baggages(search.originIataCode, search.destinationIataCode))
+            onNavigateToBaggages(Baggages(search.originIataCode, search.destinationIataCode, true))
         },
         onRetry = { viewModel.searchFlights(search.copy(isReturn = false)) },
         modifier = modifier

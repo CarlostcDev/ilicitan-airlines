@@ -86,16 +86,8 @@ fun IlicitanAirlinesApp() {
                         FlightsScreen(
                             search = search,
                             viewModel = flightsViewModel,
-                            onNavigateToReturn = {
-                                if (backStack.lastOrNull() == search) backStack.add(
-                                    it
-                                )
-                            },
-                            onNavigateToBaggages = {
-                                if (backStack.lastOrNull() == search) backStack.add(
-                                    it
-                                )
-                            }
+                            onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) },
+                            onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(it) }
                         )
                     }
                     entry<Baggages> { baggages ->

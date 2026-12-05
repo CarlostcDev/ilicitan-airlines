@@ -32,9 +32,19 @@ class BaggagesViewModel @Inject constructor(
                 _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Success(baggageOptions)) }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Error) }
             }
+        }
+    }
+
+    fun onBaggageToggle(id: Long, checked: Boolean, isReturn: Boolean) {
+        _uiState.update { state ->
+            val selectedIds = if (isReturn) state.selectedReturnBaggageIds else state.selectedOutboundBaggageIds
+            val updatedIds = if (checked) selectedIds + id else selectedIds - id
+
+            if (isReturn) state.copy(selectedReturnBaggageIds = updatedIds)
+            else state.copy(selectedOutboundBaggageIds = updatedIds)
         }
     }
 }
