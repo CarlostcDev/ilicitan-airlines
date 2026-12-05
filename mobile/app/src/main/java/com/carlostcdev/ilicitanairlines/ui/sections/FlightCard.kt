@@ -161,7 +161,7 @@ private fun FlightCardPreview() {
     val sampleFlight = Flight(
         id = "FL-101", status = "En hora", iataCode = "IL954", originCode = "ALC",
         originCity = "Alicante", destinationCode = "HND", destinationCity = "Tokio",
-        timeHour = 13, timeMinuts = 45, cabinClass = "Turista", departureDate = "9/12/2026",
+        timeHour = 13, timeMinuts = 45, cabinClass = "ECONOMY", departureDate = "9/12/2026",
         departureTime = "10:30", arrivalDate = "10/12/2026", arrivalTime = "08:15", price = 649.99
     )
 
