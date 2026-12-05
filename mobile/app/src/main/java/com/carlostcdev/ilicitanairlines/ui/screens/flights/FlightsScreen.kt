@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -177,8 +178,9 @@ private fun FlightsScreenContent(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(AppSpacing.p16),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                    .padding(horizontal = AppSpacing.p8),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8),
+                contentPadding = PaddingValues(vertical = AppSpacing.p12),
             ) {
                 items(flights, key = { it.fareId }) { flight ->
                     FlightCard(
@@ -216,7 +218,15 @@ private fun FlightsScreenPreview() {
 
     IlicitanAirlinesTheme {
         FlightsScreenContent(
-            state = FlightsUiState(outboundFlights = listOf(flight), isLoading = false),
+            state = FlightsUiState(
+                outboundFlights = List(12) { index ->
+                    flight.copy(
+                        option = flight.option.copy(id = index.toLong() + 1),
+                        fare = flight.fare.copy(id = index.toLong() + 1)
+                    )
+                },
+                isLoading = false
+            ),
             isRoundTrip = false,
             onOutboundSelected = {},
             onReturnSelected = {},
