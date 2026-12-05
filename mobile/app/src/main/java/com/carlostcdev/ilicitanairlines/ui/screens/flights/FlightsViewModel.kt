@@ -22,6 +22,7 @@ class FlightsViewModel @Inject constructor(
     private val flightRepository: FlightRepository
 ) : ViewModel() {
     private var searchJob: Job? = null
+    private var currentSearch: Flights? = null
     private val _uiState = MutableStateFlow(FlightsUiState())
     val uiState: StateFlow<FlightsUiState> = _uiState.asStateFlow()
 
@@ -79,5 +80,10 @@ class FlightsViewModel @Inject constructor(
         _uiState.update {
             it.copy(selectedReturn = flight)
         }
+    }
+
+    fun ensureSearch(search: Flights) {
+        val request = search.copy(isReturn = false)
+        if (currentSearch != request) searchFlights(request)
     }
 }

@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -26,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
@@ -44,23 +42,25 @@ import java.time.LocalDateTime
 @Composable
 fun FlightsScreen(
     search: Flights,
+    viewModel: FlightsViewModel,
     modifier: Modifier = Modifier,
-    viewModel: FlightsViewModel = hiltViewModel(),
-    onReturnStepChanged: (Boolean) -> Unit = {}
+    onNavigateToReturn: (Flights) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRoundTrip = search.endDate != null
-    val showReturnFlights = state.selectedOutbound != null && isRoundTrip
 
-    LaunchedEffect(search) { viewModel.searchFlights(search) }
-    LaunchedEffect(showReturnFlights) { onReturnStepChanged(showReturnFlights) }
+    LaunchedEffect(search) { viewModel.ensureSearch(search) }
 
     FlightsScreenContent(
         state = state,
         isRoundTrip = isRoundTrip,
-        onOutboundSelected = viewModel::setOutboundFlight,
+        showReturnFlights = search.isReturn,
+        onOutboundSelected = { flight ->
+            viewModel.setOutboundFlight(flight)
+            if (isRoundTrip) onNavigateToReturn(search.copy(isReturn = true))
+        },
         onReturnSelected = viewModel::setReturnFlight,
-        onRetry = { viewModel.searchFlights(search) },
+        onRetry = { viewModel.searchFlights(search.copy(isReturn = false)) },
         modifier = modifier
     )
 }
@@ -72,9 +72,9 @@ private fun FlightsScreenContent(
     onOutboundSelected: (Flight) -> Unit,
     onReturnSelected: (Flight) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showReturnFlights: Boolean = false
 ) {
-    val showReturnFlights = state.selectedOutbound != null && isRoundTrip
     val flights = if (showReturnFlights) state.returnFlights else state.outboundFlights
     val noFlightsAvailable = state.outboundFlights.isEmpty() || (isRoundTrip && state.returnFlights.isEmpty())
 
@@ -174,20 +174,18 @@ private fun FlightsScreenContent(
         }
 
         else -> {
-            key(showReturnFlights) {
-                LazyColumn(
-                    modifier = modifier
-                        .fillMaxSize()
-                        .padding(AppSpacing.p16),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-                ) {
-                    items(flights, key = { it.fareId }) { flight ->
-                        FlightCard(
-                            flight = flight,
-                            onClick = { if (showReturnFlights) onReturnSelected(flight) else onOutboundSelected(flight) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+            LazyColumn(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(AppSpacing.p16),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+            ) {
+                items(flights, key = { it.fareId }) { flight ->
+                    FlightCard(
+                        flight = flight,
+                        onClick = { if (showReturnFlights) onReturnSelected(flight) else onOutboundSelected(flight) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
         }

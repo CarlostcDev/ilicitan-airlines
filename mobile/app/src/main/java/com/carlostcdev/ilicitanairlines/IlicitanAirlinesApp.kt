@@ -11,13 +11,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -34,6 +31,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -43,7 +41,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
-    var showReturnFlights by remember(currentKey) { mutableStateOf(false) }
+    val flightsViewModel: FlightsViewModel = hiltViewModel()
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -55,7 +53,7 @@ fun IlicitanAirlinesApp() {
                     onHome = currentKey is Home
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey, showReturnFlights) { backStack.removeLastOrNull() } },
+            topBar = { ScreenHeaderBar(currentKey) { if (backStack.size > 1) backStack.removeLastOrNull() } },
             contentWindowInsets = if (currentKey is Home) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
@@ -65,7 +63,7 @@ fun IlicitanAirlinesApp() {
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
-                onBack = { backStack.removeLastOrNull() },
+                onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 modifier = Modifier.padding(innerPadding),
                 transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
@@ -77,13 +75,17 @@ fun IlicitanAirlinesApp() {
                 entryProvider = entryProvider {
                     entry<Home> {
                         HomeScreen(
-                            onSearchFlights = { backStack.add(it) }
+                            onSearchFlights = {
+                                flightsViewModel.searchFlights(it)
+                                backStack.add(it)
+                            }
                         )
                     }
                     entry<Flights> { search ->
                         FlightsScreen(
                             search = search,
-                            onReturnStepChanged = { showReturnFlights = it }
+                            viewModel = flightsViewModel,
+                            onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) }
                         )
                     }
                     entry<Search> {
@@ -105,7 +107,7 @@ fun IlicitanAirlinesApp() {
 }
 
 @Composable
-private fun ScreenHeaderBar(currentKey: NavKey?, showReturnFlights: Boolean = false, onBack: () -> Unit) = when (currentKey) {
+private fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
     is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
@@ -113,9 +115,10 @@ private fun ScreenHeaderBar(currentKey: NavKey?, showReturnFlights: Boolean = fa
         onBack = onBack,
         title = stringResource(
             R.string.section_title,
-            if (showReturnFlights) currentKey.destinationIataCode else currentKey.originIataCode,
-            if (showReturnFlights) currentKey.originIataCode else currentKey.destinationIataCode
-        )
+            if (currentKey.isReturn) currentKey.destinationIataCode else currentKey.originIataCode,
+            if (currentKey.isReturn) currentKey.originIataCode else currentKey.destinationIataCode
+        ),
+        icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
     )
     else -> {}
 }

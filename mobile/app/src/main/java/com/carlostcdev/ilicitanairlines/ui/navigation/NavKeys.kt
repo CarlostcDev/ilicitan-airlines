@@ -19,7 +19,8 @@ data class Flights(
     @Serializable(with = LocalDateSerializer::class)
     val endDate: LocalDate? = null,
     val passengers: Int = 1,
-    val cabinClass: String = "ECONOMY"
+    val cabinClass: String = "ECONOMY",
+    val isReturn: Boolean = false
 ) : NavKey
 
 @Serializable
