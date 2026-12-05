@@ -21,7 +21,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun Separator(
     modifier: Modifier = Modifier.padding(vertical = AppSpacing.p8),
-    width: Dp = AppDimensions.secondaryBorderWidth,
+    width: Dp = AppDimensions.bw1,
     color: Color = Palette.silverGray
 ) {
     HorizontalDivider(

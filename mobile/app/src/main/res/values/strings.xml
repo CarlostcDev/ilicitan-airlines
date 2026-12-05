@@ -52,4 +52,8 @@
     <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
     <string name="list_empty">No se encontraron %1$s disponibles</string>
     <string name="list_loading">Cargando %1$s…</string>
+    <string name="flight_error_found">No se pudieron cargar los vuelos.</string>
+    <string name="retry_again">Prueba a</string>
+    <string name="retry">reintentar.</string>
+    <string name="not_found">No se encontraron vuelos disponibles.</string>
 </resources>

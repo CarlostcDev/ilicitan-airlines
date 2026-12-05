@@ -8,8 +8,9 @@ object AppDimensions {
     val ic28 = 28.dp
     val ic30 = 30.dp
     val ic40 = 40.dp
-    val primaryBorderWidth = 2.dp
-    val secondaryBorderWidth = 1.dp
+    val bw2 = 2.dp
+    val bw1 = 1.dp
+    val bw5 = 5.dp
     val shadow = 5.dp
     val h56 = 56.dp
 }

@@ -74,7 +74,7 @@ fun AppButton(
                     disabledContainerColor = Palette.gray,
                     disabledContentColor = Palette.white
                 ),
-                border = if (enabled) BorderStroke(AppDimensions.primaryBorderWidth, Palette.primary) else null
+                border = if (enabled) BorderStroke(AppDimensions.bw2, Palette.primary) else null
             ) {
                 Text(
                     text = label,

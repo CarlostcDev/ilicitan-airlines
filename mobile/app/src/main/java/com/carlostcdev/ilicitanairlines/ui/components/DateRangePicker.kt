@@ -139,8 +139,8 @@ private fun DateInputBox(
     val isHighlighted = isActive || isPressed || hasValue
 
     val border = when {
-        errorMsg.isNotBlank() -> BorderStroke(AppDimensions.primaryBorderWidth, Palette.error)
-        isHighlighted -> BorderStroke(AppDimensions.primaryBorderWidth, Palette.primary)
+        errorMsg.isNotBlank() -> BorderStroke(AppDimensions.bw2, Palette.error)
+        isHighlighted -> BorderStroke(AppDimensions.bw2, Palette.primary)
         else -> null
     }
 
@@ -243,7 +243,7 @@ private fun DateRangeCalendarDialog(
         Surface(
             shape = AppShapes.b5,
             color = Palette.white,
-            border = BorderStroke(AppDimensions.secondaryBorderWidth, Palette.blackGray),
+            border = BorderStroke(AppDimensions.bw1, Palette.blackGray),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(bottom = AppSpacing.p16)) {
@@ -344,7 +344,7 @@ private fun DateRangeCalendarDialog(
                     }
                 }
 
-                HorizontalDivider(color = Palette.blackGray, thickness = AppDimensions.secondaryBorderWidth)
+                HorizontalDivider(color = Palette.blackGray, thickness = AppDimensions.bw1)
 
                 Text(
                     text = monthShort,

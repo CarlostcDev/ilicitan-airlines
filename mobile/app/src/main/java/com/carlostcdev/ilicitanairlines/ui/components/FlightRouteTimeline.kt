@@ -119,7 +119,7 @@ private fun DashedLine(
             color = Palette.black,
             start = Offset(lineStart, centerY),
             end = Offset(lineEnd, centerY),
-            strokeWidth = AppDimensions.primaryBorderWidth.toPx(),
+            strokeWidth = AppDimensions.bw2.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
         )
         drawCircle(

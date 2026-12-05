@@ -104,8 +104,8 @@ fun SelectSeatCard(
                         .fillMaxWidth()
                         .clip(AppShapes.b10)
                         .background(Palette.primary)
-                        .border(AppDimensions.primaryBorderWidth, Palette.primary, AppShapes.b10),
-                    verticalArrangement = Arrangement.spacedBy(AppDimensions.primaryBorderWidth)
+                        .border(AppDimensions.bw2, Palette.primary, AppShapes.b10),
+                    verticalArrangement = Arrangement.spacedBy(AppDimensions.bw2)
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),

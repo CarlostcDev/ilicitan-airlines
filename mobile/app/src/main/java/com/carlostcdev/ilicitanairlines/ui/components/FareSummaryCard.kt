@@ -237,7 +237,7 @@ private fun FareConceptRow(
             Box(
                 modifier = Modifier
                     .background(Palette.white, AppShapes.b5)
-                    .border(AppDimensions.secondaryBorderWidth, Palette.primary, AppShapes.b5)
+                    .border(AppDimensions.bw1, Palette.primary, AppShapes.b5)
                     .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4)
             ) {
                 Text(

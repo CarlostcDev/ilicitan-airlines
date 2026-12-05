@@ -103,7 +103,7 @@ fun TextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (airportMode) Modifier.padding(bottom = AppSpacing.p4) else Modifier)
-                .then(if (showBorder) Modifier.border(AppDimensions.primaryBorderWidth, borderColor, AppShapes.b5) else Modifier)
+                .then(if (showBorder) Modifier.border(AppDimensions.bw2, borderColor, AppShapes.b5) else Modifier)
         ) {
             OutlinedTextField(
                 value = value,
@@ -176,7 +176,7 @@ fun TextField(
                     modifier = Modifier.heightIn(max = 200.dp),
                     containerColor = Palette.white,
                     shape = AppShapes.b5,
-                    border = BorderStroke(AppDimensions.primaryBorderWidth, Palette.primary)
+                    border = BorderStroke(AppDimensions.bw2, Palette.primary)
                 ) {
                     when {
                         isLoadingAirports -> {
@@ -190,7 +190,7 @@ fun TextField(
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
                                     color = Palette.primary,
-                                    strokeWidth = AppDimensions.primaryBorderWidth
+                                    strokeWidth = AppDimensions.bw2
                                 )
                                 Text(
                                     text = stringResource(R.string.list_loading, "aeropuertos"),

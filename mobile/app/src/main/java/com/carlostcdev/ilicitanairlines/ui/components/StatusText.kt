@@ -41,7 +41,7 @@ fun StatusText(
     Surface(
         color = Palette.white,
         shape = AppShapes.b20,
-        border = BorderStroke(AppDimensions.secondaryBorderWidth, color = color),
+        border = BorderStroke(AppDimensions.bw1, color = color),
         modifier = modifier
     ) {
         Row(
