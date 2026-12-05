@@ -28,6 +28,8 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
@@ -37,6 +39,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import java.time.LocalDateTime
 
 @Composable
 fun FlightCard(
@@ -158,11 +161,35 @@ fun FlightCard(
 @Preview(showBackground = true, device = Devices.PIXEL_9_PRO_XL)
 @Composable
 private fun FlightCardPreview() {
+    val fare = FlightFareOptionResponse(
+        id = 1,
+        fareCode = "ECONOMY",
+        cabinClassCode = "ECONOMY",
+        cabinClassName = "Economy",
+        availableSeats = 8,
+        basePrice = 649.99,
+        totalBasePrice = 649.99,
+        currency = "EUR",
+        baggageAllowance = 7.0,
+        refundable = false,
+        changeable = true
+    )
+
     val sampleFlight = Flight(
-        id = "FL-101", status = "En hora", iataCode = "IL954", originCode = "ALC",
-        originCity = "Alicante", destinationCode = "HND", destinationCity = "Tokio",
-        timeHour = 13, timeMinuts = 45, cabinClass = "ECONOMY", departureDate = "9/12/2026",
-        departureTime = "10:30", arrivalDate = "10/12/2026", arrivalTime = "08:15", price = 649.99
+        option = FlightOptionResponse(
+            id = 1,
+            flightNumber = "IL954",
+            originIata = "ALC",
+            destinationIata = "HND",
+            departureTime = LocalDateTime.of(2026, 12, 9, 10, 30),
+            arrivalTime = LocalDateTime.of(2026, 12, 10, 8, 15),
+            durationMinutes = 825,
+            status = "SCHEDULED",
+            fares = listOf(fare)
+        ),
+        fare = fare,
+        originCity = "Alicante",
+        destinationCity = "Tokio"
     )
 
     IlicitanAirlinesTheme {

@@ -7,5 +7,6 @@ data class FlightsUiState(
     val returnFlights: List<Flight> = emptyList(),
     val selectedOutbound: Flight? = null,
     val selectedReturn: Flight? = null,
-    val isLoading: Boolean = false
+    val isLoading: Boolean = true,
+    val isError: Boolean = false
 )

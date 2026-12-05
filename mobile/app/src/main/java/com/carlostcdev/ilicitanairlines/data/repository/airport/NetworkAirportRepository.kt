@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.data.repository
+package com.carlostcdev.ilicitanairlines.data.repository.airport
 
 import com.carlostcdev.ilicitanairlines.data.remote.AirportApiService
 import com.carlostcdev.ilicitanairlines.model.Airport

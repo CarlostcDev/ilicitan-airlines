@@ -8,7 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.carlostcdev.ilicitanairlines.IlicitanAirlinesApplication
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.repository.AirportRepository
+import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

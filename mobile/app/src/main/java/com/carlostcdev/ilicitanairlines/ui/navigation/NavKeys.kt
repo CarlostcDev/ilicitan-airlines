@@ -12,10 +12,14 @@ data object Home: NavKey
 data class Flights(
     val originIataCode: String,
     val destinationIataCode: String,
+    val originCity: String,
+    val destinationCity: String,
     @Serializable(with = LocalDateSerializer::class)
     val startDate: LocalDate,
     @Serializable(with = LocalDateSerializer::class)
-    val endDate: LocalDate
+    val endDate: LocalDate? = null,
+    val passengers: Int = 1,
+    val cabinClass: String = "ECONOMY"
 ) : NavKey
 
 @Serializable

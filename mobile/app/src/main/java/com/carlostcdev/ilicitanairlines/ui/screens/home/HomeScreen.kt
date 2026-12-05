@@ -29,6 +29,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -38,7 +39,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+    onSearchFlights: (Flights) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val departureAirports = when (val status = state.departureAirportsStatus) {
@@ -124,11 +126,28 @@ fun HomeScreen(
                         endDate = state.arrivalDate,
                         onDatesSelected = viewModel::onDatesSelected,
                         startError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                        endError = state.arrivalError?.let { stringResource(it) }.orEmpty()
+                        endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                        maxBookingMonths = 12
                     )
                     AppButton(
                         label = stringResource(R.string.search_flights),
-                        onClick = { viewModel.validate() },
+                        onClick = {
+                            if (viewModel.validate()) {
+                                val origin = state.selectedOrigin ?: return@AppButton
+                                val destination = state.selectedDestination ?: return@AppButton
+                                val departureDate = state.departureDate ?: return@AppButton
+                                onSearchFlights(
+                                    Flights(
+                                        originIataCode = origin.iataCode,
+                                        destinationIataCode = destination.iataCode,
+                                        originCity = origin.cityName,
+                                        destinationCity = destination.cityName,
+                                        startDate = departureDate,
+                                        endDate = state.arrivalDate
+                                    )
+                                )
+                            }
+                        },
                         buttonType = AppButtonType.PRIMARY
                     )
                 }

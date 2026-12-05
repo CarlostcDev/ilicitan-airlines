@@ -20,11 +20,13 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
+import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
+import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -63,7 +65,12 @@ fun IlicitanAirlinesApp() {
                 predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 entryProvider = entryProvider {
                     entry<Home> {
-                        HomeScreen()
+                        HomeScreen(
+                            onSearchFlights = { backStack.add(it) }
+                        )
+                    }
+                    entry<Flights> { search ->
+                        FlightsScreen(search = search)
                     }
                     entry<Search> {
                         Column {
