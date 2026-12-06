@@ -47,4 +47,16 @@ class BaggagesViewModel @Inject constructor(
             else state.copy(selectedOutboundBaggageIds = updatedIds)
         }
     }
+
+    fun onResetSelectedBaggages() {
+        _uiState.update { state ->
+            val baggageOptions = (state.baggageOptionsStatus as? RequestStatus.Success)?.data ?: return@update state
+            val includedIds = baggageOptions.filter { it.price == 0.0 }.map { it.id }.toSet()
+
+            state.copy(
+                selectedOutboundBaggageIds = includedIds,
+                selectedReturnBaggageIds = includedIds
+            )
+        }
+    }
 }

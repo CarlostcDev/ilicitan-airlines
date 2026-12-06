@@ -24,8 +24,8 @@ data class Flights(
 
 @Serializable
 data class Baggages(
-    val originIataCode: String,
-    val destinationIataCode: String,
+    val originCity: String,
+    val destinationCity: String,
     val isRoundTrip: Boolean = false
 ) : NavKey
 

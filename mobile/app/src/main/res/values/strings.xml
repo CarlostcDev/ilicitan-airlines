@@ -59,4 +59,6 @@
     <string name="baggage_title">Equipaje</string>
     <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
     <string name="next">Continuar</string>
+    <string name="included">(Incluido)</string>
+    <string name="reset">Reiniciar</string>
 </resources>

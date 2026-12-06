@@ -14,6 +14,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.sections.BaggageListCard
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
@@ -27,6 +29,7 @@ fun BaggagesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val baggageOptions = (state.baggageOptionsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val includedIds = baggageOptions.filter { it.price == 0.0 }.map { it.id }.toSet()
     val baggageList = baggageOptions.map {
         Baggage(
             id = it.id, name = it.name, type = it.type, weight = it.weight, height = it.height,
@@ -42,8 +45,8 @@ fun BaggagesScreen(
     ) {
         BaggageListCard(
             icon = R.drawable.ic_flight_takeoff,
-            originIataCode = baggages.originIataCode,
-            destinationIataCode = baggages.destinationIataCode,
+            originCity = baggages.originCity,
+            destinationCity = baggages.destinationCity,
             description = stringResource(R.string.baggage_description),
             baggages = baggageList,
             selectedBaggageIds = state.selectedOutboundBaggageIds,
@@ -51,10 +54,11 @@ fun BaggagesScreen(
             modifier = Modifier.padding(top = AppSpacing.p12)
         )
         if (baggages.isRoundTrip) {
+            Separator()
             BaggageListCard(
                 icon = R.drawable.ic_flight_land,
-                originIataCode = baggages.destinationIataCode,
-                destinationIataCode = baggages.originIataCode,
+                originCity = baggages.destinationCity,
+                destinationCity = baggages.originCity,
                 description = stringResource(R.string.baggage_description),
                 baggages = baggageList,
                 selectedBaggageIds = state.selectedReturnBaggageIds,
@@ -66,6 +70,13 @@ fun BaggagesScreen(
             onClick = {
 
             },
+        )
+        AppButton(
+            label = stringResource(R.string.reset),
+            onClick = viewModel::onResetSelectedBaggages,
+            enabled = state.selectedOutboundBaggageIds.any { it !in includedIds } ||
+                    state.selectedReturnBaggageIds.any { it !in includedIds },
+            buttonType = AppButtonType.SECONDARY
         )
     }
 }

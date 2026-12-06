@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -32,9 +34,9 @@ fun InformationBaggage(
     modifier: Modifier = Modifier
 ) {
     val icon = when(baggage.type) {
-        BaggageType.PERSONAL_ITEM -> R.drawable.ic_personal_item
-        BaggageType.CABIN -> R.drawable.ic_cabin_baggage
-        BaggageType.CHECKED -> R.drawable.ic_checked_baggage
+        BaggageType.PERSONAL_ITEM -> R.drawable.ic_baggage_personal_item
+        BaggageType.CABIN -> R.drawable.ic_baggage_cabin
+        BaggageType.CHECKED -> R.drawable.ic_baggage_checked
     }
 
     Row(
@@ -46,7 +48,7 @@ fun InformationBaggage(
             painter = painterResource(icon),
             contentDescription = null,
             contentScale = ContentScale.FillHeight,
-            modifier = Modifier.fillMaxHeight()
+            modifier = Modifier.fillMaxHeight().size(AppDimensions.ic28)
         )
         Column {
             Text(
