@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -27,15 +28,10 @@ import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 
 @Composable
 fun InformationBaggage(
-    name: String,
-    type: BaggageType,
-    weight: Double,
-    height: Int,
-    width: Int,
-    length: Int,
+    baggage: Baggage,
     modifier: Modifier = Modifier
 ) {
-    val icon = when(type) {
+    val icon = when(baggage.type) {
         BaggageType.PERSONAL_ITEM -> R.drawable.ic_personal_item
         BaggageType.CABIN -> R.drawable.ic_cabin_baggage
         BaggageType.CHECKED -> R.drawable.ic_checked_baggage
@@ -54,7 +50,7 @@ fun InformationBaggage(
         )
         Column {
             Text(
-                text = name,
+                text = baggage.name,
                 fontSize = AppTextSizes.t20,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
@@ -62,7 +58,7 @@ fun InformationBaggage(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = stringResource(R.string.baggage_dimensions_weight, height, width, length, weight),
+                text = stringResource(R.string.baggage_dimensions_weight, baggage.height, baggage.width, baggage.length, baggage.weight),
                 maxLines = 1,
                 softWrap = false
             )
@@ -79,28 +75,41 @@ private fun InformationBaggagePreview() {
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
         ) {
             InformationBaggage(
-                name = "Maleta de mano",
-                type = BaggageType.PERSONAL_ITEM,
-                weight = 7.0,
-                height = 40,
-                width = 30,
-                length = 20
+                baggage = Baggage(
+                    id = 1L,
+                    name = "Artículo personal",
+                    type = BaggageType.PERSONAL_ITEM,
+                    weight = 5.0,
+                    height = 15,
+                    width = 30,
+                    length = 40,
+                    price = 0.0,
+                    included = true
+                )
             )
             InformationBaggage(
-                name = "Maleta de cabina",
-                type = BaggageType.CABIN,
-                weight = 14.0,
-                height = 56,
-                width = 25,
-                length = 20
+                baggage = Baggage(
+                    id = 2L,
+                    name = "Equipaje de cabina",
+                    type = BaggageType.CABIN,
+                    weight = 10.0,
+                    height = 23,
+                    width = 40,
+                    length = 55,
+                    price = 45.0
+                )
             )
             InformationBaggage(
-                name = "Maleta facturada",
-                type = BaggageType.CHECKED,
-                weight = 23.0,
-                height = 70,
-                width = 40,
-                length = 30
+                baggage = Baggage(
+                    id = 3L,
+                    name = "Equipaje facturado",
+                    type = BaggageType.CHECKED,
+                    weight = 23.0,
+                    height = 30,
+                    width = 50,
+                    length = 75,
+                    price = 64.99
+                )
             )
         }
     }

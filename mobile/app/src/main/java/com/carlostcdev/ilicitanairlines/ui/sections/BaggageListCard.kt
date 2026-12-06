@@ -101,18 +101,12 @@ fun BaggageListCard(
                             enabled = isEnabled,
                             role = Role.Checkbox,
                             onValueChange = { checked -> onBaggageToggle(baggage, checked) }
-                        )
-                        .padding(vertical = AppSpacing.p4),
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
                     InformationBaggage(
-                        name = baggage.name,
-                        type = baggage.type,
-                        weight = baggage.weight,
-                        height = baggage.height,
-                        width = baggage.width,
-                        length = baggage.length,
+                        baggage = baggage,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
@@ -143,35 +137,16 @@ private fun BaggageListCardPreview() {
     IlicitanAirlinesTheme {
         val baggages = listOf(
             Baggage(
-                id = 1L,
-                name = "Maleta de mano",
-                type = BaggageType.PERSONAL_ITEM,
-                weight = 7.0,
-                height = 40,
-                width = 30,
-                length = 15,
-                price = 0.0,
-                included = true
+                id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0,
+                height = 40, width = 30, length = 15, price = 0.0, included = true
             ),
             Baggage(
-                id = 2L,
-                name = "Maleta de cabina",
-                type = BaggageType.CABIN,
-                weight = 14.0,
-                height = 56,
-                width = 25,
-                length = 20,
-                price = 24.99
+                id = 2L, name = "Maleta de cabina", type = BaggageType.CABIN, weight = 14.0,
+                height = 56, width = 25, length = 20, price = 24.99
             ),
             Baggage(
-                id = 3L,
-                name = "Maleta facturada",
-                type = BaggageType.CHECKED,
-                weight = 23.0,
-                height = 70,
-                width = 40,
-                length = 30,
-                price = 34.99
+                id = 3L, name = "Maleta facturada", type = BaggageType.CHECKED, weight = 23.0,
+                height = 70, width = 40, length = 30, price = 34.99
             )
         )
 
