@@ -58,4 +58,5 @@
     <string name="not_found">No se encontraron vuelos disponibles.</string>
     <string name="baggage_title">Equipaje</string>
     <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
+    <string name="next">Continuar</string>
 </resources>

@@ -56,7 +56,7 @@ fun BaggageListCard(
     ) {
         Column(
             modifier = Modifier.padding(AppSpacing.p16),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
         ) {
             Row(
                 modifier = Modifier
