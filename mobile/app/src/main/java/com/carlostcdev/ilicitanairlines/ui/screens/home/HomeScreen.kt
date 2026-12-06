@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
@@ -87,7 +88,7 @@ fun HomeScreen(
                     modifier = Modifier.padding(AppSpacing.p20),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
-                    TextField(
+                    AirportTextField(
                         title = stringResource(R.string.origin_input_title),
                         value = state.origin,
                         onValueChange = viewModel::onOriginChange,
@@ -97,13 +98,9 @@ fun HomeScreen(
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                         icon = R.drawable.ic_flight_takeoff,
                         selectedAirport = state.selectedOrigin,
-                        airports = departureAirports.filter {
-                            it.iataCode.contains(state.origin, ignoreCase = true) ||
-                            it.cityName.contains(state.origin, ignoreCase = true) ||
-                            it.airportName.contains(state.origin, ignoreCase = true)
-                        }
+                        airports = departureAirports
                     )
-                    TextField(
+                    AirportTextField(
                         title = stringResource(R.string.destination_input_title),
                         value = state.destination,
                         placeholder = stringResource(R.string.destination_input_placeholder),
@@ -114,11 +111,7 @@ fun HomeScreen(
                         isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
                         writable = state.selectedOrigin != null,
                         selectedAirport = state.selectedDestination,
-                        airports = arrivalAirports.filter {
-                            it.iataCode.contains(state.destination, ignoreCase = true) ||
-                            it.cityName.contains(state.destination, ignoreCase = true) ||
-                            it.airportName.contains(state.destination, ignoreCase = true)
-                        }
+                        airports = arrivalAirports
                     )
                     Separator()
                     DateRangePicker(

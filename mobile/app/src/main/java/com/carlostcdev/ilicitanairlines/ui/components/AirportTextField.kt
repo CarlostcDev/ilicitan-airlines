@@ -1,0 +1,456 @@
+package com.carlostcdev.ilicitanairlines.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+
+@Composable
+fun AirportTextField(
+    title: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    errorMsg: String = "",
+    @DrawableRes icon: Int? = null,
+    writable: Boolean = true,
+    action: KeyboardOptions = KeyboardOptions(
+        keyboardType = KeyboardType.Text,
+        imeAction = ImeAction.Next
+    ),
+    airports: List<Airport> = emptyList(),
+    onAirportSelected: ((Airport) -> Unit)? = null,
+    isLoadingAirports: Boolean = false,
+    selectedAirport: Airport? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focusManager = LocalFocusManager.current
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    var selectedAirportText by rememberSaveable { mutableStateOf<String?>(null) }
+    var showOptions by remember { mutableStateOf(false) }
+    val isAirportSelected = selectedAirport != null || (selectedAirportText != null && selectedAirportText == value)
+    val airportMode = onAirportSelected != null || airports.isNotEmpty() || isLoadingAirports || isAirportSelected
+    val showBorder = isFocused || showOptions || value.isNotBlank() || errorMsg.isNotBlank()
+
+    LaunchedEffect(value) {
+        if (selectedAirportText != value) selectedAirportText = null
+    }
+
+    LaunchedEffect(writable, airportMode, isAirportSelected) {
+        if (!writable || !airportMode || isAirportSelected) showOptions = false
+    }
+
+    val titleColor = when {
+        errorMsg.isNotBlank() -> Palette.error
+        value.isNotBlank() -> Palette.primary
+        else -> Palette.dark
+    }
+
+    val iconColor = when {
+        errorMsg.isNotBlank() -> Palette.error
+        isFocused || showOptions || value.isNotBlank() -> Palette.primary
+        else -> Palette.darkGray
+    }
+
+    val borderColor = when {
+        errorMsg.isNotBlank() -> Palette.error
+        isFocused || showOptions || value.isNotBlank() -> Palette.primary
+        else -> Palette.transparent
+    }
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+    ) {
+        if (title.isNotBlank()) {
+            Text(
+                text = title,
+                color = titleColor
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (showBorder) Modifier.border(AppDimensions.bw2, borderColor, AppShapes.b5) else Modifier)
+        ) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = {
+                    if (!airportMode && writable) onValueChange(it)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                interactionSource = interactionSource,
+                placeholder = { Text(placeholder) },
+                trailingIcon = {
+                    if (value.isNotBlank()) {
+                        IconButton(
+                            onClick = {
+                                selectedAirportText = null
+                                onValueChange("")
+                                showOptions = false
+                            },
+                            modifier = Modifier.size(AppDimensions.ic18),
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = iconColor,
+                                contentColor = Palette.white
+                            )
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = "Eliminar",
+                                modifier = Modifier.size(AppDimensions.ic18)
+                            )
+                        }
+                    } else if (icon != null) {
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = title,
+                            tint = iconColor,
+                            modifier = Modifier.size(AppDimensions.ic24)
+                        )
+                    }
+                },
+                readOnly = !writable || airportMode,
+                singleLine = true,
+                isError = errorMsg.isNotBlank(),
+                shape = AppShapes.b5,
+                keyboardOptions = action,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Palette.lightGray,
+                    unfocusedContainerColor = Palette.lightGray,
+                    disabledContainerColor = Palette.lightGray,
+                    errorContainerColor = Palette.lightGray,
+                    focusedTextColor = Palette.black,
+                    unfocusedTextColor = Palette.black,
+                    errorTextColor = Palette.black,
+                    focusedPlaceholderColor = Palette.darkGray,
+                    unfocusedPlaceholderColor = Palette.darkGray,
+                    errorPlaceholderColor = Palette.darkGray,
+                    focusedBorderColor = Palette.transparent,
+                    unfocusedBorderColor = Palette.transparent,
+                    disabledBorderColor = Palette.transparent,
+                    errorBorderColor = Palette.transparent,
+                    cursorColor = Palette.primary,
+                    errorCursorColor = Palette.error
+                )
+            )
+
+            if (airportMode && !isAirportSelected) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .padding(end = if (value.isNotBlank()) 48.dp else 0.dp)
+                        .clip(AppShapes.b5)
+                        .clickable(
+                            enabled = writable,
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) {
+                            focusManager.clearFocus()
+                            showOptions = true
+                        }
+                )
+            }
+        }
+
+        if (errorMsg.isNotBlank()) {
+            Text(
+                text = errorMsg,
+                color = Palette.error
+            )
+        }
+    }
+
+    if (showOptions && airportMode && writable && !isAirportSelected) {
+        AirportSearchDialog(
+            placeholder = placeholder,
+            airports = airports,
+            isLoadingAirports = isLoadingAirports,
+            onDismiss = { showOptions = false },
+            onAirportSelected = { airport ->
+                if (onAirportSelected != null) onAirportSelected(airport)
+                else {
+                    selectedAirportText = airport.airportInformation
+                    onValueChange(airport.airportInformation)
+                }
+                showOptions = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun AirportSearchDialog(
+    placeholder: String,
+    airports: List<Airport>,
+    isLoadingAirports: Boolean,
+    onDismiss: () -> Unit,
+    onAirportSelected: (Airport) -> Unit
+) {
+    var query by remember { mutableStateOf("") }
+    val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+    val filteredAirports = remember(airports, query) {
+        airports.filter {
+            it.iataCode.contains(query, ignoreCase = true) ||
+                    it.cityName.contains(query, ignoreCase = true) ||
+                    it.airportName.contains(query, ignoreCase = true)
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnClickOutside = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+
+        SideEffect {
+            window?.setDimAmount(0f)
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Palette.transparentBlack)
+        ) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDismiss
+                    )
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(horizontal = AppSpacing.p20),
+                contentAlignment = if (isKeyboardVisible) BiasAlignment(0f, 0.7f)
+                else Alignment.Center
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                ) {
+                    TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = placeholder,
+                        icon = R.drawable.ic_search,
+                        autoFocus = true,
+                        action = KeyboardOptions(
+                            keyboardType = KeyboardType.Text,
+                            imeAction = ImeAction.Search
+                        )
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = AppShapes.b5,
+                        color = Palette.white,
+                        border = BorderStroke(AppDimensions.bw2, Palette.primary)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 255.dp)
+                                .verticalScroll(rememberScrollState())
+                        ) {
+                            when {
+                                isLoadingAirports -> {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(AppSpacing.p12),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(20.dp),
+                                            color = Palette.primary,
+                                            strokeWidth = AppDimensions.bw2
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.list_loading, "aeropuertos"),
+                                            color = Palette.black,
+                                            fontSize = AppTextSizes.t14
+                                        )
+                                    }
+                                }
+
+                                filteredAirports.isEmpty() -> {
+                                    Text(
+                                        text = stringResource(R.string.list_empty, "aeropuertos"),
+                                        color = Palette.black,
+                                        fontSize = AppTextSizes.t14,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(AppSpacing.p12)
+                                    )
+                                }
+
+                                else -> {
+                                    filteredAirports.forEachIndexed { index, airport ->
+                                        Column(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(AppShapes.b5)
+                                                .clickable { onAirportSelected(airport) }
+                                                .padding(
+                                                    start = AppSpacing.p8,
+                                                    end = AppSpacing.p8,
+                                                    top = if (index == 0) AppSpacing.p12 else 0.dp,
+                                                    bottom = if (index == filteredAirports.lastIndex) AppSpacing.p12 else 0.dp
+                                                )
+                                        ) {
+                                            Text(
+                                                text = highlightText(airport.airportInformation, query),
+                                                color = Palette.black,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = highlightText(airport.locationInformation, query),
+                                                color = Palette.black,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                fontSize = AppTextSizes.t14,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+
+                                        if (index != filteredAirports.lastIndex) Separator()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun highlightText(text: String, query: String): AnnotatedString = buildAnnotatedString {
+    append(text)
+    if (query.length >= 2) {
+        var index = text.indexOf(query, ignoreCase = true)
+        while (index >= 0) {
+            addStyle(
+                style = SpanStyle(color = Palette.primary, fontWeight = FontWeight.Bold),
+                start = index,
+                end = index + query.length
+            )
+            index = text.indexOf(query, startIndex = index + query.length, ignoreCase = true)
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AirportTextFieldPreview() {
+    IlicitanAirlinesTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p20),
+            modifier = Modifier.padding(AppSpacing.p16)
+        ) {
+            AirportTextField(
+                title = "Origen",
+                value = "",
+                onValueChange = {},
+                placeholder = "Ej: MAD",
+                icon = R.drawable.ic_flight_takeoff
+            )
+
+            AirportTextField(
+                title = "Origen",
+                value = "HND",
+                onValueChange = {},
+                placeholder = "Ej: MAD",
+                icon = R.drawable.ic_flight_takeoff
+            )
+
+            AirportTextField(
+                title = "Origen",
+                value = "HND",
+                onValueChange = {},
+                placeholder = "Ej: MAD",
+                errorMsg = "Indica un origen válido",
+                icon = R.drawable.ic_flight_takeoff
+            )
+        }
+    }
+}
