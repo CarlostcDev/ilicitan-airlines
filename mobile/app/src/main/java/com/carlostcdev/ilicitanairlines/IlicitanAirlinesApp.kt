@@ -11,10 +11,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -43,6 +45,7 @@ fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
     val flightsViewModel: FlightsViewModel = hiltViewModel()
+    val flightsState by flightsViewModel.uiState.collectAsStateWithLifecycle()
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -54,7 +57,7 @@ fun IlicitanAirlinesApp() {
                     onHome = currentKey is Home
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey) { if (backStack.size > 1) backStack.removeLastOrNull() } },
+            topBar = { ScreenHeaderBar(currentKey, flightsState) { if (backStack.size > 1) backStack.removeLastOrNull() } },
             contentWindowInsets = if (currentKey is Home) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {

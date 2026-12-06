@@ -7,7 +7,9 @@ INSERT INTO country (id, iso_code, name) VALUES
 (6, 'JP', 'Japón'),
 (7, 'AU', 'Australia'),
 (8, 'CA', 'Canadá'),
-(9, 'US', 'Estados Unidos');
+(9, 'US', 'Estados Unidos'),
+(10, 'AR', 'Argentina'),
+(11, 'CL', 'Chile');
 
 INSERT INTO city (id, country_id, name, banner_city_url) VALUES
 (1, 1, 'Madrid', 'https://assets.ilicitan-airlines.com/backgrounds/MAD-background.webp'),
@@ -32,7 +34,9 @@ INSERT INTO city (id, country_id, name, banner_city_url) VALUES
 (20, 9, 'Chicago', 'https://assets.ilicitan-airlines.com/backgrounds/ORD-background.webp'),
 (21, 9, 'Miami', 'https://assets.ilicitan-airlines.com/backgrounds/MIA-background.webp'),
 (22, 8, 'Toronto', 'https://assets.ilicitan-airlines.com/backgrounds/YYZ-background.webp'),
-(23, 7, 'Melbourne', 'https://assets.ilicitan-airlines.com/backgrounds/MEL-background.webp');
+(23, 7, 'Melbourne', 'https://assets.ilicitan-airlines.com/backgrounds/MEL-background.webp'),
+(24, 10, 'Buenos Aires', 'https://assets.ilicitan-airlines.com/backgrounds/EZE-background.webp'),
+(25, 11, 'Santiago de Chile', 'https://assets.ilicitan-airlines.com/backgrounds/SCL-background.webp');
 
 INSERT INTO airport (id, city_id, name, iata_code, timezone, latitude, longitude, status) VALUES
 (1, 1, 'Aeropuerto Adolfo Suárez Madrid-Barajas', 'MAD', 'Europe/Madrid', 40.4722000, -3.5608000, 'ACTIVE'),
@@ -57,4 +61,6 @@ INSERT INTO airport (id, city_id, name, iata_code, timezone, latitude, longitude
 (20, 20, 'Aeropuerto Internacional O’Hare de Chicago', 'ORD', 'America/Chicago', 41.9742000, -87.9073000, 'ACTIVE'),
 (21, 21, 'Aeropuerto Internacional de Miami', 'MIA', 'America/New_York', 25.7959000, -80.2870000, 'ACTIVE'),
 (22, 22, 'Aeropuerto Internacional Toronto Pearson', 'YYZ', 'America/Toronto', 43.6777000, -79.6248000, 'ACTIVE'),
-(23, 23, 'Aeropuerto de Melbourne-Tullamarine', 'MEL', 'Australia/Melbourne', -37.6690000, 144.8410000, 'ACTIVE');
+(23, 23, 'Aeropuerto de Melbourne-Tullamarine', 'MEL', 'Australia/Melbourne', -37.6690000, 144.8410000, 'ACTIVE'),
+(24, 24, 'Aeropuerto Internacional Ministro Pistarini', 'EZE', 'America/Argentina/Buenos_Aires', -34.8222000, -58.5358000, 'ACTIVE'),
+(25, 25, 'Aeropuerto Internacional Arturo Merino Benítez', 'SCL', 'America/Santiago', -33.3930000, -70.7858000, 'ACTIVE');

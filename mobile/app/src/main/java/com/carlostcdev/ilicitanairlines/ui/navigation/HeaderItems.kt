@@ -27,21 +27,25 @@ import androidx.navigation3.runtime.NavKey
 import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
+import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsUiState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
+fun ScreenHeaderBar(currentKey: NavKey?, flightsState: FlightsUiState, onBack: () -> Unit) = when (currentKey) {
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
     is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
     is Flights -> {
         val origin = if (currentKey.isReturn) currentKey.destinationAirport else currentKey.originAirport
         val destination = if (currentKey.isReturn) currentKey.originAirport else currentKey.destinationAirport
+        val isRoundTrip = currentKey.endDate != null
+        val noFlightsAvailable = flightsState.outboundFlights.isEmpty() || (isRoundTrip && flightsState.returnFlights.isEmpty())
         var hasImageError by remember(destination.cityBannerUrl) { mutableStateOf(false) }
+        val showBanner = !hasImageError && !flightsState.isLoading && !flightsState.isError && !noFlightsAvailable
 
-        if (!hasImageError) {
+        if (showBanner) {
             Box {
                 AsyncImage(
                     model = destination.cityBannerUrl,
@@ -84,26 +88,14 @@ fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey)
                             fontWeight = FontWeight.SemiBold,
                             color = Palette.white,
                             fontSize = AppTextSizes.t24,
-                            style = TextStyle(
-                                shadow = Shadow(
-                                    color = Palette.black,
-                                    offset = Offset(2f, 2f),
-                                    blurRadius = 8f
-                                )
-                            )
+                            style = TextStyle(shadow = Shadow(color = Palette.black, offset = Offset(2f, 2f), blurRadius = 8f))
                         )
                         Text(
                             text = destination.airportName,
                             fontWeight = FontWeight.Medium,
                             color = Palette.white,
                             fontSize = AppTextSizes.t12,
-                            style = TextStyle(
-                                shadow = Shadow(
-                                    color = Palette.black,
-                                    offset = Offset(2f, 2f),
-                                    blurRadius = 8f
-                                )
-                            )
+                            style = TextStyle(shadow = Shadow(color = Palette.black, offset = Offset(2f, 2f), blurRadius = 8f))
                         )
                     }
                 }
