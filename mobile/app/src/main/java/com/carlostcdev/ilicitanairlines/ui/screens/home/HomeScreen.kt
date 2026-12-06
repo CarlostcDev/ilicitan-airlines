@@ -40,7 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = hiltViewModel<HomeViewModel>(),
     onSearchFlights: (Flights) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

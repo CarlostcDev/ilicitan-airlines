@@ -55,7 +55,13 @@ fun IlicitanAirlinesApp() {
                 FooterBar(
                     items = footerItemList(),
                     selectedKey = currentKey,
-                    onSelect = { key -> if (currentKey != key) backStack.add(key) },
+                    onSelect = { key ->
+                        if (currentKey != key) {
+                            backStack.clear()
+                            backStack.add(Home)
+                            if (key != Home) backStack.add(key)
+                        }
+                    },
                     onHome = currentKey is Home
                 )
             },
