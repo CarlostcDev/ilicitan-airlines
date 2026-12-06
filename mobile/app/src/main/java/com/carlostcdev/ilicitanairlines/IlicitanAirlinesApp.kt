@@ -5,18 +5,20 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -45,7 +47,7 @@ fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
     val flightsViewModel: FlightsViewModel = hiltViewModel()
-    val flightsState by flightsViewModel.uiState.collectAsStateWithLifecycle()
+    val layoutDirection = LocalLayoutDirection.current
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -57,7 +59,7 @@ fun IlicitanAirlinesApp() {
                     onHome = currentKey is Home
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey, flightsState) { if (backStack.size > 1) backStack.removeLastOrNull() } },
+            topBar = { ScreenHeaderBar(currentKey) { if (backStack.size > 1) backStack.removeLastOrNull() } },
             contentWindowInsets = if (currentKey is Home) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
@@ -68,7 +70,12 @@ fun IlicitanAirlinesApp() {
             NavDisplay(
                 backStack = backStack,
                 onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
-                modifier = Modifier.padding(innerPadding),
+                modifier = Modifier.padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    top = if (currentKey is Flights) 0.dp else innerPadding.calculateTopPadding(),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding()
+                ),
                 transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
@@ -89,6 +96,7 @@ fun IlicitanAirlinesApp() {
                         FlightsScreen(
                             search = search,
                             viewModel = flightsViewModel,
+                            headerHeight = innerPadding.calculateTopPadding(),
                             onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) },
                             onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(it) }
                         )

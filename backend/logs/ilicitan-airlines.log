@@ -3132,3 +3132,8 @@ This generated password is for development use only. Your security configuration
 2026-12-06T16:11:52.302+01:00  INFO 24020 --- [ilicitan-airlines] [RMI TCP Connection(5)-172.17.64.1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
 2026-12-06T16:11:52.303+01:00  INFO 24020 --- [ilicitan-airlines] [RMI TCP Connection(5)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
 2026-12-06T16:11:52.305+01:00  INFO 24020 --- [ilicitan-airlines] [RMI TCP Connection(5)-172.17.64.1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-12-06T17:56:55.838+01:00  INFO 24020 --- [ilicitan-airlines] [SpringApplicationShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06T17:56:55.844+01:00  INFO 24020 --- [ilicitan-airlines] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-12-06T17:56:55.867+01:00  INFO 24020 --- [ilicitan-airlines] [SpringApplicationShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06T17:56:55.880+01:00  INFO 24020 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-06T17:56:55.883+01:00  INFO 24020 --- [ilicitan-airlines] [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
