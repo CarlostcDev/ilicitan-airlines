@@ -45,13 +45,13 @@ fun StatusText(
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p4),
+            modifier = Modifier.padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p2),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
         ) {
             Box(
                 modifier = Modifier
-                    .size(9.dp)
+                    .size(AppDimensions.s8)
                     .background(color = color, shape = CircleShape)
             )
             Text(

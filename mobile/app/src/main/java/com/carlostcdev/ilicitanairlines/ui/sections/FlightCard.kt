@@ -40,6 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.time.LocalDateTime
+import java.util.Locale
 
 @Composable
 fun FlightCard(
@@ -82,7 +83,8 @@ fun FlightCard(
                     originCity = flight.originCity,
                     destinationCode = flight.destinationCode,
                     destinationCity = flight.destinationCity,
-                    duration = stringResource(R.string.flight_time, flight.timeHour, flight.timeMinuts)
+                    duration = stringResource(R.string.flight_time, flight.timeHour, flight.timeMinuts),
+                    modifier = Modifier.padding(bottom = AppSpacing.p4)
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -114,7 +116,7 @@ fun FlightCard(
             }
             Column(
                 modifier = Modifier
-                    .weight(1.1f)
+                    .weight(0.9f)
                     .fillMaxHeight()
                     .background(Palette.primary)
                     .drawBehind {
@@ -134,11 +136,11 @@ fun FlightCard(
                     painter = painterResource(R.drawable.ic_flight_ticket),
                     contentDescription = null,
                     tint = Palette.white,
-                    modifier = Modifier.padding(top = 20.dp)
+                    modifier = Modifier.padding(top = AppSpacing.p20)
                 )
                 Text(
-                    text = flight.cabinClass.trim().replace(" ", "\n"),
-                    fontSize = AppTextSizes.t18,
+                    text = flight.cabinClass.trim().replace(" ", "\n").uppercase(Locale.ROOT),
+                    fontSize = AppTextSizes.t14,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
                     textAlign = TextAlign.Center,
@@ -146,7 +148,7 @@ fun FlightCard(
                 )
                 Text(
                     text = stringResource(R.string.price, flight.price),
-                    fontSize = AppTextSizes.t20,
+                    fontSize = AppTextSizes.t18,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
                     modifier = Modifier.padding(bottom = 10.dp),

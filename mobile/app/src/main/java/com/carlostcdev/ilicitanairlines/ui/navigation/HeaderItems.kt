@@ -41,71 +41,79 @@ fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey)
         val destination = if (currentKey.isReturn) currentKey.originAirport else currentKey.destinationAirport
         var hasImageError by remember(destination.cityBannerUrl) { mutableStateOf(false) }
 
-        Box {
-            AsyncImage(
-                model = destination.cityBannerUrl,
-                contentDescription = destination.cityName,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(230.dp),
-                onError = { hasImageError = true }
-            )
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Palette.transparentGreen,
-                            0.3f to Palette.transparent,
-                            0.7f to Palette.transparent,
-                            1.0f to Palette.white
+        if (!hasImageError) {
+            Box {
+                AsyncImage(
+                    model = destination.cityBannerUrl,
+                    contentDescription = destination.cityName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(230.dp),
+                    onError = { hasImageError = true }
+                )
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to Palette.transparentGreen,
+                                0.3f to Palette.transparent,
+                                0.7f to Palette.transparent,
+                                1.0f to Palette.white
+                            )
                         )
-                    )
-            )
-            Column(
-                modifier = Modifier.height(230.dp),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                HeaderBar(
-                    onBack = onBack,
-                    title = stringResource(R.string.section_title, origin.iataCode, destination.iataCode),
-                    icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
                 )
                 Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.height(230.dp),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p4),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = destination.locationInformation,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Palette.white,
-                        fontSize = AppTextSizes.t24,
-                        style = TextStyle(
-                            shadow = Shadow(
-                                color = Palette.black,
-                                offset = Offset(2f, 2f),
-                                blurRadius = 8f
+                    HeaderBar(
+                        onBack = onBack,
+                        title = stringResource(R.string.section_title, origin.iataCode, destination.iataCode),
+                        icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Text(
+                            text = destination.locationInformation,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Palette.white,
+                            fontSize = AppTextSizes.t24,
+                            style = TextStyle(
+                                shadow = Shadow(
+                                    color = Palette.black,
+                                    offset = Offset(2f, 2f),
+                                    blurRadius = 8f
+                                )
                             )
                         )
-                    )
-                    Text(
-                        text = destination.airportName,
-                        fontWeight = FontWeight.Medium,
-                        color = Palette.white,
-                        fontSize = AppTextSizes.t12,
-                        style = TextStyle(
-                            shadow = Shadow(
-                                color = Palette.black,
-                                offset = Offset(2f, 2f),
-                                blurRadius = 8f
+                        Text(
+                            text = destination.airportName,
+                            fontWeight = FontWeight.Medium,
+                            color = Palette.white,
+                            fontSize = AppTextSizes.t12,
+                            style = TextStyle(
+                                shadow = Shadow(
+                                    color = Palette.black,
+                                    offset = Offset(2f, 2f),
+                                    blurRadius = 8f
+                                )
                             )
                         )
-                    )
+                    }
                 }
             }
+        } else {
+            HeaderBar(
+                onBack = onBack,
+                title = stringResource(R.string.section_title, origin.iataCode, destination.iataCode),
+                icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
+            )
         }
     }
     is Baggages -> HeaderBar(onBack = onBack, title = stringResource(R.string.baggage_title), icon = R.drawable.ic_baggage)

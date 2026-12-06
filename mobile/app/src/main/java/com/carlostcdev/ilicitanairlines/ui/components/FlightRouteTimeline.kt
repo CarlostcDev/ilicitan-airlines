@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,15 +42,17 @@ fun FlightRouteTimeline(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom
     ) {
-        Column {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.pm4)
+        ) {
             Text(
                 text = originCode.trim().uppercase(Locale.ROOT),
-                fontSize = AppTextSizes.t32,
+                fontSize = AppTextSizes.t28,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = originCity,
-                fontSize = AppTextSizes.t18,
+                fontSize = AppTextSizes.t14,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -71,9 +74,9 @@ fun FlightRouteTimeline(
                     painter = painterResource(R.drawable.ic_aircraft),
                     contentDescription = null,
                     modifier = Modifier
-                        .padding(horizontal = AppSpacing.p4)
+                        .padding(horizontal = AppSpacing.p2)
                         .rotate(90f)
-                        .size(AppDimensions.ic30),
+                        .size(AppDimensions.ic18),
                     tint = Palette.dark
                 )
                 DashedLine(
@@ -87,16 +90,17 @@ fun FlightRouteTimeline(
             )
         }
         Column(
-            horizontalAlignment = Alignment.End
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.pm4)
         ) {
             Text(
                 text = destinationCode.trim().uppercase(Locale.ROOT),
-                fontSize = AppTextSizes.t32,
+                fontSize = AppTextSizes.t28,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = destinationCity,
-                fontSize = AppTextSizes.t18,
+                fontSize = AppTextSizes.t14,
                 fontWeight = FontWeight.Medium
             )
         }

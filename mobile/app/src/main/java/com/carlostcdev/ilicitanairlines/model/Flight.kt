@@ -3,6 +3,7 @@ package com.carlostcdev.ilicitanairlines.model
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 data class Flight(
     val option: FlightOptionResponse,
@@ -18,9 +19,9 @@ data class Flight(
     val timeHour: Int get() = (option.durationMinutes / 60).toInt()
     val timeMinuts: Int get() = (option.durationMinutes % 60).toInt()
     val cabinClass: String get() = fare.cabinClassName
-    val departureDate: String get() = (option.estimatedDepartureTime ?: option.departureTime).format(DateTimeFormatter.ofPattern("d/MM/uuuu"))
+    val departureDate: String get() = (option.estimatedDepartureTime ?: option.departureTime).format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH))
     val departureTime: String get() = (option.estimatedDepartureTime ?: option.departureTime).format(DateTimeFormatter.ofPattern("HH:mm"))
-    val arrivalDate: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).format(DateTimeFormatter.ofPattern("d/MM/uuuu"))
+    val arrivalDate: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH))
     val arrivalTime: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).format(DateTimeFormatter.ofPattern("HH:mm"))
     val price: Double get() = fare.basePrice
     val totalPrice: Double get() = fare.totalBasePrice

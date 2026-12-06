@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 
@@ -30,12 +31,12 @@ fun IataFlight(
         Image(
             painter = painterResource(R.drawable.ic_ilicitan_airlines),
             contentDescription = null,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(AppDimensions.ic14)
         )
         Text(
             text = iataCode,
             fontWeight = FontWeight.Bold,
-            fontSize = AppTextSizes.t18
+            fontSize = AppTextSizes.t14
         )
     }
 }
@@ -45,7 +46,7 @@ fun IataFlight(
 private fun IataFlightPreview() {
     IlicitanAirlinesTheme {
         IataFlight(
-            "849",
+            "IL849",
             Modifier.padding(5.dp)
         )
     }
