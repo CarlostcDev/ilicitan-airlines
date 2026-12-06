@@ -36,7 +36,10 @@ INSERT INTO city (id, country_id, name, banner_city_url) VALUES
 (22, 8, 'Toronto', 'https://assets.ilicitan-airlines.com/backgrounds/YYZ-background.webp'),
 (23, 7, 'Melbourne', 'https://assets.ilicitan-airlines.com/backgrounds/MEL-background.webp'),
 (24, 10, 'Buenos Aires', 'https://assets.ilicitan-airlines.com/backgrounds/EZE-background.webp'),
-(25, 11, 'Santiago de Chile', 'https://assets.ilicitan-airlines.com/backgrounds/SCL-background.webp');
+(25, 11, 'Santiago de Chile', 'https://assets.ilicitan-airlines.com/backgrounds/SCL-background.webp'),
+(26, 6, 'Narita', 'https://assets.ilicitan-airlines.com/backgrounds/NRT-background.webp'),
+(27, 5, 'Seoul', 'https://assets.ilicitan-airlines.com/backgrounds/ICN-background.webp'),
+(28, 4, 'Singapore', 'https://assets.ilicitan-airlines.com/backgrounds/SIN-background.webp');
 
 INSERT INTO airport (id, city_id, name, iata_code, timezone, latitude, longitude, status) VALUES
 (1, 1, 'Aeropuerto Adolfo Suárez Madrid-Barajas', 'MAD', 'Europe/Madrid', 40.4722000, -3.5608000, 'ACTIVE'),
@@ -63,4 +66,7 @@ INSERT INTO airport (id, city_id, name, iata_code, timezone, latitude, longitude
 (22, 22, 'Aeropuerto Internacional Toronto Pearson', 'YYZ', 'America/Toronto', 43.6777000, -79.6248000, 'ACTIVE'),
 (23, 23, 'Aeropuerto de Melbourne-Tullamarine', 'MEL', 'Australia/Melbourne', -37.6690000, 144.8410000, 'ACTIVE'),
 (24, 24, 'Aeropuerto Internacional Ministro Pistarini', 'EZE', 'America/Argentina/Buenos_Aires', -34.8222000, -58.5358000, 'ACTIVE'),
-(25, 25, 'Aeropuerto Internacional Arturo Merino Benítez', 'SCL', 'America/Santiago', -33.3930000, -70.7858000, 'ACTIVE');
+(25, 25, 'Aeropuerto Internacional Arturo Merino Benítez', 'SCL', 'America/Santiago', -33.3930000, -70.7858000, 'ACTIVE'),
+(26, 26, 'Aeropuerto Internacional de Tokio-Narita', 'NRT', 'Asia/Tokyo', 35.7685800, 140.3887140, 'ACTIVE'),
+(27, 27, 'Aeropuerto Internacional de Incheon', 'ICN', 'Asia/Seoul', 37.4602000, 126.4407000, 'ACTIVE'),
+(28, 28, 'Aeropuerto Internacional de Singapur-Changi', 'SIN', 'Asia/Singapore', 1.3644000, 103.9915000, 'ACTIVE');
