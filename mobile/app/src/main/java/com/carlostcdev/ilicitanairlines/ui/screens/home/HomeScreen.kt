@@ -136,10 +136,8 @@ fun HomeScreen(
                                 val departureDate = state.departureDate ?: return@AppButton
                                 onSearchFlights(
                                     Flights(
-                                        originIataCode = origin.iataCode,
-                                        destinationIataCode = destination.iataCode,
-                                        originCity = origin.cityName,
-                                        destinationCity = destination.cityName,
+                                        originAirport = origin,
+                                        destinationAirport = destination,
                                         startDate = departureDate,
                                         endDate = state.arrivalDate
                                     )

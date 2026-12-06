@@ -27,13 +27,14 @@ class FlightsViewModel @Inject constructor(
     val uiState: StateFlow<FlightsUiState> = _uiState.asStateFlow()
 
     fun searchFlights(search: Flights) {
+        currentSearch = search.copy(isReturn = false)
         searchJob?.cancel()
         _uiState.update { FlightsUiState(isLoading = true) }
         searchJob = viewModelScope.launch {
             try {
                 val request = FlightSearchRequest(
-                    originIata = search.originIataCode,
-                    destinationIata = search.destinationIataCode,
+                    originIata = search.originAirport.iataCode,
+                    destinationIata = search.destinationAirport.iataCode,
                     departureDate = search.startDate,
                     returnDate = search.endDate,
                     passengers = search.passengers,
@@ -43,8 +44,8 @@ class FlightsViewModel @Inject constructor(
 
                 _uiState.update {
                     it.copy(
-                        outboundFlights = mapFlights(response.outboundFlights, search.originCity, search.destinationCity),
-                        returnFlights = mapFlights(response.returnFlights, search.destinationCity, search.originCity),
+                        outboundFlights = mapFlights(response.outboundFlights, search.originAirport.cityName, search.destinationAirport.cityName),
+                        returnFlights = mapFlights(response.returnFlights, search.destinationAirport.cityName, search.originAirport.cityName),
                         isLoading = false,
                         isError = false
                     )

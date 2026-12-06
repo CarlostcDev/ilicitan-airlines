@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.carlostcdev.ilicitanairlines.model.Airport
 import com.carlostcdev.ilicitanairlines.util.LocalDateSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -10,10 +11,8 @@ data object Home: NavKey
 
 @Serializable
 data class Flights(
-    val originIataCode: String,
-    val destinationIataCode: String,
-    val originCity: String,
-    val destinationCity: String,
+    val originAirport: Airport,
+    val destinationAirport: Airport,
     @Serializable(with = LocalDateSerializer::class)
     val startDate: LocalDate,
     @Serializable(with = LocalDateSerializer::class)

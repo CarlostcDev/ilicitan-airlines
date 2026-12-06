@@ -105,12 +105,7 @@ fun InformationCard(
         ) {
             baggages.forEach { baggage ->
                 InformationBaggage(
-                    name = baggage.name,
-                    type = baggage.type,
-                    weight = baggage.weight,
-                    height = baggage.height,
-                    width = baggage.width,
-                    length = baggage.length
+                    baggage = baggage
                 )
             }
         }
