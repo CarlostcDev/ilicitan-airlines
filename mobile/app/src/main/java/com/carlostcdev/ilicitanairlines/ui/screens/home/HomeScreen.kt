@@ -96,6 +96,7 @@ fun HomeScreen(
                         placeholder = stringResource(R.string.origin_input_placeholder),
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                         icon = R.drawable.ic_flight_takeoff,
+                        selectedAirport = state.selectedOrigin,
                         airports = departureAirports.filter {
                             it.iataCode.contains(state.origin, ignoreCase = true) ||
                             it.cityName.contains(state.origin, ignoreCase = true) ||
@@ -112,6 +113,7 @@ fun HomeScreen(
                         onAirportSelected = viewModel::onDestinationSelected,
                         isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
                         writable = state.selectedOrigin != null,
+                        selectedAirport = state.selectedDestination,
                         airports = arrivalAirports.filter {
                             it.iataCode.contains(state.destination, ignoreCase = true) ||
                             it.cityName.contains(state.destination, ignoreCase = true) ||

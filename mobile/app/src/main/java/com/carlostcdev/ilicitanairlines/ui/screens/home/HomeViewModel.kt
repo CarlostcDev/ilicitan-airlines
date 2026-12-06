@@ -61,7 +61,7 @@ class HomeViewModel @Inject constructor(
         arrivalAirportsJob?.cancel()
         _uiState.update {
             it.copy(
-                origin = airport.iataCode,
+                origin = airport.airportInformation,
                 originError = null,
                 selectedOrigin = airport,
                 destination = "",
@@ -76,7 +76,7 @@ class HomeViewModel @Inject constructor(
     fun onDestinationSelected(airport: Airport) {
         _uiState.update {
             it.copy(
-                destination = airport.iataCode,
+                destination = airport.airportInformation,
                 destinationError = null,
                 selectedDestination = airport
             )
@@ -132,17 +132,13 @@ class HomeViewModel @Inject constructor(
         val current = _uiState.value
         val originError = when {
             current.origin.isBlank() -> R.string.input_error_empty
-            current.origin.trim().length != 3 -> R.string.input_error_length
             current.selectedOrigin == null -> R.string.input_error_empty
             else -> null
         }
         val destinationError = when {
             current.destination.isBlank() -> R.string.input_error_empty
-            current.destination.trim()
-                .equals(current.origin.trim(), ignoreCase = true) -> R.string.input_error_same
-
-            current.destination.trim().length != 3 -> R.string.input_error_length
             current.selectedDestination == null -> R.string.input_error_empty
+            current.selectedDestination.id == current.selectedOrigin?.id -> R.string.input_error_same
             else -> null
         }
         val departureError = when {

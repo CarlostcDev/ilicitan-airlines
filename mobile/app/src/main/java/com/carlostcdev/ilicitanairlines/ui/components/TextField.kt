@@ -14,12 +14,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -28,11 +31,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,17 +71,25 @@ fun TextField(
     ),
     airports: List<Airport> = emptyList(),
     onAirportSelected: ((Airport) -> Unit)? = null,
-    isLoadingAirports: Boolean = false
+    isLoadingAirports: Boolean = false,
+    selectedAirport: Airport? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val focusManager = LocalFocusManager.current
     val isFocused by interactionSource.collectIsFocusedAsState()
+    var selectedAirportText by rememberSaveable { mutableStateOf<String?>(null) }
+    val isAirportSelected = selectedAirport != null || (selectedAirportText != null && selectedAirportText == value)
     val showBorder = isFocused || value.isNotBlank() || errorMsg.isNotBlank()
-    val airportMode = onAirportSelected != null || airports.isNotEmpty() || isLoadingAirports
+    val airportMode = onAirportSelected != null || airports.isNotEmpty() || isLoadingAirports || isAirportSelected
     var showOptions by remember { mutableStateOf(false) }
-    val expanded = airportMode && showOptions && (isFocused || !writable)
+    val expanded = airportMode && !isAirportSelected && showOptions && (isFocused || !writable)
 
-    LaunchedEffect(isFocused, writable, airportMode) {
-        if (!airportMode) showOptions = false
+    LaunchedEffect(value) {
+        if (selectedAirportText != value) selectedAirportText = null
+    }
+
+    LaunchedEffect(isFocused, writable, airportMode, isAirportSelected) {
+        if (!airportMode || isAirportSelected) showOptions = false
         else if (writable) showOptions = isFocused
     }
 
@@ -108,21 +121,45 @@ fun TextField(
             OutlinedTextField(
                 value = value,
                 onValueChange = {
-                    onValueChange(it)
-                    if (airportMode) showOptions = true
+                    if (!isAirportSelected) {
+                        onValueChange(it)
+                        if (airportMode) showOptions = true
+                    }
                 },
                 modifier = fieldModifier.fillMaxWidth(),
                 interactionSource = interactionSource,
                 placeholder = { Text(placeholder) },
-                trailingIcon = if (icon != null) { {
-                    Icon(
-                        painter = painterResource(icon),
-                        contentDescription = title,
-                        tint = iconColor,
-                        modifier = Modifier.size(AppDimensions.ic24)
-                    )
-                } } else null,
-                readOnly = !writable,
+                trailingIcon = {
+                    if (value.isNotBlank()) {
+                        IconButton(
+                            onClick = {
+                                selectedAirportText = null
+                                onValueChange("")
+                                showOptions = false
+                            },
+                            modifier = Modifier.size(AppDimensions.ic18),
+                            shape = CircleShape,
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = iconColor,
+                                contentColor = Palette.white
+                            )
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = "Eliminar",
+                                modifier = Modifier.size(AppDimensions.ic18)
+                            )
+                        }
+                    } else if (icon != null) {
+                        Icon(
+                            painter = painterResource(icon),
+                            contentDescription = title,
+                            tint = iconColor,
+                            modifier = Modifier.size(AppDimensions.ic24)
+                        )
+                    }
+                },
+                readOnly = !writable || isAirportSelected,
                 singleLine = true,
                 isError = errorMsg.isNotBlank(),
                 shape = AppShapes.b5,
@@ -160,13 +197,14 @@ fun TextField(
         if (airportMode) {
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { showOptions = it },
+                onExpandedChange = { showOptions = !isAirportSelected && it },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 fieldContent(
                     Modifier.menuAnchor(
                         type = if (writable) ExposedDropdownMenuAnchorType.PrimaryEditable
-                        else ExposedDropdownMenuAnchorType.PrimaryNotEditable
+                        else ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                        enabled = !isAirportSelected
                     )
                 )
 
@@ -220,8 +258,12 @@ fun TextField(
                                         .padding(horizontal = AppSpacing.p8)
                                         .clickable {
                                             if (onAirportSelected != null) onAirportSelected(airport)
-                                            else onValueChange(airport.iataCode)
+                                            else {
+                                                selectedAirportText = airport.airportInformation
+                                                onValueChange(airport.airportInformation)
+                                            }
                                             showOptions = false
+                                            focusManager.clearFocus()
                                         }
                                 ) {
                                     Text(
@@ -240,9 +282,7 @@ fun TextField(
                                     )
                                 }
 
-                                if (index != airports.lastIndex) {
-                                    Separator()
-                                }
+                                if (index != airports.lastIndex) Separator()
                             }
                         }
                     }
@@ -254,8 +294,7 @@ fun TextField(
         if (errorMsg.isNotBlank()) {
             Text(
                 text = errorMsg,
-                color = Palette.error,
-                modifier = Modifier.padding(top = AppSpacing.p4)
+                color = Palette.error
             )
         }
     }
