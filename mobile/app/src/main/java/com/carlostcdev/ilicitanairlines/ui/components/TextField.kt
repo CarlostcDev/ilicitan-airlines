@@ -40,6 +40,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -267,17 +270,16 @@ fun TextField(
                                         }
                                 ) {
                                     Text(
-                                        text = airport.airportInformation,
+                                        text = highlightText(airport.airportInformation, value),
                                         color = Palette.black,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = airport.locationInformation,
-                                        color = Palette.primary,
+                                        text = highlightText(airport.locationInformation, value),
+                                        color = Palette.black,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
-                                        fontWeight = FontWeight.SemiBold,
                                         fontSize = AppTextSizes.t14
                                     )
                                 }
@@ -296,6 +298,21 @@ fun TextField(
                 text = errorMsg,
                 color = Palette.error
             )
+        }
+    }
+}
+
+private fun highlightText(text: String, query: String): AnnotatedString = buildAnnotatedString {
+    append(text)
+    if (query.length >= 2) {
+        var index = text.indexOf(query, ignoreCase = true)
+        while (index >= 0) {
+            addStyle(
+                style = SpanStyle(color = Palette.primary, fontWeight = FontWeight.Bold),
+                start = index,
+                end = index + query.length
+            )
+            index = text.indexOf(query, startIndex = index + query.length, ignoreCase = true)
         }
     }
 }
