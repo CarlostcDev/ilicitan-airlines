@@ -6,6 +6,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
 import com.carlostcdev.ilicitanairlines.model.MapDestination
+import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -35,6 +36,25 @@ class SearchViewModel @Inject constructor(
             if (it.selectedTab == index) it
             else it.copy(
                 selectedTab = index,
+                selectedTravelType = when (index) {
+                    TravelType.ROUND_TRIP.index -> TravelType.ROUND_TRIP
+                    TravelType.ONE_WAY.index -> TravelType.ONE_WAY
+                    else -> it.selectedTravelType
+                },
+                departureDate = null,
+                arrivalDate = null,
+                departureError = null,
+                arrivalError = null
+            )
+        }
+    }
+
+    fun onChangeTravelType(travelType: TravelType) {
+        _uiState.update {
+            if (it.selectedTravelType == travelType) it
+            else it.copy(
+                selectedTab = if (it.selectedTab == it.selectedTravelType.index) travelType.index else it.selectedTab,
+                selectedTravelType = travelType,
                 departureDate = null,
                 arrivalDate = null,
                 departureError = null,
@@ -48,10 +68,8 @@ class SearchViewModel @Inject constructor(
         arrivalAirportsJob?.cancel()
         _uiState.update {
             it.copy(
-                origin = value,
                 originError = null,
                 selectedOrigin = null,
-                destination = "",
                 destinationError = null,
                 selectedDestination = null,
                 arrivalAirportsStatus = RequestStatus.Idle,
@@ -65,7 +83,6 @@ class SearchViewModel @Inject constructor(
         if (_uiState.value.destination == value) return
         _uiState.update {
             it.copy(
-                destination = value,
                 destinationError = null,
                 selectedDestination = null
             )
@@ -77,10 +94,8 @@ class SearchViewModel @Inject constructor(
         arrivalAirportsJob?.cancel()
         _uiState.update {
             it.copy(
-                origin = airport.airportInformation,
                 originError = null,
                 selectedOrigin = airport,
-                destination = "",
                 destinationError = null,
                 selectedDestination = null,
                 arrivalAirportsStatus = RequestStatus.Loading,
@@ -94,7 +109,6 @@ class SearchViewModel @Inject constructor(
     fun onDestinationSelected(airport: Airport) {
         _uiState.update {
             it.copy(
-                destination = airport.airportInformation,
                 destinationError = null,
                 selectedDestination = airport
             )
@@ -113,7 +127,7 @@ class SearchViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 departureDate = start,
-                arrivalDate = end,
+                arrivalDate = if (it.isRoundTrip) end else null,
                 departureError = null,
                 arrivalError = null
             )
@@ -126,8 +140,9 @@ class SearchViewModel @Inject constructor(
 
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
+        _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
+
         viewModelScope.launch {
-            _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
             try {
                 val airports = airportRepository.getDepartureAirports()
                 _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Success(airports)) }
@@ -169,15 +184,13 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun validate(isRoundTrip: Boolean): Boolean {
+    fun validate(): Boolean {
         val current = _uiState.value
         val originError = when {
-            current.origin.isBlank() -> R.string.input_error_empty
             current.selectedOrigin == null -> R.string.input_error_empty
             else -> null
         }
         val destinationError = when {
-            current.destination.isBlank() -> R.string.input_error_empty
             current.selectedDestination == null -> R.string.input_error_empty
             current.selectedDestination.id == current.selectedOrigin?.id -> R.string.input_error_same
             else -> null
@@ -187,7 +200,7 @@ class SearchViewModel @Inject constructor(
             else -> null
         }
         val arrivalError = when {
-            !isRoundTrip -> null
+            !current.isRoundTrip -> null
             current.arrivalDate == null -> R.string.input_error_empty
             current.departureDate != null && current.arrivalDate.isBefore(current.departureDate) -> R.string.input_error_future_date
             else -> null

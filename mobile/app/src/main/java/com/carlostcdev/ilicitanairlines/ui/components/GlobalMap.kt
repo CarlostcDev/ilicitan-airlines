@@ -99,18 +99,18 @@ fun GlobalMap(
             MapboxStandardStyle(
                 standardStyleState = rememberStandardStyleState {
                     configurationsState.apply {
-                        lightPreset = LightPresetValue.NIGHT
+                        lightPreset = LightPresetValue.DUSK
                         theme = ThemeValue.DEFAULT
 
-                        colorWater = ColorValue(Color(0xFF031A3B))
-                        colorLand = ColorValue(Color(0xFF20384A))
-                        colorGreenspace = ColorValue(Color(0xFF1E4A4D))
-                        colorAdminBoundaries = ColorValue(Color(0xFF456A7C))
-                        colorPlaceLabels = ColorValue(Color(0xFFE5EEF5))
-                        colorRoads = ColorValue(Color(0x334D6F80))
-                        colorMotorways = ColorValue(Color(0x335A8196))
-                        colorTrunks = ColorValue(Color(0x335A8196))
-                        colorBuildings = ColorValue(Color(0xFF2A4253))
+                        colorWater = ColorValue(Color(0xFF2057B6))
+                        colorLand = ColorValue(Color(0xFF57658E))
+                        colorGreenspace = ColorValue(Color(0xFF195F78))
+                        colorAdminBoundaries = ColorValue(Color(0xFF94A6B3))
+                        colorPlaceLabels = ColorValue(Color(0xFFF0F5FA))
+                        colorRoads = ColorValue(Color(0xFF485B68))
+                        colorMotorways = ColorValue(Color(0xFF657D8A))
+                        colorTrunks = ColorValue(Color(0xFF566F7C))
+                        colorBuildings = ColorValue(Color(0xFF3D4958))
 
                         showPlaceLabels = BooleanValue(true)
                         showAdminBoundaries = BooleanValue(true)

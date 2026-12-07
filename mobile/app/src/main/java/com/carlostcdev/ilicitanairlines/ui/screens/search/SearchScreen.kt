@@ -55,7 +55,7 @@ fun SearchScreen(
                     onClick = { viewModel.onChangeTab(index) },
                     text = { Text(title) },
                     selectedContentColor = Palette.primary,
-                    unselectedContentColor = Palette.darkGray
+                    unselectedContentColor = Palette.dark
                 )
             }
         }
@@ -64,8 +64,7 @@ fun SearchScreen(
             0, 1 -> FlightSearchContent(
                 state = state,
                 viewModel = viewModel,
-                onSearchFlights = onSearchFlights,
-                isRoundTrip = state.selectedTab == 0
+                onSearchFlights = onSearchFlights
             )
             2 -> GlobalViewContent(
                 state = state,
@@ -80,12 +79,8 @@ private fun FlightSearchContent(
     state: SearchUiState,
     viewModel: SearchViewModel,
     onSearchFlights: (Flights) -> Unit,
-    isRoundTrip: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-    val arrivalAirports = (state.arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -103,7 +98,7 @@ private fun FlightSearchContent(
             errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
             icon = R.drawable.ic_flight_takeoff,
             selectedAirport = state.selectedOrigin,
-            airports = departureAirports
+            airports = state.departureAirports
         )
         AirportTextField(
             title = stringResource(R.string.destination_input_title),
@@ -116,10 +111,10 @@ private fun FlightSearchContent(
             isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
             writable = state.selectedOrigin != null,
             selectedAirport = state.selectedDestination,
-            airports = arrivalAirports
+            airports = state.arrivalAirports
         )
         Separator()
-        if (isRoundTrip) {
+        if (state.isRoundTrip) {
             DateRangePicker(
                 startDate = state.departureDate,
                 endDate = state.arrivalDate,
@@ -128,7 +123,7 @@ private fun FlightSearchContent(
                 endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
                 maxBookingMonths = 12
             )
-        } else {
+        } else if (state.isOneWay) {
             DatePicker(
                 date = state.departureDate,
                 onDateSelected = viewModel::onDateSelected,
@@ -139,11 +134,11 @@ private fun FlightSearchContent(
         AppButton(
             label = stringResource(R.string.search_flights),
             onClick = {
-                if (viewModel.validate(isRoundTrip)) {
+                if (viewModel.validate()) {
                     val origin = state.selectedOrigin ?: return@AppButton
                     val destination = state.selectedDestination ?: return@AppButton
                     val departureDate = state.departureDate ?: return@AppButton
-                    val arrivalDate = if (isRoundTrip) state.arrivalDate ?: return@AppButton else null
+                    val arrivalDate = if (state.isRoundTrip) state.arrivalDate ?: return@AppButton else null
 
                     onSearchFlights(
                         Flights(
@@ -184,6 +179,45 @@ private fun GlobalViewContent(
         AppSheet(
             position = SheetType.TOP,
             initiallyExpanded = true
+        ) {
+            Column(
+
+            ) {
+                AirportTextField(
+                    title = stringResource(R.string.origin_input_title),
+                    value = state.origin,
+                    onValueChange = viewModel::onOriginChange,
+                    onAirportSelected = viewModel::onOriginSelected,
+                    isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
+                    placeholder = stringResource(R.string.origin_input_placeholder),
+                    errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
+                    icon = R.drawable.ic_flight_takeoff,
+                    selectedAirport = state.selectedOrigin,
+                    airports = departureAirports
+                )
+                if (state.isRoundTrip) {
+                    DatePicker(
+                        date = state.departureDate,
+                        onDateSelected = viewModel::onDateSelected,
+                        errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
+                        maxBookingMonths = 12
+                    )
+                } else if (state.isOneWay) {
+                    DateRangePicker(
+                        startDate = state.departureDate,
+                        endDate = state.arrivalDate,
+                        onDatesSelected = viewModel::onDatesSelected,
+                        startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+                        endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                        maxBookingMonths = 12
+                    )
+                }
+            }
+        }
+
+        AppSheet(
+            position = SheetType.BOTTOM,
+            initiallyExpanded = state.selectedDestination != null
         ) {
             AirportTextField(
                 title = stringResource(R.string.origin_input_title),
