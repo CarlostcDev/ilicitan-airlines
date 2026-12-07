@@ -67,4 +67,6 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.compose)
     ksp(libs.hilt.compiler)
+    implementation(libs.mapbox.maps)
+    implementation(libs.mapbox.compose)
 }

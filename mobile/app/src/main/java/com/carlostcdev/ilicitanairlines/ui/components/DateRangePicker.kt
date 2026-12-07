@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -332,7 +333,7 @@ private fun DateRangeCalendarDialog(
                         .fillMaxWidth()
                         .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8)
                 ) {
-                    listOf("L", "M", "X", "J", "V", "S", "D").forEach { day ->
+                    stringArrayResource(R.array.weekdays).forEach { day ->
                         Text(
                             text = day,
                             modifier = Modifier.weight(1f),
@@ -446,9 +447,7 @@ private fun DateRangeCalendarDialog(
                 }
                 AppButton(
                     label = stringResource(R.string.confirm),
-                    onClick = {
-                        if (tempStart != null && tempEnd != null) onRangeComplete(tempStart, tempEnd)
-                    },
+                    onClick = { if (tempStart != null && tempEnd != null) onRangeComplete(tempStart, tempEnd) },
                     enabled = tempStart != null && tempEnd != null,
                     modifier = Modifier
                         .fillMaxWidth()
