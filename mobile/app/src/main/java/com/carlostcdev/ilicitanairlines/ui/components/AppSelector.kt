@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -26,11 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import kotlinx.coroutines.launch
 
@@ -50,30 +55,23 @@ fun <T> AppSelector(
     )
     val scope = rememberCoroutineScope()
 
-    Surface(
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
-            .fillMaxWidth()
             .clickable { expanded = true },
-        shape = AppShapes.b5,
-        color = Palette.white,
-        border = BorderStroke(AppDimensions.bw1, Palette.gray)
     ) {
-        Row(
-            modifier = Modifier.padding(AppSpacing.p12),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = optionLabel(selectedOption),
-                fontSize = AppTextSizes.t14,
-                color = Palette.black
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_drop_down),
-                contentDescription = null,
-                tint = Palette.primary
-            )
-        }
+        Text(
+            text = optionLabel(selectedOption),
+            fontSize = AppTextSizes.t14,
+            color = Palette.black
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_drop_down),
+            contentDescription = null,
+            tint = Palette.black,
+            modifier = Modifier.size(AppDimensions.ic18)
+        )
     }
 
     if (expanded) {
@@ -121,5 +119,19 @@ fun <T> AppSelector(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AppSelectorPreview() {
+    IlicitanAirlinesTheme {
+        AppSelector(
+            options = TravelType.entries,
+            selectedOption = TravelType.ROUND_TRIP,
+            onOptionSelected = {},
+            optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] },
+            modifier = Modifier.padding(AppSpacing.p20)
+        )
     }
 }

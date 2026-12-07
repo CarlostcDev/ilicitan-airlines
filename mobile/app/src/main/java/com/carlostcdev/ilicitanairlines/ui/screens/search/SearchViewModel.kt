@@ -41,6 +41,8 @@ class SearchViewModel @Inject constructor(
                     TravelType.ONE_WAY.index -> TravelType.ONE_WAY
                     else -> it.selectedTravelType
                 },
+                selectedDestination = if (index == 2) null else it.selectedDestination,
+                destinationError = null,
                 departureDate = null,
                 arrivalDate = null,
                 departureError = null,
@@ -73,8 +75,7 @@ class SearchViewModel @Inject constructor(
                 destinationError = null,
                 selectedDestination = null,
                 arrivalAirportsStatus = RequestStatus.Idle,
-                globalDestinations = emptyList(),
-                selectedGlobalDestination = null
+                globalDestinations = emptyList()
             )
         }
     }
@@ -99,8 +100,7 @@ class SearchViewModel @Inject constructor(
                 destinationError = null,
                 selectedDestination = null,
                 arrivalAirportsStatus = RequestStatus.Loading,
-                globalDestinations = emptyList(),
-                selectedGlobalDestination = null
+                globalDestinations = emptyList()
             )
         }
         loadArrivalAirports(airport.id)
@@ -112,14 +112,6 @@ class SearchViewModel @Inject constructor(
                 destinationError = null,
                 selectedDestination = airport
             )
-        }
-    }
-
-    fun onGlobalDestinationSelected(airport: Airport) {
-        _uiState.update {
-            if (it.globalDestinations.any { destination -> destination.airport.id == airport.id }) {
-                it.copy(selectedGlobalDestination = airport)
-            } else it
         }
     }
 
@@ -175,8 +167,7 @@ class SearchViewModel @Inject constructor(
                     if (it.selectedOrigin?.id == originId) {
                         it.copy(
                             arrivalAirportsStatus = RequestStatus.Error,
-                            globalDestinations = emptyList(),
-                            selectedGlobalDestination = null
+                            globalDestinations = emptyList()
                         )
                     } else it
                 }

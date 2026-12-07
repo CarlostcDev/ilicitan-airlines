@@ -1,10 +1,13 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.search
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,15 +16,22 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.DatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
@@ -29,9 +39,12 @@ import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
+import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
@@ -161,19 +174,16 @@ private fun GlobalViewContent(
     viewModel: SearchViewModel,
     modifier: Modifier = Modifier
 ) {
-    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-
     Box(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
     ) {
         GlobalMap(
-            origin = state.selectedOrigin,
-            destinations = state.globalDestinations,
-            selectedDestination = state.selectedGlobalDestination,
-            onDestinationSelected = viewModel::onGlobalDestinationSelected,
-            modifier = Modifier.fillMaxSize()
+            origin = state.selectedOrigin.takeIf { state.isGlobalViewCompleted },
+            destinations = if (state.isGlobalViewCompleted) state.globalDestinations else emptyList(),
+            selectedDestination = state.selectedDestination.takeIf { state.isGlobalViewCompleted },
+            onDestinationSelected = viewModel::onDestinationSelected
         )
 
         AppSheet(
@@ -181,8 +191,18 @@ private fun GlobalViewContent(
             initiallyExpanded = true
         ) {
             Column(
-
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
             ) {
+                Row(
+
+                ) {
+                    AppSelector(
+                        options = TravelType.entries,
+                        selectedOption = state.selectedTravelType,
+                        onOptionSelected = viewModel::onChangeTravelType,
+                        optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+                    )
+                }
                 AirportTextField(
                     title = stringResource(R.string.origin_input_title),
                     value = state.origin,
@@ -193,16 +213,9 @@ private fun GlobalViewContent(
                     errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                     icon = R.drawable.ic_flight_takeoff,
                     selectedAirport = state.selectedOrigin,
-                    airports = departureAirports
+                    airports = state.departureAirports
                 )
                 if (state.isRoundTrip) {
-                    DatePicker(
-                        date = state.departureDate,
-                        onDateSelected = viewModel::onDateSelected,
-                        errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
-                        maxBookingMonths = 12
-                    )
-                } else if (state.isOneWay) {
                     DateRangePicker(
                         startDate = state.departureDate,
                         endDate = state.arrivalDate,
@@ -211,26 +224,55 @@ private fun GlobalViewContent(
                         endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
                         maxBookingMonths = 12
                     )
+                } else if (state.isOneWay) {
+                    DatePicker(
+                        date = state.departureDate,
+                        onDateSelected = viewModel::onDateSelected,
+                        errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
+                        maxBookingMonths = 12
+                    )
                 }
             }
         }
 
-        AppSheet(
-            position = SheetType.BOTTOM,
-            initiallyExpanded = state.selectedDestination != null
-        ) {
-            AirportTextField(
-                title = stringResource(R.string.origin_input_title),
-                value = state.origin,
-                onValueChange = viewModel::onOriginChange,
-                onAirportSelected = viewModel::onOriginSelected,
-                isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
-                placeholder = stringResource(R.string.origin_input_placeholder),
-                errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
-                icon = R.drawable.ic_flight_takeoff,
-                selectedAirport = state.selectedOrigin,
-                airports = departureAirports
-            )
+        if (state.isSearchCompleted) {
+            AppSheet(
+                position = SheetType.BOTTOM,
+                initiallyExpanded = true
+            ) {
+                Box(
+                    modifier = Modifier.clip(AppShapes.b15),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AsyncImage(
+                        model = state.selectedDestination?.cityBannerUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 100.dp)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .background(Palette.transparentGreen)
+                    )
+                    state.selectedDestination?.cityName?.let {
+                        Text(
+                            text = it,
+                            color = Palette.white,
+                            fontSize = AppTextSizes.t20,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                AppButton(
+                    label = stringResource(R.string.see_all),
+                    onClick = {},
+                    enabled = state.isSearchCompleted
+                )
+            }
         }
+
     }
 }

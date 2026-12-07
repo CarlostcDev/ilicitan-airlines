@@ -29,8 +29,7 @@ data class SearchUiState(
     val arrivalAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
     val selectedOrigin: Airport? = null,
     val selectedDestination: Airport? = null,
-    val globalDestinations: List<MapDestination> = emptyList(),
-    val selectedGlobalDestination: Airport? = null
+    val globalDestinations: List<MapDestination> = emptyList()
 ) {
     val origin: String get() = selectedOrigin?.airportInformation.orEmpty()
     val destination: String get() = selectedDestination?.airportInformation.orEmpty()
@@ -38,4 +37,6 @@ data class SearchUiState(
     val arrivalAirports: List<Airport> get() = (arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
     val isRoundTrip: Boolean get() = selectedTravelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = selectedTravelType == TravelType.ONE_WAY
+    val isGlobalViewCompleted: Boolean get() = selectedOrigin != null && departureDate != null && (isOneWay || arrivalDate != null)
+    val isSearchCompleted: Boolean get() = selectedOrigin != null && selectedDestination != null && departureDate != null && (isOneWay || arrivalDate != null)
 }
