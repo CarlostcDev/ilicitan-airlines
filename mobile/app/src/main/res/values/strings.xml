@@ -65,6 +65,7 @@
     <string name="next">Continuar</string>
     <string name="included">(Incluido)</string>
     <string name="reset">Reiniciar</string>
+    <string name="confirm">Confirmar</string>
 
     <string-array name="search_tabs">
         <item>Ida y vuelta</item>

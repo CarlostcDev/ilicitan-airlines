@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.DatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
@@ -55,22 +56,23 @@ fun SearchScreen(
         }
 
         when (state.selectedTab) {
-            0 -> RoundTripContent(
+            0, 1 -> FlightSearchContent(
                 state = state,
                 viewModel = viewModel,
-                onSearchFlights = onSearchFlights
+                onSearchFlights = onSearchFlights,
+                isRoundTrip = state.selectedTab == 0
             )
-            1 -> OneWayContent()
             2 -> GlobalViewContent()
         }
     }
 }
 
 @Composable
-private fun RoundTripContent(
+private fun FlightSearchContent(
     state: SearchUiState,
     viewModel: SearchViewModel,
     onSearchFlights: (Flights) -> Unit,
+    isRoundTrip: Boolean,
     modifier: Modifier = Modifier
 ) {
     val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
@@ -109,22 +111,32 @@ private fun RoundTripContent(
             airports = arrivalAirports
         )
         Separator()
-        DateRangePicker(
-            startDate = state.departureDate,
-            endDate = state.arrivalDate,
-            onDatesSelected = viewModel::onDatesSelected,
-            startError = state.departureError?.let { stringResource(it) }.orEmpty(),
-            endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
-            maxBookingMonths = 12
-        )
+        if (isRoundTrip) {
+            DateRangePicker(
+                startDate = state.departureDate,
+                endDate = state.arrivalDate,
+                onDatesSelected = viewModel::onDatesSelected,
+                startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+                endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                maxBookingMonths = 12
+            )
+        } else {
+            DatePicker(
+                date = state.departureDate,
+                onDateSelected = viewModel::onDateSelected,
+                errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
+                maxBookingMonths = 12
+            )
+        }
         AppButton(
             label = stringResource(R.string.search_flights),
             onClick = {
-                if (viewModel.validate()) {
+                if (viewModel.validate(isRoundTrip)) {
                     val origin = state.selectedOrigin ?: return@AppButton
                     val destination = state.selectedDestination ?: return@AppButton
                     val departureDate = state.departureDate ?: return@AppButton
-                    val arrivalDate = state.arrivalDate ?: return@AppButton
+                    val arrivalDate = if (isRoundTrip) state.arrivalDate ?: return@AppButton else null
+
                     onSearchFlights(
                         Flights(
                             originAirport = origin,
@@ -138,11 +150,6 @@ private fun RoundTripContent(
             buttonType = AppButtonType.PRIMARY
         )
     }
-}
-
-@Composable
-private fun OneWayContent() {
-    Text(stringResource(R.string.coming_soon))
 }
 
 @Composable

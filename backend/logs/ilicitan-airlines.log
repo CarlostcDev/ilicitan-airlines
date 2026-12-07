@@ -185,3 +185,346 @@ ORDER BY ff.base_price ASC
 2026-12-07T15:36:41.656+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-5] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
 2026-12-07T15:49:43.812+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-10] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
 2026-12-07T15:51:20.528+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-8] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T15:55:46.313+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-2] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:05:48.986+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:05:54.463+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-8] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:05:54.464+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-8] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:08:12.348+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-2] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:08:23.605+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:08:24.781+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-6] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:08:28.884+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-10] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:08:30.612+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:14:54.473+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:14:54.473+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:19:44.727+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-10] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:19:50.210+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:19:50.210+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:23:21.305+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-4] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:23:24.809+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:23:24.809+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:23:35.810+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:23:35.810+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ALC]
+2026-12-07T16:23:35.813+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:23:35.814+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ORD]
+2026-12-07T16:23:35.826+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : select f1_0.id,f1_0.aircraft_id,f1_0.airline_code,f1_0.created_at,f1_0.destination_airport_id,d1_0.id,d1_0.city_id,d1_0.iata_code,d1_0.latitude,d1_0.longitude,d1_0.name,d1_0.status,d1_0.timezone,f1_0.estimated_arrival_utc,f1_0.estimated_departure_utc,f1_0.flight_iata,f1_0.flight_number,f1_0.origin_airport_id,o1_0.id,o1_0.city_id,o1_0.iata_code,o1_0.latitude,o1_0.longitude,o1_0.name,o1_0.status,o1_0.timezone,f1_0.scheduled_arrival_utc,f1_0.scheduled_departure_utc,f1_0.status,f1_0.updated_at from flight f1_0 join airport o1_0 on o1_0.id=f1_0.origin_airport_id join airport d1_0 on d1_0.id=f1_0.destination_airport_id where o1_0.id=? and d1_0.id=? and f1_0.scheduled_departure_utc>=? and f1_0.scheduled_departure_utc<? and coalesce(f1_0.estimated_departure_utc,f1_0.scheduled_departure_utc)>? and f1_0.status in (?,?) order by f1_0.scheduled_departure_utc
+2026-12-07T16:23:35.827+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:23:35.828+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [20]
+2026-12-07T16:23:35.828+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (3:TIMESTAMP) <- [2027-06-09T22:00]
+2026-12-07T16:23:35.829+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP) <- [2027-06-10T22:00]
+2026-12-07T16:23:35.829+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP) <- [2026-12-07T15:23:35.814609400]
+2026-12-07T16:23:35.829+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (6:ENUM) <- [SCHEDULED]
+2026-12-07T16:23:35.829+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (7:ENUM) <- [DELAYED]
+2026-12-07T16:23:35.837+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : SELECT ff.id AS id,
+       ff.flight_id AS flightId,
+       ff.fare_code AS fareCode,
+       cc.code AS cabinClassCode,
+       cc.name AS cabinClassName,
+       ff.base_price AS basePrice,
+       ff.currency AS currency,
+       ff.baggage_allowance_kg AS baggageAllowance,
+       CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
+       CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+       GREATEST(0,
+           (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM flight_seat fs
+               JOIN seat s ON s.id = fs.seat_id
+               WHERE fs.flight_id = ff.flight_id
+               AND s.cabin_class_id = ff.cabin_class_id
+               AND fs.status = 'AVAILABLE'
+           ) - (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM reservation_flight rf
+               JOIN reservation r ON r.id = rf.reservation_id
+               JOIN reservation_passenger rp ON rp.reservation_id = r.id
+               JOIN flight_fare booked_fare ON booked_fare.id = rf.flight_fare_id
+               WHERE rf.flight_id = ff.flight_id
+               AND booked_fare.cabin_class_id = ff.cabin_class_id
+               AND rf.status IN ('PENDING', 'CONFIRMED')
+               AND r.status IN ('PENDING', 'CONFIRMED')
+               AND NOT EXISTS (
+                   SELECT 1 FROM ticket t
+                   WHERE t.reservation_flight_id = rf.id
+                   AND t.reservation_passenger_id = rp.id
+                   AND t.status = 'CANCELLED'
+               )
+           )
+       ) AS availableSeats
+FROM flight_fare ff
+JOIN cabin_class cc ON cc.id = ff.cabin_class_id
+WHERE ff.flight_id IN (?,?,?,?,?,?,?,?,?,?)
+AND cc.code = ?
+ORDER BY ff.base_price ASC
+
+2026-12-07T16:23:35.838+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [48974]
+2026-12-07T16:23:35.839+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [49338]
+2026-12-07T16:23:35.839+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (3:BIGINT) <- [49686]
+2026-12-07T16:23:35.839+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (4:BIGINT) <- [50037]
+2026-12-07T16:23:35.839+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (5:BIGINT) <- [50456]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (6:BIGINT) <- [50880]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (7:BIGINT) <- [51212]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (8:BIGINT) <- [51414]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (9:BIGINT) <- [51617]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (10:BIGINT) <- [51826]
+2026-12-07T16:23:35.840+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.orm.jdbc.bind              : binding parameter (11:VARCHAR) <- [ECONOMY]
+2026-12-07T16:23:38.114+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-6] org.hibernate.SQL                        : select bo1_0.id,bo1_0.created_at,bo1_0.height_cm,bo1_0.length_cm,bo1_0.name,bo1_0.price_amount,bo1_0.status,bo1_0.type,bo1_0.updated_at,bo1_0.weight_kg,bo1_0.width_cm from baggage_option bo1_0 where bo1_0.status=? order by bo1_0.id
+2026-12-07T16:23:38.115+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-6] org.hibernate.orm.jdbc.bind              : binding parameter (1:ENUM) <- [ACTIVE]
+2026-12-07T16:24:46.780+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.SQL                        : select bo1_0.id,bo1_0.created_at,bo1_0.height_cm,bo1_0.length_cm,bo1_0.name,bo1_0.price_amount,bo1_0.status,bo1_0.type,bo1_0.updated_at,bo1_0.weight_kg,bo1_0.width_cm from baggage_option bo1_0 where bo1_0.status=? order by bo1_0.id
+2026-12-07T16:24:46.781+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.orm.jdbc.bind              : binding parameter (1:ENUM) <- [ACTIVE]
+2026-12-07T16:25:03.168+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:25:03.168+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ALC]
+2026-12-07T16:25:03.169+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:25:03.169+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ORD]
+2026-12-07T16:25:03.171+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select f1_0.id,f1_0.aircraft_id,f1_0.airline_code,f1_0.created_at,f1_0.destination_airport_id,d1_0.id,d1_0.city_id,d1_0.iata_code,d1_0.latitude,d1_0.longitude,d1_0.name,d1_0.status,d1_0.timezone,f1_0.estimated_arrival_utc,f1_0.estimated_departure_utc,f1_0.flight_iata,f1_0.flight_number,f1_0.origin_airport_id,o1_0.id,o1_0.city_id,o1_0.iata_code,o1_0.latitude,o1_0.longitude,o1_0.name,o1_0.status,o1_0.timezone,f1_0.scheduled_arrival_utc,f1_0.scheduled_departure_utc,f1_0.status,f1_0.updated_at from flight f1_0 join airport o1_0 on o1_0.id=f1_0.origin_airport_id join airport d1_0 on d1_0.id=f1_0.destination_airport_id where o1_0.id=? and d1_0.id=? and f1_0.scheduled_departure_utc>=? and f1_0.scheduled_departure_utc<? and coalesce(f1_0.estimated_departure_utc,f1_0.scheduled_departure_utc)>? and f1_0.status in (?,?) order by f1_0.scheduled_departure_utc
+2026-12-07T16:25:03.171+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:25:03.171+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [20]
+2026-12-07T16:25:03.171+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:TIMESTAMP) <- [2027-06-02T22:00]
+2026-12-07T16:25:03.171+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP) <- [2027-06-03T22:00]
+2026-12-07T16:25:03.171+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP) <- [2026-12-07T15:25:03.170453400]
+2026-12-07T16:25:03.172+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:ENUM) <- [SCHEDULED]
+2026-12-07T16:25:03.172+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:ENUM) <- [DELAYED]
+2026-12-07T16:25:03.174+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : SELECT ff.id AS id,
+       ff.flight_id AS flightId,
+       ff.fare_code AS fareCode,
+       cc.code AS cabinClassCode,
+       cc.name AS cabinClassName,
+       ff.base_price AS basePrice,
+       ff.currency AS currency,
+       ff.baggage_allowance_kg AS baggageAllowance,
+       CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
+       CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+       GREATEST(0,
+           (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM flight_seat fs
+               JOIN seat s ON s.id = fs.seat_id
+               WHERE fs.flight_id = ff.flight_id
+               AND s.cabin_class_id = ff.cabin_class_id
+               AND fs.status = 'AVAILABLE'
+           ) - (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM reservation_flight rf
+               JOIN reservation r ON r.id = rf.reservation_id
+               JOIN reservation_passenger rp ON rp.reservation_id = r.id
+               JOIN flight_fare booked_fare ON booked_fare.id = rf.flight_fare_id
+               WHERE rf.flight_id = ff.flight_id
+               AND booked_fare.cabin_class_id = ff.cabin_class_id
+               AND rf.status IN ('PENDING', 'CONFIRMED')
+               AND r.status IN ('PENDING', 'CONFIRMED')
+               AND NOT EXISTS (
+                   SELECT 1 FROM ticket t
+                   WHERE t.reservation_flight_id = rf.id
+                   AND t.reservation_passenger_id = rp.id
+                   AND t.status = 'CANCELLED'
+               )
+           )
+       ) AS availableSeats
+FROM flight_fare ff
+JOIN cabin_class cc ON cc.id = ff.cabin_class_id
+WHERE ff.flight_id IN (?,?,?,?,?,?,?,?,?,?)
+AND cc.code = ?
+ORDER BY ff.base_price ASC
+
+2026-12-07T16:25:03.174+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [15881]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [16243]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:BIGINT) <- [16594]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:BIGINT) <- [16941]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:BIGINT) <- [17348]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:BIGINT) <- [17765]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:BIGINT) <- [18098]
+2026-12-07T16:25:03.175+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (8:BIGINT) <- [677]
+2026-12-07T16:25:03.176+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (9:BIGINT) <- [18502]
+2026-12-07T16:25:03.176+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (10:BIGINT) <- [18711]
+2026-12-07T16:25:03.176+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (11:VARCHAR) <- [ECONOMY]
+2026-12-07T16:25:03.191+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select f1_0.id,f1_0.aircraft_id,f1_0.airline_code,f1_0.created_at,f1_0.destination_airport_id,d1_0.id,d1_0.city_id,d1_0.iata_code,d1_0.latitude,d1_0.longitude,d1_0.name,d1_0.status,d1_0.timezone,f1_0.estimated_arrival_utc,f1_0.estimated_departure_utc,f1_0.flight_iata,f1_0.flight_number,f1_0.origin_airport_id,o1_0.id,o1_0.city_id,o1_0.iata_code,o1_0.latitude,o1_0.longitude,o1_0.name,o1_0.status,o1_0.timezone,f1_0.scheduled_arrival_utc,f1_0.scheduled_departure_utc,f1_0.status,f1_0.updated_at from flight f1_0 join airport o1_0 on o1_0.id=f1_0.origin_airport_id join airport d1_0 on d1_0.id=f1_0.destination_airport_id where o1_0.id=? and d1_0.id=? and f1_0.scheduled_departure_utc>=? and f1_0.scheduled_departure_utc<? and coalesce(f1_0.estimated_departure_utc,f1_0.scheduled_departure_utc)>? and f1_0.status in (?,?) order by f1_0.scheduled_departure_utc
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [20]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [2]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:TIMESTAMP) <- [2027-06-10T05:00]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP) <- [2027-06-11T05:00]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP) <- [2026-12-07T15:25:03.170453400]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:ENUM) <- [SCHEDULED]
+2026-12-07T16:25:03.193+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:ENUM) <- [DELAYED]
+2026-12-07T16:25:03.201+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : SELECT ff.id AS id,
+       ff.flight_id AS flightId,
+       ff.fare_code AS fareCode,
+       cc.code AS cabinClassCode,
+       cc.name AS cabinClassName,
+       ff.base_price AS basePrice,
+       ff.currency AS currency,
+       ff.baggage_allowance_kg AS baggageAllowance,
+       CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
+       CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+       GREATEST(0,
+           (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM flight_seat fs
+               JOIN seat s ON s.id = fs.seat_id
+               WHERE fs.flight_id = ff.flight_id
+               AND s.cabin_class_id = ff.cabin_class_id
+               AND fs.status = 'AVAILABLE'
+           ) - (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM reservation_flight rf
+               JOIN reservation r ON r.id = rf.reservation_id
+               JOIN reservation_passenger rp ON rp.reservation_id = r.id
+               JOIN flight_fare booked_fare ON booked_fare.id = rf.flight_fare_id
+               WHERE rf.flight_id = ff.flight_id
+               AND booked_fare.cabin_class_id = ff.cabin_class_id
+               AND rf.status IN ('PENDING', 'CONFIRMED')
+               AND r.status IN ('PENDING', 'CONFIRMED')
+               AND NOT EXISTS (
+                   SELECT 1 FROM ticket t
+                   WHERE t.reservation_flight_id = rf.id
+                   AND t.reservation_passenger_id = rp.id
+                   AND t.status = 'CANCELLED'
+               )
+           )
+       ) AS availableSeats
+FROM flight_fare ff
+JOIN cabin_class cc ON cc.id = ff.cabin_class_id
+WHERE ff.flight_id IN (?,?,?,?,?,?,?,?,?,?)
+AND cc.code = ?
+ORDER BY ff.base_price ASC
+
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [50518]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [50949]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:BIGINT) <- [51242]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:BIGINT) <- [51443]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:BIGINT) <- [51648]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:BIGINT) <- [51858]
+2026-12-07T16:25:03.201+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:BIGINT) <- [52097]
+2026-12-07T16:25:03.202+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (8:BIGINT) <- [1854]
+2026-12-07T16:25:03.202+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (9:BIGINT) <- [52874]
+2026-12-07T16:25:03.202+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (10:BIGINT) <- [53267]
+2026-12-07T16:25:03.202+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (11:VARCHAR) <- [ECONOMY]
+2026-12-07T16:27:50.629+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-1] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:28:54.411+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-3] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:29:32.697+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=? and f1_0.destination_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name
+2026-12-07T16:29:32.697+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-7] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:29:37.232+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:29:37.232+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ALC]
+2026-12-07T16:29:37.233+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select a1_0.id,a1_0.city_id,a1_0.iata_code,a1_0.latitude,a1_0.longitude,a1_0.name,a1_0.status,a1_0.timezone from airport a1_0 where a1_0.iata_code=?
+2026-12-07T16:29:37.233+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:VARCHAR) <- [ORD]
+2026-12-07T16:29:37.235+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select f1_0.id,f1_0.aircraft_id,f1_0.airline_code,f1_0.created_at,f1_0.destination_airport_id,d1_0.id,d1_0.city_id,d1_0.iata_code,d1_0.latitude,d1_0.longitude,d1_0.name,d1_0.status,d1_0.timezone,f1_0.estimated_arrival_utc,f1_0.estimated_departure_utc,f1_0.flight_iata,f1_0.flight_number,f1_0.origin_airport_id,o1_0.id,o1_0.city_id,o1_0.iata_code,o1_0.latitude,o1_0.longitude,o1_0.name,o1_0.status,o1_0.timezone,f1_0.scheduled_arrival_utc,f1_0.scheduled_departure_utc,f1_0.status,f1_0.updated_at from flight f1_0 join airport o1_0 on o1_0.id=f1_0.origin_airport_id join airport d1_0 on d1_0.id=f1_0.destination_airport_id where o1_0.id=? and d1_0.id=? and f1_0.scheduled_departure_utc>=? and f1_0.scheduled_departure_utc<? and coalesce(f1_0.estimated_departure_utc,f1_0.scheduled_departure_utc)>? and f1_0.status in (?,?) order by f1_0.scheduled_departure_utc
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [2]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [20]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:TIMESTAMP) <- [2027-06-09T22:00]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP) <- [2027-06-10T22:00]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP) <- [2026-12-07T15:29:37.233676200]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:ENUM) <- [SCHEDULED]
+2026-12-07T16:29:37.235+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:ENUM) <- [DELAYED]
+2026-12-07T16:29:37.238+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : SELECT ff.id AS id,
+       ff.flight_id AS flightId,
+       ff.fare_code AS fareCode,
+       cc.code AS cabinClassCode,
+       cc.name AS cabinClassName,
+       ff.base_price AS basePrice,
+       ff.currency AS currency,
+       ff.baggage_allowance_kg AS baggageAllowance,
+       CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
+       CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+       GREATEST(0,
+           (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM flight_seat fs
+               JOIN seat s ON s.id = fs.seat_id
+               WHERE fs.flight_id = ff.flight_id
+               AND s.cabin_class_id = ff.cabin_class_id
+               AND fs.status = 'AVAILABLE'
+           ) - (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM reservation_flight rf
+               JOIN reservation r ON r.id = rf.reservation_id
+               JOIN reservation_passenger rp ON rp.reservation_id = r.id
+               JOIN flight_fare booked_fare ON booked_fare.id = rf.flight_fare_id
+               WHERE rf.flight_id = ff.flight_id
+               AND booked_fare.cabin_class_id = ff.cabin_class_id
+               AND rf.status IN ('PENDING', 'CONFIRMED')
+               AND r.status IN ('PENDING', 'CONFIRMED')
+               AND NOT EXISTS (
+                   SELECT 1 FROM ticket t
+                   WHERE t.reservation_flight_id = rf.id
+                   AND t.reservation_passenger_id = rp.id
+                   AND t.status = 'CANCELLED'
+               )
+           )
+       ) AS availableSeats
+FROM flight_fare ff
+JOIN cabin_class cc ON cc.id = ff.cabin_class_id
+WHERE ff.flight_id IN (?,?,?,?,?,?,?,?,?,?)
+AND cc.code = ?
+ORDER BY ff.base_price ASC
+
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [48974]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [49338]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:BIGINT) <- [49686]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:BIGINT) <- [50037]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:BIGINT) <- [50456]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:BIGINT) <- [50880]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:BIGINT) <- [51212]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (8:BIGINT) <- [51414]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (9:BIGINT) <- [51617]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (10:BIGINT) <- [51826]
+2026-12-07T16:29:37.238+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (11:VARCHAR) <- [ECONOMY]
+2026-12-07T16:29:37.249+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : select f1_0.id,f1_0.aircraft_id,f1_0.airline_code,f1_0.created_at,f1_0.destination_airport_id,d1_0.id,d1_0.city_id,d1_0.iata_code,d1_0.latitude,d1_0.longitude,d1_0.name,d1_0.status,d1_0.timezone,f1_0.estimated_arrival_utc,f1_0.estimated_departure_utc,f1_0.flight_iata,f1_0.flight_number,f1_0.origin_airport_id,o1_0.id,o1_0.city_id,o1_0.iata_code,o1_0.latitude,o1_0.longitude,o1_0.name,o1_0.status,o1_0.timezone,f1_0.scheduled_arrival_utc,f1_0.scheduled_departure_utc,f1_0.status,f1_0.updated_at from flight f1_0 join airport o1_0 on o1_0.id=f1_0.origin_airport_id join airport d1_0 on d1_0.id=f1_0.destination_airport_id where o1_0.id=? and d1_0.id=? and f1_0.scheduled_departure_utc>=? and f1_0.scheduled_departure_utc<? and coalesce(f1_0.estimated_departure_utc,f1_0.scheduled_departure_utc)>? and f1_0.status in (?,?) order by f1_0.scheduled_departure_utc
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [20]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [2]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:TIMESTAMP) <- [2027-06-17T05:00]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:TIMESTAMP) <- [2027-06-18T05:00]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:TIMESTAMP) <- [2026-12-07T15:29:37.233676200]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:ENUM) <- [SCHEDULED]
+2026-12-07T16:29:37.250+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:ENUM) <- [DELAYED]
+2026-12-07T16:29:37.253+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.SQL                        : SELECT ff.id AS id,
+       ff.flight_id AS flightId,
+       ff.fare_code AS fareCode,
+       cc.code AS cabinClassCode,
+       cc.name AS cabinClassName,
+       ff.base_price AS basePrice,
+       ff.currency AS currency,
+       ff.baggage_allowance_kg AS baggageAllowance,
+       CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
+       CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+       GREATEST(0,
+           (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM flight_seat fs
+               JOIN seat s ON s.id = fs.seat_id
+               WHERE fs.flight_id = ff.flight_id
+               AND s.cabin_class_id = ff.cabin_class_id
+               AND fs.status = 'AVAILABLE'
+           ) - (
+               SELECT CAST(COUNT(*) AS SIGNED)
+               FROM reservation_flight rf
+               JOIN reservation r ON r.id = rf.reservation_id
+               JOIN reservation_passenger rp ON rp.reservation_id = r.id
+               JOIN flight_fare booked_fare ON booked_fare.id = rf.flight_fare_id
+               WHERE rf.flight_id = ff.flight_id
+               AND booked_fare.cabin_class_id = ff.cabin_class_id
+               AND rf.status IN ('PENDING', 'CONFIRMED')
+               AND r.status IN ('PENDING', 'CONFIRMED')
+               AND NOT EXISTS (
+                   SELECT 1 FROM ticket t
+                   WHERE t.reservation_flight_id = rf.id
+                   AND t.reservation_passenger_id = rp.id
+                   AND t.status = 'CANCELLED'
+               )
+           )
+       ) AS availableSeats
+FROM flight_fare ff
+JOIN cabin_class cc ON cc.id = ff.cabin_class_id
+WHERE ff.flight_id IN (?,?,?,?,?,?,?,?,?,?)
+AND cc.code = ?
+ORDER BY ff.base_price ASC
+
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (1:BIGINT) <- [83608]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (2:BIGINT) <- [84041]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (3:BIGINT) <- [84335]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (4:BIGINT) <- [84538]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (5:BIGINT) <- [84740]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (6:BIGINT) <- [84946]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (7:BIGINT) <- [85189]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (8:BIGINT) <- [2998]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (9:BIGINT) <- [85960]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (10:BIGINT) <- [86354]
+2026-12-07T16:29:37.253+01:00 TRACE 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-9] org.hibernate.orm.jdbc.bind              : binding parameter (11:VARCHAR) <- [ECONOMY]
+2026-12-07T16:30:24.323+01:00 DEBUG 43204 --- [ilicitan-airlines] [http-nio-127.0.0.1-8080-exec-8] org.hibernate.SQL                        : select a1_0.id,a1_0.iata_code,c1_0.name,a1_0.name,c2_0.iso_code,c1_0.banner_city_url from airport a1_0 join city c1_0 on c1_0.id=a1_0.city_id join country c2_0 on c2_0.id=c1_0.country_id where a1_0.status='ACTIVE' and exists(select 1 from flight f1_0 where f1_0.origin_airport_id=a1_0.id and f1_0.status not in ('CANCELLED','BOARDING')) order by c1_0.name

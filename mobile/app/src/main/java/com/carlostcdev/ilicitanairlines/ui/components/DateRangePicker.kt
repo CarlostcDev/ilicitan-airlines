@@ -423,7 +423,6 @@ private fun DateRangeCalendarDialog(
                                                     tempStart = date
                                                 } else {
                                                     tempEnd = date
-                                                    onRangeComplete(tempStart, date)
                                                 }
                                             }
                                     ) {
@@ -445,6 +444,17 @@ private fun DateRangeCalendarDialog(
                         }
                     }
                 }
+                AppButton(
+                    label = stringResource(R.string.confirm),
+                    onClick = {
+                        if (tempStart != null && tempEnd != null) onRangeComplete(tempStart, tempEnd)
+                    },
+                    enabled = tempStart != null && tempEnd != null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = AppSpacing.p12)
+                        .padding(top = AppSpacing.p12)
+                )
             }
         }
     }

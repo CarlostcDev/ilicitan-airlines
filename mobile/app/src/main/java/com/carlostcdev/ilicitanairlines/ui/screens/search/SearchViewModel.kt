@@ -31,7 +31,14 @@ class SearchViewModel @Inject constructor(
 
     fun onChangeTab(index: Int) {
         _uiState.update {
-            it.copy(selectedTab = index)
+            if (it.selectedTab == index) it
+            else it.copy(
+                selectedTab = index,
+                departureDate = null,
+                arrivalDate = null,
+                departureError = null,
+                arrivalError = null
+            )
         }
     }
 
@@ -100,6 +107,10 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    fun onDateSelected(date: LocalDate?) {
+        onDatesSelected(date, null)
+    }
+
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         viewModelScope.launch {
@@ -134,7 +145,7 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun validate(): Boolean {
+    fun validate(isRoundTrip: Boolean): Boolean {
         val current = _uiState.value
         val originError = when {
             current.origin.isBlank() -> R.string.input_error_empty
@@ -152,6 +163,7 @@ class SearchViewModel @Inject constructor(
             else -> null
         }
         val arrivalError = when {
+            !isRoundTrip -> null
             current.arrivalDate == null -> R.string.input_error_empty
             current.departureDate != null && current.arrivalDate.isBefore(current.departureDate) -> R.string.input_error_future_date
             else -> null
