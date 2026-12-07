@@ -9,7 +9,6 @@ import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
 @Composable
 fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey) {
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
-    is Search -> HeaderBar(onBack = onBack, title = stringResource(R.string.search), icon = R.drawable.ic_search)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
     is Flights -> {
         val origin = if (currentKey.isReturn) currentKey.destinationAirport else currentKey.originAirport

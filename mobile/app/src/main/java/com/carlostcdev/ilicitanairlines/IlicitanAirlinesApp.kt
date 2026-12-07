@@ -38,6 +38,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -113,13 +114,9 @@ fun IlicitanAirlinesApp() {
                         )
                     }
                     entry<Search> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
+                        SearchScreen(
+
+                        )
                     }
                     entry<Reservations> {
                         Column {

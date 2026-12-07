@@ -298,9 +298,8 @@ private fun AirportSearchDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .safeDrawingPadding()
-                    .padding(horizontal = AppSpacing.p20),
-                contentAlignment = if (isKeyboardVisible) BiasAlignment(0f, 0.7f)
-                else Alignment.Center
+                    .padding(start = AppSpacing.p20, end = AppSpacing.p20, top = AppSpacing.p96),
+                contentAlignment = Alignment.TopCenter
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),

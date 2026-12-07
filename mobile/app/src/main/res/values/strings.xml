@@ -44,11 +44,14 @@
     <string name="destination_input_title">Destino</string>
     <string name="destination_input_placeholder">Ej. HND</string>
     <string name="search_flights">Buscar vuelos</string>
+
     <string name="input_error_empty">El campo no puede estar vacío</string>
     <string name="input_error_length">El valor debe tener %1$d letras</string>
     <string name="input_error_same">El valor no puede ser igual al anterior</string>
+
     <string name="departure_date_placeholder">Salida</string>
     <string name="arrival_date_placeholder">Llegada</string>
+
     <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
     <string name="list_empty">No se encontraron %1$s disponibles</string>
     <string name="list_loading">Cargando %1$s…</string>
@@ -58,7 +61,14 @@
     <string name="not_found">No se encontraron vuelos disponibles.</string>
     <string name="baggage_title">Equipaje</string>
     <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
+
     <string name="next">Continuar</string>
     <string name="included">(Incluido)</string>
     <string name="reset">Reiniciar</string>
+
+    <string-array name="search_tabs">
+        <item>Ida y vuelta</item>
+        <item>Solo ida</item>
+        <item>Vista global</item>
+    </string-array>
 </resources>
