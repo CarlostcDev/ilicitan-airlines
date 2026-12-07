@@ -1,7 +1,12 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.search
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -9,15 +14,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
+import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun SearchScreen(
     modifier: Modifier = Modifier,
-    viewModel: SearchViewModel = hiltViewModel<SearchViewModel>()
+    viewModel: SearchViewModel = hiltViewModel<SearchViewModel>(),
+    onSearchFlights: (Flights) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val tabs: List<String> = stringArrayResource(R.array.search_tabs).toList()
@@ -34,13 +49,17 @@ fun SearchScreen(
                     onClick = { viewModel.onChangeTab(index) },
                     text = { Text(title) },
                     selectedContentColor = Palette.primary,
-                    unselectedContentColor = Palette.dark
+                    unselectedContentColor = Palette.darkGray
                 )
             }
         }
 
         when (state.selectedTab) {
-            0 -> RoundTripContent()
+            0 -> RoundTripContent(
+                state = state,
+                viewModel = viewModel,
+                onSearchFlights = onSearchFlights
+            )
             1 -> OneWayContent()
             2 -> GlobalViewContent()
         }
@@ -48,16 +67,85 @@ fun SearchScreen(
 }
 
 @Composable
-private fun RoundTripContent() {
-    Text("Contenido de ida y vuelta")
+private fun RoundTripContent(
+    state: SearchUiState,
+    viewModel: SearchViewModel,
+    onSearchFlights: (Flights) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val arrivalAirports = (state.arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(AppSpacing.p20),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+    ) {
+        AirportTextField(
+            title = stringResource(R.string.origin_input_title),
+            value = state.origin,
+            onValueChange = viewModel::onOriginChange,
+            onAirportSelected = viewModel::onOriginSelected,
+            isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
+            placeholder = stringResource(R.string.origin_input_placeholder),
+            errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
+            icon = R.drawable.ic_flight_takeoff,
+            selectedAirport = state.selectedOrigin,
+            airports = departureAirports
+        )
+        AirportTextField(
+            title = stringResource(R.string.destination_input_title),
+            value = state.destination,
+            placeholder = stringResource(R.string.destination_input_placeholder),
+            errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
+            icon = R.drawable.ic_flight_land,
+            onValueChange = viewModel::onDestinationChange,
+            onAirportSelected = viewModel::onDestinationSelected,
+            isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
+            writable = state.selectedOrigin != null,
+            selectedAirport = state.selectedDestination,
+            airports = arrivalAirports
+        )
+        Separator()
+        DateRangePicker(
+            startDate = state.departureDate,
+            endDate = state.arrivalDate,
+            onDatesSelected = viewModel::onDatesSelected,
+            startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+            endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+            maxBookingMonths = 12
+        )
+        AppButton(
+            label = stringResource(R.string.search_flights),
+            onClick = {
+                if (viewModel.validate()) {
+                    val origin = state.selectedOrigin ?: return@AppButton
+                    val destination = state.selectedDestination ?: return@AppButton
+                    val departureDate = state.departureDate ?: return@AppButton
+                    val arrivalDate = state.arrivalDate ?: return@AppButton
+                    onSearchFlights(
+                        Flights(
+                            originAirport = origin,
+                            destinationAirport = destination,
+                            startDate = departureDate,
+                            endDate = arrivalDate
+                        )
+                    )
+                }
+            },
+            buttonType = AppButtonType.PRIMARY
+        )
+    }
 }
 
 @Composable
 private fun OneWayContent() {
-    Text("Contenido de solo ida")
+    Text(stringResource(R.string.coming_soon))
 }
 
 @Composable
 private fun GlobalViewContent() {
-    Text("Contenido de vista global")
+    Text(stringResource(R.string.coming_soon))
 }

@@ -1,8 +1,5 @@
 package com.carlostcdev.ilicitanairlines
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -83,21 +80,13 @@ fun IlicitanAirlinesApp() {
                     end = innerPadding.calculateEndPadding(layoutDirection),
                     bottom = innerPadding.calculateBottomPadding()
                 ),
-                transitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
-                popTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
-                predictivePopTransitionSpec = { EnterTransition.None togetherWith ExitTransition.None },
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberViewModelStoreNavEntryDecorator()
                 ),
                 entryProvider = entryProvider {
                     entry<Home> {
-                        HomeScreen(
-                            onSearchFlights = {
-                                flightsViewModel.searchFlights(it)
-                                backStack.add(it)
-                            }
-                        )
+                        HomeScreen()
                     }
                     entry<Flights> { search ->
                         FlightsScreen(
@@ -115,7 +104,10 @@ fun IlicitanAirlinesApp() {
                     }
                     entry<Search> {
                         SearchScreen(
-
+                            onSearchFlights = {
+                                flightsViewModel.searchFlights(it)
+                                backStack.add(it)
+                            }
                         )
                     }
                     entry<Reservations> {

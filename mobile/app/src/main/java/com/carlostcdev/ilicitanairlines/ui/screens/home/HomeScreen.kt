@@ -2,147 +2,40 @@ package com.carlostcdev.ilicitanairlines.ui.screens.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
-import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
-import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
-import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun HomeScreen(
-    modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = hiltViewModel<HomeViewModel>(),
-    onSearchFlights: (Flights) -> Unit = {}
+    modifier: Modifier = Modifier
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-    val arrivalAirports = (state.arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-    ) {
-        Column(
-            modifier = Modifier.matchParentSize()
-        ) {
-            Image(
-                painter = painterResource(R.drawable.bg_home),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1489f / 1056f)
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(Brush.verticalGradient(colors = listOf(Palette.secondaryBlack, Palette.darkBlack)))
-            )
-        }
-
-        Column(
+    Column(modifier = modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(R.drawable.bg_home),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppSpacing.p12)
-                .padding(top = AppSpacing.p96),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-        ) {
-            Card(
-                shape = AppShapes.b20,
-                colors = CardDefaults.cardColors(containerColor = Palette.white),
-                elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)
-            ) {
-                Column(
-                    modifier = Modifier.padding(AppSpacing.p20),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-                ) {
-                    AirportTextField(
-                        title = stringResource(R.string.origin_input_title),
-                        value = state.origin,
-                        onValueChange = viewModel::onOriginChange,
-                        onAirportSelected = viewModel::onOriginSelected,
-                        isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
-                        placeholder = stringResource(R.string.origin_input_placeholder),
-                        errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_takeoff,
-                        selectedAirport = state.selectedOrigin,
-                        airports = departureAirports
-                    )
-                    AirportTextField(
-                        title = stringResource(R.string.destination_input_title),
-                        value = state.destination,
-                        placeholder = stringResource(R.string.destination_input_placeholder),
-                        errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_land,
-                        onValueChange = viewModel::onDestinationChange,
-                        onAirportSelected = viewModel::onDestinationSelected,
-                        isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
-                        writable = state.selectedOrigin != null,
-                        selectedAirport = state.selectedDestination,
-                        airports = arrivalAirports
-                    )
-                    Separator()
-                    DateRangePicker(
-                        startDate = state.departureDate,
-                        endDate = state.arrivalDate,
-                        onDatesSelected = viewModel::onDatesSelected,
-                        startError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                        endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
-                        maxBookingMonths = 12
-                    )
-                    AppButton(
-                        label = stringResource(R.string.search_flights),
-                        onClick = {
-                            if (viewModel.validate()) {
-                                val origin = state.selectedOrigin ?: return@AppButton
-                                val destination = state.selectedDestination ?: return@AppButton
-                                val departureDate = state.departureDate ?: return@AppButton
-                                onSearchFlights(
-                                    Flights(
-                                        originAirport = origin,
-                                        destinationAirport = destination,
-                                        startDate = departureDate,
-                                        endDate = state.arrivalDate
-                                    )
-                                )
-                            }
-                        },
-                        buttonType = AppButtonType.PRIMARY
-                    )
-                }
-            }
-        }
+                .aspectRatio(1489f / 1056f)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .background(Brush.verticalGradient(colors = listOf(Palette.secondaryBlack, Palette.darkBlack)))
+        )
     }
 }
 
