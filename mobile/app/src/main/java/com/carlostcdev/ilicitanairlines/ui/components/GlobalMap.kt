@@ -1,18 +1,33 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.model.MapDestination
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.mapbox.geojson.Point
 import com.mapbox.maps.ViewAnnotationAnchor
@@ -20,11 +35,13 @@ import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.MapboxMapComposable
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
 import com.mapbox.maps.extension.compose.style.BooleanValue
 import com.mapbox.maps.extension.compose.style.ColorValue
 import com.mapbox.maps.extension.compose.style.standard.LightPresetValue
 import com.mapbox.maps.extension.compose.style.standard.MapboxStandardStyle
+import com.mapbox.maps.extension.compose.style.standard.ThemeValue
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardStyleState
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
@@ -36,24 +53,26 @@ import com.mapbox.turf.TurfMeasurement
 @Composable
 fun GlobalMap(
     origin: Airport?,
-    destinations: List<Airport>,
+    destinations: List<MapDestination>,
     selectedDestination: Airport?,
     onDestinationSelected: (Airport) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val originPoint = origin?.toPoint()
-    val destinationPoint = selectedDestination?.toPoint()
+    val selectedDestinationPoint = selectedDestination?.toPoint()
 
-    val route = remember(originPoint, destinationPoint) {
-        if (originPoint != null && destinationPoint != null) {
-            calculateRoute(originPoint, destinationPoint)
-        } else emptyList()
+    val route = remember(originPoint, selectedDestinationPoint) {
+        if (originPoint != null && selectedDestinationPoint != null) {
+            calculateRoute(originPoint, selectedDestinationPoint)
+        } else {
+            emptyList()
+        }
     }
 
     val mapViewportState = rememberMapViewportState {
         setCameraOptions {
-            center(Point.fromLngLat(-0.558156, 38.282169))
-            zoom(1.0)
+            center(Point.fromLngLat(8.0, 24.0))
+            zoom(1.15)
             pitch(0.0)
             bearing(0.0)
         }
@@ -63,7 +82,7 @@ fun GlobalMap(
         if (originPoint != null) {
             mapViewportState.setCameraOptions {
                 center(originPoint)
-                zoom(1.0)
+                zoom(2.1)
                 pitch(0.0)
                 bearing(0.0)
             }
@@ -75,13 +94,34 @@ fun GlobalMap(
         scaleBar = {},
         logo = {},
         attribution = {},
+        compass = {},
         style = {
             MapboxStandardStyle(
                 standardStyleState = rememberStandardStyleState {
                     configurationsState.apply {
-                        lightPreset = LightPresetValue.DAY
-                        colorAdminBoundaries = ColorValue(Palette.primary)
-                        showPlaceLabels = BooleanValue(false)
+                        lightPreset = LightPresetValue.NIGHT
+                        theme = ThemeValue.DEFAULT
+
+                        colorWater = ColorValue(Color(0xFF031A3B))
+                        colorLand = ColorValue(Color(0xFF20384A))
+                        colorGreenspace = ColorValue(Color(0xFF1E4A4D))
+                        colorAdminBoundaries = ColorValue(Color(0xFF456A7C))
+                        colorPlaceLabels = ColorValue(Color(0xFFE5EEF5))
+                        colorRoads = ColorValue(Color(0x334D6F80))
+                        colorMotorways = ColorValue(Color(0x335A8196))
+                        colorTrunks = ColorValue(Color(0x335A8196))
+                        colorBuildings = ColorValue(Color(0xFF2A4253))
+
+                        showPlaceLabels = BooleanValue(true)
+                        showAdminBoundaries = BooleanValue(true)
+                        showPointOfInterestLabels = BooleanValue(false)
+                        showRoadLabels = BooleanValue(false)
+                        showTransitLabels = BooleanValue(false)
+                        showPedestrianRoads = BooleanValue(false)
+                        showLandmarkIcons = BooleanValue(false)
+                        showLandmarkIconLabels = BooleanValue(false)
+                        show3dObjects = BooleanValue(false)
+                        showIndoor = BooleanValue(false)
                     }
                 }
             )
@@ -89,28 +129,45 @@ fun GlobalMap(
         mapViewportState = mapViewportState
     ) {
         if (route.isNotEmpty()) {
-            PolylineAnnotation(points = route) {
-                lineColor = Palette.primary
-                lineWidth = 3.0
+            PolylineAnnotation(
+                points = route
+            ) {
+                lineColor = Color(0xFF4DA3FF)
+                lineWidth = 2.5
+                lineOpacity = 0.95
             }
         }
 
-        if (origin != null && originPoint != null) {
-            AirportMarker(
-                airport = origin,
-                point = originPoint,
-                isSelected = true
-            )
+        if (originPoint != null) {
+            CircleAnnotation(
+                point = originPoint
+            ) {
+                circleRadius = 6.0
+                circleColor = Color(0xFFFF3C8E)
+                circleStrokeColor = Color(0xFFFFD7E6)
+                circleStrokeWidth = 1.5
+            }
         }
 
-        destinations.forEach { airport ->
-            key(airport.id) {
-                airport.toPoint()?.let { point ->
-                    AirportMarker(
-                        airport = airport,
+        destinations.forEach { destination ->
+            key(destination.airport.id) {
+                destination.airport.toPoint()?.let { point ->
+
+                    CircleAnnotation(
+                        point = point
+                    ) {
+                        circleRadius = 4.0
+                        circleColor = Color(0xFF2D8CFF)
+                        circleStrokeColor = Color(0xFFA9D2FF)
+                        circleStrokeWidth = 1.0
+                    }
+
+                    AirportPriceMarker(
+                        airport = destination.airport,
                         point = point,
-                        isSelected = selectedDestination?.id == airport.id,
-                        onClick = { onDestinationSelected(airport) }
+                        price = destination.cheapestPrice,
+                        isSelected = selectedDestination?.id == destination.airport.id,
+                        onClick = { onDestinationSelected(destination.airport) }
                     )
                 }
             }
@@ -121,11 +178,12 @@ fun GlobalMap(
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
 @Composable
 @MapboxMapComposable
-private fun AirportMarker(
+private fun AirportPriceMarker(
     airport: Airport,
     point: Point,
-    isSelected: Boolean = false,
-    onClick: (() -> Unit)? = null
+    price: String,
+    isSelected: Boolean,
+    onClick: () -> Unit
 ) {
     ViewAnnotation(
         options = viewAnnotationOptions {
@@ -137,34 +195,87 @@ private fun AirportMarker(
         }
     ) {
         Surface(
-            shape = AppShapes.b5,
-            color = if (isSelected) Palette.primary else Palette.white,
-            modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+            modifier = Modifier
+                .clickable(onClick = onClick),
+            shape = AppShapes.b10,
+            color = if (isSelected) Color(0xFF303947) else Color(0xFF2B313B),
+            shadowElevation = AppSpacing.p4
         ) {
-            Text(
-                text = "${airport.iataCode} - ${airport.cityName}",
-                color = if (isSelected) Palette.white else Palette.black,
-                modifier = Modifier.padding(AppSpacing.p8)
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = AppSpacing.p10,
+                    vertical = AppSpacing.p8
+                ),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p2)
+            ) {
+                Text(
+                    text = airport.cityName,
+                    color = Palette.white,
+                    fontSize = AppTextSizes.t14,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1
+                )
+                Text(
+                    text = price,
+                    color = Palette.white,
+                    fontSize = AppTextSizes.t14,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+
+    ViewAnnotation(
+        options = viewAnnotationOptions {
+            geometry(point)
+            annotationAnchor {
+                anchor(ViewAnnotationAnchor.TOP)
+            }
+            allowOverlap(true)
+        }
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = AppSpacing.p4)
+                .size(AppSpacing.p16)
+                .clip(CircleShape)
+                .background(Color(0xFF2D8CFF)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_flight_takeoff),
+                contentDescription = null,
+                tint = Palette.white,
+                modifier = Modifier.size(AppSpacing.p10)
             )
         }
     }
 }
 
 private fun Airport.toPoint(): Point? {
-    val latitude = latitude ?: return null
-    val longitude = longitude ?: return null
-    return Point.fromLngLat(longitude, latitude)
+    val lat = latitude ?: return null
+    val lng = longitude ?: return null
+    return Point.fromLngLat(lng, lat)
 }
 
 private fun calculateRoute(
     origin: Point,
     destination: Point,
-    segments: Int = 100
+    segments: Int = 120
 ): List<Point> {
-    val distance = TurfMeasurement.distance(origin, destination, TurfConstants.UNIT_KILOMETERS)
+    val distance = TurfMeasurement.distance(
+        origin,
+        destination,
+        TurfConstants.UNIT_KILOMETERS
+    )
     val bearing = TurfMeasurement.bearing(origin, destination)
 
     return (0..segments).map { index ->
-        TurfMeasurement.destination(origin, distance * index / segments, bearing, TurfConstants.UNIT_KILOMETERS)
+        TurfMeasurement.destination(
+            origin,
+            distance * index / segments,
+            bearing,
+            TurfConstants.UNIT_KILOMETERS
+        )
     }
 }

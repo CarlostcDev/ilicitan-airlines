@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.model.MapDestination
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -53,7 +54,9 @@ class SearchViewModel @Inject constructor(
                 destination = "",
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = RequestStatus.Idle
+                arrivalAirportsStatus = RequestStatus.Idle,
+                globalDestinations = emptyList(),
+                selectedGlobalDestination = null
             )
         }
     }
@@ -80,7 +83,9 @@ class SearchViewModel @Inject constructor(
                 destination = "",
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = RequestStatus.Loading
+                arrivalAirportsStatus = RequestStatus.Loading,
+                globalDestinations = emptyList(),
+                selectedGlobalDestination = null
             )
         }
         loadArrivalAirports(airport.id)
@@ -93,6 +98,14 @@ class SearchViewModel @Inject constructor(
                 destinationError = null,
                 selectedDestination = airport
             )
+        }
+    }
+
+    fun onGlobalDestinationSelected(airport: Airport) {
+        _uiState.update {
+            if (it.globalDestinations.any { destination -> destination.airport.id == airport.id }) {
+                it.copy(selectedGlobalDestination = airport)
+            } else it
         }
     }
 
@@ -130,16 +143,27 @@ class SearchViewModel @Inject constructor(
         arrivalAirportsJob = viewModelScope.launch {
             try {
                 val airports = airportRepository.getArrivalAirports(originId)
+                val destinations = airports.map { MapDestination(airport = it, cheapestPrice = "") }
+
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
-                    else it
+                    if (it.selectedOrigin?.id == originId) {
+                        it.copy(
+                            arrivalAirportsStatus = RequestStatus.Success(airports),
+                            globalDestinations = destinations
+                        )
+                    } else it
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Error)
-                    else it
+                    if (it.selectedOrigin?.id == originId) {
+                        it.copy(
+                            arrivalAirportsStatus = RequestStatus.Error,
+                            globalDestinations = emptyList(),
+                            selectedGlobalDestination = null
+                        )
+                    } else it
                 }
             }
         }

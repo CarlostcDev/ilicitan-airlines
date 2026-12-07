@@ -105,8 +105,10 @@ fun IlicitanAirlinesApp() {
                     entry<Search> {
                         SearchScreen(
                             onSearchFlights = {
-                                flightsViewModel.searchFlights(it)
-                                backStack.add(it)
+                                if (backStack.lastOrNull() == Search) {
+                                    flightsViewModel.searchFlights(it)
+                                    backStack.add(it)
+                                }
                             }
                         )
                     }

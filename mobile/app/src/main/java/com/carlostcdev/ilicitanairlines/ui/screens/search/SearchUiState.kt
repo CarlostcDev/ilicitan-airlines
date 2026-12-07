@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.search
 
 import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.model.MapDestination
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import java.time.LocalDate
 
@@ -30,5 +31,7 @@ data class SearchUiState(
     val departureAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
     val arrivalAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
     val selectedOrigin: Airport? = null,
-    val selectedDestination: Airport? = null
+    val selectedDestination: Airport? = null,
+    val globalDestinations: List<MapDestination> = emptyList(),
+    val selectedGlobalDestination: Airport? = null
 )
