@@ -1,20 +1,40 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.search
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
@@ -29,6 +49,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import kotlinx.coroutines.launch
 
 @Composable
 fun SearchScreen(
@@ -63,7 +84,10 @@ fun SearchScreen(
                 onSearchFlights = onSearchFlights,
                 isRoundTrip = state.selectedTab == 0
             )
-            2 -> GlobalViewContent()
+            2 -> GlobalViewContent(
+                state = state,
+                viewModel = viewModel
+            )
         }
     }
 }
@@ -153,7 +177,75 @@ private fun FlightSearchContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun GlobalViewContent() {
-    GlobalMap()
+private fun GlobalViewContent(
+    state: SearchUiState,
+    viewModel: SearchViewModel,
+    modifier: Modifier = Modifier
+) {
+    val departureAirports = (state.departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val arrivalAirports = (state.arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    var selectedDestinationId by remember(state.selectedOrigin?.id) { mutableStateOf<Long?>(null) }
+    val selectedDestination = arrivalAirports.find { it.id == selectedDestinationId }
+    val scaffoldState = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
+
+    BottomSheetScaffold(
+        modifier = modifier.fillMaxSize(),
+        scaffoldState = scaffoldState,
+        sheetPeekHeight = 34.dp,
+        sheetContainerColor = Palette.transparent,
+        sheetShadowElevation = 0.dp,
+        sheetShape = RectangleShape,
+        sheetDragHandle = null,
+        sheetContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
+                        scope.launch {
+                            if (scaffoldState.bottomSheetState.currentValue == SheetValue.Expanded) scaffoldState.bottomSheetState.partialExpand()
+                            else scaffoldState.bottomSheetState.expand()
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 48.dp, height = 4.dp)
+                        .background(Palette.lightGray, CircleShape)
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .background(Palette.white)
+                    .padding(AppSpacing.p12)
+            ) {
+                AirportTextField(
+                    title = stringResource(R.string.origin_input_title),
+                    value = state.origin,
+                    onValueChange = viewModel::onOriginChange,
+                    onAirportSelected = viewModel::onOriginSelected,
+                    isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
+                    placeholder = stringResource(R.string.origin_input_placeholder),
+                    errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
+                    icon = R.drawable.ic_flight_takeoff,
+                    selectedAirport = state.selectedOrigin,
+                    airports = departureAirports
+                )
+            }
+        }
+    ) {
+        GlobalMap(
+            origin = state.selectedOrigin,
+            destinations = arrivalAirports,
+            selectedDestination = selectedDestination,
+            onDestinationSelected = { selectedDestinationId = it.id },
+            modifier = Modifier.fillMaxSize()
+        )
+    }
 }

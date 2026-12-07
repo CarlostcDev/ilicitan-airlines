@@ -2,6 +2,7 @@ package com.ilicitan_airlines.backend.location.dto.user.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
+import java.math.BigDecimal;
 
 @Builder
 @Schema(name = "AirportUserResponse", description = "Datos de un aeropuerto para el usuario")
@@ -22,5 +23,11 @@ public record AirportUserResponse(
         String countryIsoCode,
 
         @Schema(description = "URL de la imagen de la ciudad", example = "https://assets.ilicitan-airlines.com/tokyo.webp")
-        String cityBannerUrl
+        String cityBannerUrl,
+
+        @Schema(description = "Latitud del aeropuerto", example = "35.5496780")
+        BigDecimal latitude,
+
+        @Schema(description = "Longitud del aeropuerto", example = "139.7869580")
+        BigDecimal longitude
 ) {}
