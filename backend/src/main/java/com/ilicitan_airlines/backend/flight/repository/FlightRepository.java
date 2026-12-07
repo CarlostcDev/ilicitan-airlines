@@ -2,6 +2,7 @@ package com.ilicitan_airlines.backend.flight.repository;
 
 import com.ilicitan_airlines.backend.flight.entity.Flight;
 import com.ilicitan_airlines.backend.flight.enums.FlightStatus;
+import com.ilicitan_airlines.backend.location.enums.AirportStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +25,48 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
     List<Flight> searchFlights(
             @Param("originId") Long originId,
             @Param("destinationId") Long destinationId,
+            @Param("startUtc") LocalDateTime startUtc,
+            @Param("endUtc") LocalDateTime endUtc,
+            @Param("nowUtc") LocalDateTime nowUtc,
+            @Param("statuses") List<FlightStatus> statuses
+    );
+
+    @Query("""
+        SELECT f FROM Flight f
+        JOIN FETCH f.origin
+        JOIN FETCH f.destination d
+        JOIN FETCH d.city c
+        JOIN FETCH c.country
+        WHERE f.origin.id = :originId
+        AND d.status = :airportStatus
+        AND f.scheduledDepartureUtc >= :startUtc
+        AND f.scheduledDepartureUtc < :endUtc
+        AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
+        AND f.status IN :statuses
+        """)
+    List<Flight> searchGlobalOutboundFlights(
+            @Param("originId") Long originId,
+            @Param("airportStatus") AirportStatus airportStatus,
+            @Param("startUtc") LocalDateTime startUtc,
+            @Param("endUtc") LocalDateTime endUtc,
+            @Param("nowUtc") LocalDateTime nowUtc,
+            @Param("statuses") List<FlightStatus> statuses
+    );
+
+    @Query("""
+        SELECT f FROM Flight f
+        JOIN FETCH f.origin
+        JOIN FETCH f.destination
+        WHERE f.destination.id = :originId
+        AND f.origin.id IN :destinationIds
+        AND f.scheduledDepartureUtc >= :startUtc
+        AND f.scheduledDepartureUtc < :endUtc
+        AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
+        AND f.status IN :statuses
+        """)
+    List<Flight> searchGlobalReturnFlights(
+            @Param("originId") Long originId,
+            @Param("destinationIds") List<Long> destinationIds,
             @Param("startUtc") LocalDateTime startUtc,
             @Param("endUtc") LocalDateTime endUtc,
             @Param("nowUtc") LocalDateTime nowUtc,

@@ -181,7 +181,7 @@ private fun GlobalViewContent(
     ) {
         GlobalMap(
             origin = state.selectedOrigin.takeIf { state.isGlobalViewCompleted },
-            destinations = if (state.isGlobalViewCompleted) state.globalDestinations else emptyList(),
+            destinations = state.globalDestinations,
             selectedDestination = state.selectedDestination.takeIf { state.isGlobalViewCompleted },
             onDestinationSelected = viewModel::onDestinationSelected
         )
@@ -240,37 +240,41 @@ private fun GlobalViewContent(
                 position = SheetType.BOTTOM,
                 initiallyExpanded = true
             ) {
-                Box(
-                    modifier = Modifier.clip(AppShapes.b15),
-                    contentAlignment = Alignment.Center
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
-                    AsyncImage(
-                        model = state.selectedDestination?.cityBannerUrl,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 100.dp)
-                    )
                     Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(Palette.transparentGreen)
-                    )
-                    state.selectedDestination?.cityName?.let {
-                        Text(
-                            text = it,
-                            color = Palette.white,
-                            fontSize = AppTextSizes.t20,
-                            fontWeight = FontWeight.Bold
+                        modifier = Modifier.clip(AppShapes.b15),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = state.selectedDestination?.cityBannerUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 100.dp)
                         )
+                        Box(
+                            modifier = Modifier
+                                .matchParentSize()
+                                .background(Palette.transparentGreen)
+                        )
+                        state.selectedDestination?.cityName?.let {
+                            Text(
+                                text = it,
+                                color = Palette.white,
+                                fontSize = AppTextSizes.t20,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
+                    AppButton(
+                        label = stringResource(R.string.see_all),
+                        onClick = {},
+                        enabled = state.isSearchCompleted
+                    )
                 }
-                AppButton(
-                    label = stringResource(R.string.see_all),
-                    onClick = {},
-                    enabled = state.isSearchCompleted
-                )
             }
         }
 

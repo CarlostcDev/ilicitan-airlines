@@ -21,10 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.model.Airport
-import com.carlostcdev.ilicitanairlines.model.MapDestination
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -36,13 +37,16 @@ import com.mapbox.maps.extension.compose.MapboxMapComposable
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.ViewAnnotation
 import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotation
-import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotation
+import com.mapbox.maps.extension.compose.annotation.generated.CircleAnnotationGroup
+import com.mapbox.maps.extension.compose.annotation.generated.PolylineAnnotationGroup
 import com.mapbox.maps.extension.compose.style.BooleanValue
 import com.mapbox.maps.extension.compose.style.ColorValue
 import com.mapbox.maps.extension.compose.style.standard.LightPresetValue
 import com.mapbox.maps.extension.compose.style.standard.MapboxStandardStyle
 import com.mapbox.maps.extension.compose.style.standard.ThemeValue
 import com.mapbox.maps.extension.compose.style.standard.rememberStandardStyleState
+import com.mapbox.maps.plugin.annotation.generated.CircleAnnotationOptions
+import com.mapbox.maps.plugin.annotation.generated.PolylineAnnotationOptions
 import com.mapbox.maps.viewannotation.annotationAnchor
 import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
@@ -53,7 +57,7 @@ import com.mapbox.turf.TurfMeasurement
 @Composable
 fun GlobalMap(
     origin: Airport?,
-    destinations: List<MapDestination>,
+    destinations: List<GlobalFlightDestinationResponse>,
     selectedDestination: Airport?,
     onDestinationSelected: (Airport) -> Unit,
     modifier: Modifier = Modifier
@@ -129,23 +133,28 @@ fun GlobalMap(
         mapViewportState = mapViewportState
     ) {
         if (route.isNotEmpty()) {
-            PolylineAnnotation(
-                points = route
+            PolylineAnnotationGroup(
+                annotations = listOf(
+                    PolylineAnnotationOptions().withPoints(route)
+                )
             ) {
-                lineColor = Color(0xFF4DA3FF)
+                lineColor = Palette.secondary
                 lineWidth = 2.5
-                lineOpacity = 0.95
+                lineOpacity = 1.0
+                lineDasharray = listOf(3.0, 2.0)
+                lineEmissiveStrength = 1.0
             }
         }
 
         if (originPoint != null) {
-            CircleAnnotation(
-                point = originPoint
+            CircleAnnotationGroup(
+                annotations = listOf(
+                    CircleAnnotationOptions().withPoint(originPoint)
+                )
             ) {
-                circleRadius = 6.0
-                circleColor = Color(0xFFFF3C8E)
-                circleStrokeColor = Color(0xFFFFD7E6)
-                circleStrokeWidth = 1.5
+                circleRadius = 4.0
+                circleColor = Palette.primary
+                circleEmissiveStrength = 1.0
             }
         }
 
@@ -165,7 +174,7 @@ fun GlobalMap(
                     AirportPriceMarker(
                         airport = destination.airport,
                         point = point,
-                        price = destination.cheapestPrice,
+                        price = stringResource(R.string.price, destination.cheapestPrice),
                         isSelected = selectedDestination?.id == destination.airport.id,
                         onClick = { onDestinationSelected(destination.airport) }
                     )
@@ -195,30 +204,27 @@ private fun AirportPriceMarker(
         }
     ) {
         Surface(
-            modifier = Modifier
-                .clickable(onClick = onClick),
+            modifier = Modifier.clickable(onClick = onClick),
             shape = AppShapes.b10,
-            color = if (isSelected) Color(0xFF303947) else Color(0xFF2B313B),
+            color = if (isSelected) Palette.dark else Palette.black,
             shadowElevation = AppSpacing.p4
         ) {
             Column(
-                modifier = Modifier.padding(
-                    horizontal = AppSpacing.p10,
-                    vertical = AppSpacing.p8
-                ),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p2)
+                modifier = Modifier.padding(AppSpacing.p4),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p2),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
                     text = airport.cityName,
                     color = Palette.white,
-                    fontSize = AppTextSizes.t14,
+                    fontSize = AppTextSizes.t6,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1
                 )
                 Text(
                     text = price,
-                    color = Palette.white,
-                    fontSize = AppTextSizes.t14,
+                    color = Palette.success,
+                    fontSize = AppTextSizes.t6,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -236,10 +242,9 @@ private fun AirportPriceMarker(
     ) {
         Box(
             modifier = Modifier
-                .padding(top = AppSpacing.p4)
                 .size(AppSpacing.p16)
                 .clip(CircleShape)
-                .background(Color(0xFF2D8CFF)),
+                .background(Palette.primary),
             contentAlignment = Alignment.Center
         ) {
             Icon(

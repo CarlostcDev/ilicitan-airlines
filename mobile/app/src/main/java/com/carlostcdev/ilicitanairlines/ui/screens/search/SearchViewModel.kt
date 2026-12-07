@@ -3,14 +3,16 @@ package com.carlostcdev.ilicitanairlines.ui.screens.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.dto.request.GlobalFlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
+import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
-import com.carlostcdev.ilicitanairlines.model.MapDestination
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,9 +23,11 @@ import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val airportRepository: AirportRepository
+    private val airportRepository: AirportRepository,
+    private val flightRepository: FlightRepository
 ) : ViewModel() {
     private var arrivalAirportsJob: Job? = null
+    private var globalSearchJob: Job? = null
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
@@ -32,9 +36,9 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onChangeTab(index: Int) {
+        if (_uiState.value.selectedTab == index) return
         _uiState.update {
-            if (it.selectedTab == index) it
-            else it.copy(
+            it.copy(
                 selectedTab = index,
                 selectedTravelType = when (index) {
                     TravelType.ROUND_TRIP.index -> TravelType.ROUND_TRIP
@@ -49,13 +53,14 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
+        loadGlobalDestinations()
     }
 
     fun onChangeTravelType(travelType: TravelType) {
+        if (_uiState.value.selectedTravelType == travelType) return
         _uiState.update {
-            if (it.selectedTravelType == travelType) it
-            else it.copy(
-                selectedTab = if (it.selectedTab == it.selectedTravelType.index) travelType.index else it.selectedTab,
+            it.copy(
+                selectedTab = if (it.isGlobalView) it.selectedTab else travelType.index,
                 selectedTravelType = travelType,
                 departureDate = null,
                 arrivalDate = null,
@@ -63,6 +68,7 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
+        loadGlobalDestinations()
     }
 
     fun onOriginChange(value: String) {
@@ -74,10 +80,10 @@ class SearchViewModel @Inject constructor(
                 selectedOrigin = null,
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = RequestStatus.Idle,
-                globalDestinations = emptyList()
+                arrivalAirportsStatus = RequestStatus.Idle
             )
         }
+        loadGlobalDestinations()
     }
 
     fun onDestinationChange(value: String) {
@@ -99,16 +105,17 @@ class SearchViewModel @Inject constructor(
                 selectedOrigin = airport,
                 destinationError = null,
                 selectedDestination = null,
-                arrivalAirportsStatus = RequestStatus.Loading,
-                globalDestinations = emptyList()
+                arrivalAirportsStatus = RequestStatus.Loading
             )
         }
         loadArrivalAirports(airport.id)
+        loadGlobalDestinations()
     }
 
     fun onDestinationSelected(airport: Airport) {
         _uiState.update {
-            it.copy(
+            if (it.isGlobalView && it.globalDestinations.none { destination -> destination.airport.id == airport.id }) it
+            else it.copy(
                 destinationError = null,
                 selectedDestination = airport
             )
@@ -124,6 +131,7 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
+        loadGlobalDestinations()
     }
 
     fun onDateSelected(date: LocalDate?) {
@@ -150,14 +158,10 @@ class SearchViewModel @Inject constructor(
         arrivalAirportsJob = viewModelScope.launch {
             try {
                 val airports = airportRepository.getArrivalAirports(originId)
-                val destinations = airports.map { MapDestination(airport = it, cheapestPrice = "") }
 
                 _uiState.update {
                     if (it.selectedOrigin?.id == originId) {
-                        it.copy(
-                            arrivalAirportsStatus = RequestStatus.Success(airports),
-                            globalDestinations = destinations
-                        )
+                        it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
                     } else it
                 }
             } catch (e: CancellationException) {
@@ -165,12 +169,51 @@ class SearchViewModel @Inject constructor(
             } catch (_: Exception) {
                 _uiState.update {
                     if (it.selectedOrigin?.id == originId) {
-                        it.copy(
-                            arrivalAirportsStatus = RequestStatus.Error,
-                            globalDestinations = emptyList()
-                        )
+                        it.copy(arrivalAirportsStatus = RequestStatus.Error)
                     } else it
                 }
+            }
+        }
+    }
+
+    fun loadGlobalDestinations() {
+        globalSearchJob?.cancel()
+
+        _uiState.update {
+            it.copy(
+                globalDestinationsStatus = RequestStatus.Idle,
+                selectedDestination = if (it.isGlobalView) null else it.selectedDestination
+            )
+        }
+
+        val current = _uiState.value
+
+        if (!current.isGlobalView || !current.isGlobalViewCompleted) return
+
+        val origin = current.selectedOrigin ?: return
+        val departureDate = current.departureDate ?: return
+        val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return else null
+
+        if (returnDate?.isBefore(departureDate) == true) return
+
+        val request = GlobalFlightSearchRequest(
+            originIata = origin.iataCode,
+            departureDate = departureDate,
+            returnDate = returnDate
+        )
+
+        _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
+
+        globalSearchJob = viewModelScope.launch {
+            try {
+                val response = flightRepository.searchGlobalFlights(request)
+                coroutineContext.ensureActive()
+                _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Success(response)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                coroutineContext.ensureActive()
+                _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Error) }
             }
         }
     }

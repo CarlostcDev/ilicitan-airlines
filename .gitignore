@@ -6,6 +6,9 @@ site/
 
 # Archives
 *.zip
+*/*.zip
+*.gz
+*/*.gz
 
 # Compiled output
 /dist
