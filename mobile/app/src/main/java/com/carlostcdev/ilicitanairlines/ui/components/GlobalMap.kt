@@ -224,7 +224,7 @@ private fun AirportPriceMarker(
                 Text(
                     text = price,
                     color = Palette.success,
-                    fontSize = AppTextSizes.t6,
+                    fontSize = AppTextSizes.t8,
                     fontWeight = FontWeight.Bold
                 )
             }
