@@ -10,11 +10,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -30,12 +32,14 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
+import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.search.SearchScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -91,6 +95,16 @@ fun IlicitanAirlinesApp() {
                     entry<Home> {
                         HomeScreen()
                     }
+                    entry<Search> {
+                        SearchScreen(
+                            onSearchFlights = {
+                                if (backStack.lastOrNull() == Search) {
+                                    flightsViewModel.searchFlights(it)
+                                    backStack.add(it)
+                                }
+                            }
+                        )
+                    }
                     entry<Flights> { search ->
                         FlightsScreen(
                             search = search,
@@ -102,17 +116,27 @@ fun IlicitanAirlinesApp() {
                     }
                     entry<Baggages> { baggages ->
                         BaggagesScreen(
-                            baggages = baggages
-                        )
-                    }
-                    entry<Search> {
-                        SearchScreen(
-                            onSearchFlights = {
-                                if (backStack.lastOrNull() == Search) {
-                                    flightsViewModel.searchFlights(it)
-                                    backStack.add(it)
+                            baggages = baggages,
+                            onNavigateToSeats = {
+                                if (backStack.lastOrNull() == baggages) {
+                                    backStack.add(
+                                        Seats(
+                                            originCity = baggages.originCity,
+                                            destinationCity = baggages.destinationCity,
+                                            isRoundTrip = baggages.isRoundTrip
+                                        )
+                                    )
                                 }
                             }
+                        )
+                    }
+                    entry<Seats> {
+                        val state by flightsViewModel.uiState.collectAsStateWithLifecycle()
+                        val outbound = state.selectedOutbound ?: return@entry
+
+                        SeatsScreen(
+                            outboundFlight = outbound,
+                            returnFlight = state.selectedReturn
                         )
                     }
                     entry<Reservations> {

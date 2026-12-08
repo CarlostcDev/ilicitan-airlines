@@ -25,7 +25,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 fun BaggagesScreen(
     baggages: Baggages,
     modifier: Modifier = Modifier,
-    viewModel: BaggagesViewModel = hiltViewModel()
+    viewModel: BaggagesViewModel = hiltViewModel(),
+    onNavigateToSeats: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val baggageOptions = (state.baggageOptionsStatus as? RequestStatus.Success)?.data.orEmpty()
@@ -67,9 +68,7 @@ fun BaggagesScreen(
         }
         AppButton(
             label = stringResource(R.string.next),
-            onClick = {
-
-            },
+            onClick = onNavigateToSeats,
         )
         AppButton(
             label = stringResource(R.string.reset),

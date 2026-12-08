@@ -29,6 +29,7 @@
     <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
 
     <string name="seat">Asiento</string>
+    <string name="seats">Asientos</string>
     <string name="random">Aleatorio</string>
     <string name="departure">Ida</string>
     <string name="checkin">Realizar check-in</string>

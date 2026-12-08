@@ -20,5 +20,6 @@ fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey)
         )
     }
     is Baggages -> HeaderBar(onBack = onBack, title = stringResource(R.string.baggage_title), icon = R.drawable.ic_baggage)
+    is Seats -> HeaderBar(onBack = onBack, title = stringResource(R.string.seats), icon = R.drawable.ic_seat)
     else -> {}
 }

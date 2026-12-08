@@ -30,6 +30,13 @@ data class Baggages(
 ) : NavKey
 
 @Serializable
+data class Seats(
+    val originCity: String,
+    val destinationCity: String,
+    val isRoundTrip: Boolean = false
+) : NavKey
+
+@Serializable
 data object Search: NavKey
 
 @Serializable

@@ -2,13 +2,12 @@ package com.carlostcdev.ilicitanairlines.ui.screens.seats
 
 import androidx.lifecycle.ViewModel
 import com.carlostcdev.ilicitanairlines.model.Seat
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-@HiltViewModel
+
 class SeatsViewModel(
 
 ): ViewModel() {
