@@ -7,6 +7,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.dto.request.GlobalFlightSear
 import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
 import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,10 +31,7 @@ class SearchViewModel @Inject constructor(
     private var globalSearchJob: Job? = null
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
-
-    init {
-        loadDepartureAirports()
-    }
+    init { loadDepartureAirports() }
 
     fun onChangeTab(index: Int) {
         if (_uiState.value.selectedTab == index) return
@@ -71,6 +69,12 @@ class SearchViewModel @Inject constructor(
         loadGlobalDestinations()
     }
 
+    fun onChangeCabinClassType(cabinClassType: CabinClassType) {
+        if (_uiState.value.selectedCabinClass == cabinClassType) return
+        _uiState.update { it.copy(selectedCabinClass = cabinClassType,) }
+        loadGlobalDestinations()
+    }
+
     fun onOriginChange(value: String) {
         if (_uiState.value.origin == value) return
         arrivalAirportsJob?.cancel()
@@ -88,12 +92,7 @@ class SearchViewModel @Inject constructor(
 
     fun onDestinationChange(value: String) {
         if (_uiState.value.destination == value) return
-        _uiState.update {
-            it.copy(
-                destinationError = null,
-                selectedDestination = null
-            )
-        }
+        _uiState.update { it.copy(destinationError = null, selectedDestination = null) }
     }
 
     fun onOriginSelected(airport: Airport) {
@@ -115,10 +114,7 @@ class SearchViewModel @Inject constructor(
     fun onDestinationSelected(airport: Airport) {
         _uiState.update {
             if (it.isGlobalView && it.globalDestinations.none { destination -> destination.airport.id == airport.id }) it
-            else it.copy(
-                destinationError = null,
-                selectedDestination = airport
-            )
+            else it.copy(destinationError = null, selectedDestination = airport)
         }
     }
 
@@ -141,7 +137,6 @@ class SearchViewModel @Inject constructor(
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
-
         viewModelScope.launch {
             try {
                 val airports = airportRepository.getDepartureAirports()
@@ -158,19 +153,16 @@ class SearchViewModel @Inject constructor(
         arrivalAirportsJob = viewModelScope.launch {
             try {
                 val airports = airportRepository.getArrivalAirports(originId)
-
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) {
-                        it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
-                    } else it
+                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
+                    else it
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 _uiState.update {
-                    if (it.selectedOrigin?.id == originId) {
-                        it.copy(arrivalAirportsStatus = RequestStatus.Error)
-                    } else it
+                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Error)
+                    else it
                 }
             }
         }
@@ -178,32 +170,24 @@ class SearchViewModel @Inject constructor(
 
     fun loadGlobalDestinations() {
         globalSearchJob?.cancel()
-
         _uiState.update {
             it.copy(
                 globalDestinationsStatus = RequestStatus.Idle,
                 selectedDestination = if (it.isGlobalView) null else it.selectedDestination
             )
         }
-
         val current = _uiState.value
-
         if (!current.isGlobalView || !current.isGlobalViewCompleted) return
-
         val origin = current.selectedOrigin ?: return
         val departureDate = current.departureDate ?: return
         val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return else null
-
         if (returnDate?.isBefore(departureDate) == true) return
-
         val request = GlobalFlightSearchRequest(
             originIata = origin.iataCode,
             departureDate = departureDate,
             returnDate = returnDate
         )
-
         _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
-
         globalSearchJob = viewModelScope.launch {
             try {
                 val response = flightRepository.searchGlobalFlights(request)

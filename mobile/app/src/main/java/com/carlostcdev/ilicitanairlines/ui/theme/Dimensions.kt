@@ -15,5 +15,6 @@ object AppDimensions {
     val s8 = 8.dp
     val shadow = 5.dp
     val h56 = 56.dp
+    val h14 = 14.dp
     val ic100 = 100.dp
 }

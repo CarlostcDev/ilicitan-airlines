@@ -4539,7 +4539,7 @@ INSERT INTO aircraft (id, aircraft_model_id, registration, serial_number, starli
 
 INSERT INTO cabin_class (id, code, name) VALUES
 (1, 'ECONOMY', 'Economy'),
-(2, 'PREMIUM_ECONOMY', 'Premium Economy'),
+(2, 'PREMIUM', 'Premium'),
 (3, 'BUSINESS', 'Business'),
 (4, 'FIRST', 'First Class');
 

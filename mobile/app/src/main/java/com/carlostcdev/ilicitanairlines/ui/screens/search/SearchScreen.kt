@@ -38,6 +38,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
@@ -194,13 +195,19 @@ private fun GlobalViewContent(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
             ) {
                 Row(
-
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
                     AppSelector(
                         options = TravelType.entries,
                         selectedOption = state.selectedTravelType,
                         onOptionSelected = viewModel::onChangeTravelType,
                         optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+                    )
+                    AppSelector(
+                        options = CabinClassType.entries,
+                        selectedOption = state.selectedCabinClass,
+                        onOptionSelected = viewModel::onChangeCabinClassType,
+                        optionLabel = { stringArrayResource(R.array.cabin_classes)[it.index] }
                     )
                 }
                 AirportTextField(

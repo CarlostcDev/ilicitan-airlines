@@ -67,20 +67,4 @@
     <string name="reset">Reiniciar</string>
     <string name="confirm">Confirmar</string>
     <string name="see_all">Ver todos</string>
-
-    <string-array name="search_tabs">
-        <item>Ida y vuelta</item>
-        <item>Solo ida</item>
-        <item>Vista global</item>
-    </string-array>
-
-    <string-array name="weekdays">
-        <item>L</item>
-        <item>M</item>
-        <item>X</item>
-        <item>J</item>
-        <item>V</item>
-        <item>S</item>
-        <item>D</item>
-    </string-array>
 </resources>

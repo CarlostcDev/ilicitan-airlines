@@ -3,6 +3,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.search
 import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.data.remote.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import java.time.LocalDate
@@ -10,6 +11,7 @@ import java.time.LocalDate
 data class SearchUiState(
     val selectedTab: Int = TravelType.ROUND_TRIP.index,
     val selectedTravelType: TravelType = TravelType.ROUND_TRIP,
+    val selectedCabinClass: CabinClassType = CabinClassType.ECONOMY,
 
     @param:StringRes
     val originError: Int? = null,

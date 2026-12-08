@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import kotlinx.coroutines.launch
@@ -40,7 +41,7 @@ import kotlin.math.roundToInt
 fun BoxScope.AppSheet(
     modifier: Modifier = Modifier,
     position: SheetType = SheetType.TOP,
-    peekHeight: Dp = 34.dp,
+    peekHeight: Dp = AppSpacing.p26,
     initiallyExpanded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -48,23 +49,16 @@ fun BoxScope.AppSheet(
     val sheetState = remember(position) { AnchoredDraggableState(initialValue = initiallyExpanded) }
     val peekHeightPx = with(LocalDensity.current) { peekHeight.toPx() }
     val isTop = position == SheetType.TOP
-
-    val shape = if (isTop) {
-        RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
-    } else {
-        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-    }
+    val shape = if (isTop) RoundedCornerShape(bottomStart = AppSpacing.p20, bottomEnd = AppSpacing.p20)
+    else RoundedCornerShape(topStart = AppSpacing.p20, topEnd = AppSpacing.p20)
 
     val dragHandle: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(14.dp)
-                .anchoredDraggable(state = sheetState, orientation = Orientation.Vertical)
+                .height(AppDimensions.h14)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                    scope.launch {
-                        sheetState.animateTo(!sheetState.targetValue)
-                    }
+                    scope.launch { sheetState.animateTo(!sheetState.targetValue) }
                 },
             contentAlignment = Alignment.Center
         ) {
@@ -82,7 +76,6 @@ fun BoxScope.AppSheet(
             .fillMaxWidth()
             .onSizeChanged { size ->
                 val distance = (size.height - peekHeightPx).coerceAtLeast(0f)
-
                 sheetState.updateAnchors(
                     DraggableAnchors {
                         true at 0f
@@ -91,15 +84,10 @@ fun BoxScope.AppSheet(
                     newTarget = sheetState.targetValue
                 )
             }
-            .offset {
-                IntOffset(
-                    x = 0,
-                    y = if (sheetState.offset.isNaN()) 0 else sheetState.offset.roundToInt()
-                )
-            }
+            .offset { IntOffset(x = 0, y = if (sheetState.offset.isNaN()) 0 else sheetState.offset.roundToInt()) }
+            .anchoredDraggable(state = sheetState, orientation = Orientation.Vertical)
     ) {
         if (!isTop) dragHandle()
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -108,7 +96,6 @@ fun BoxScope.AppSheet(
                 .padding(AppSpacing.p12),
             content = content
         )
-
         if (isTop) dragHandle()
     }
 }
