@@ -163,8 +163,7 @@ private fun FlightSearchContent(
                         )
                     )
                 }
-            },
-            buttonType = AppButtonType.PRIMARY
+            }
         )
     }
 }

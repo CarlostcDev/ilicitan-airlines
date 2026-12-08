@@ -7,4 +7,6 @@ data class SeatsUiState(
     val selectedRandomOutbound: Boolean = false,
     val selectedSeatInbound: Seat? = null,
     val selectedRandomInbound: Boolean = false
-)
+) {
+    fun isAllSelected(isRoundTrip: Boolean): Boolean = (selectedSeatOutbound != null || selectedRandomOutbound) && (!isRoundTrip || selectedSeatInbound != null || selectedRandomInbound)
+}

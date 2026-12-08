@@ -71,4 +71,5 @@
     <string name="seat_selected">Asiento %1$s</string>
     <string name="quantity">%1$dx</string>
     <string name="comparation">%1$s - %2$s</string>
+    <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
 </resources>

@@ -29,6 +29,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -42,12 +43,13 @@ fun SelectSeatCard(
     @DrawableRes icon: Int,
     originCity: String,
     destinationCity: String,
-    description: String,
     onSelectSeat: () -> Unit,
-    onSelectRandomSeat: () -> Unit,
-    onDeleteSeat: (Seat) -> Unit,
+    onSelectRandomSeat: (FlightType) -> Unit,
+    onDeleteSeat: (FlightType) -> Unit,
     seatSelected: Seat?,
+    flightType: FlightType,
     modifier: Modifier = Modifier,
+    description: String = stringResource(R.string.seat_description),
     isRandomSeat: Boolean = false
 ) {
     Card(
@@ -76,8 +78,8 @@ fun SelectSeatCard(
                 Text(
                     text = stringResource(
                         R.string.section_title,
-                        originCity.uppercase(Locale.ROOT),
-                        destinationCity.uppercase(Locale.ROOT)
+                        originCity,
+                        destinationCity
                     ),
                     fontSize = AppTextSizes.t20,
                     fontWeight = FontWeight.Bold
@@ -95,7 +97,7 @@ fun SelectSeatCard(
                 )
                 AppButton(
                     stringResource(R.string.select_random_seat),
-                    onClick = onSelectRandomSeat,
+                    onClick = { onSelectRandomSeat(flightType) },
                     buttonType = AppButtonType.SECONDARY
                 )
             } else {
@@ -171,11 +173,7 @@ fun SelectSeatCard(
                 ActionButton(
                     text = stringResource(R.string.delete_selected_seat),
                     icon = R.drawable.ic_delete,
-                    onClick = {
-                        if (seatSelected != null) {
-                            onDeleteSeat(seatSelected)
-                        }
-                    },
+                    onClick = { onDeleteSeat(flightType) },
                     actionButtonType = ActionButtonType.WARNING
                 )
             }
@@ -201,17 +199,8 @@ private fun SelectSeatCardPreview() {
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
                 seatSelected = Seat(flightSeatId = 1L, number = 47, letter = 'A', cabinClass = "ECONOMY"),
-                onDeleteSeat = {}
-            )
-            SelectSeatCard(
-                icon = R.drawable.ic_flight_land,
-                originCity = "HND",
-                destinationCity = "MAD",
-                description = description,
-                onSelectSeat = {},
-                onSelectRandomSeat = {},
-                seatSelected = null,
-                onDeleteSeat = {}
+                onDeleteSeat = {},
+                flightType = FlightType.OUTBOUND
             )
             SelectSeatCard(
                 icon = R.drawable.ic_flight_land,
@@ -222,7 +211,19 @@ private fun SelectSeatCardPreview() {
                 onSelectRandomSeat = {},
                 seatSelected = null,
                 onDeleteSeat = {},
-                isRandomSeat = true
+                flightType = FlightType.OUTBOUND
+            )
+            SelectSeatCard(
+                icon = R.drawable.ic_flight_land,
+                originCity = "HND",
+                destinationCity = "MAD",
+                description = description,
+                onSelectSeat = {},
+                onSelectRandomSeat = {},
+                seatSelected = null,
+                onDeleteSeat = {},
+                isRandomSeat = true,
+                flightType = FlightType.INBOUND
             )
         }
     }
