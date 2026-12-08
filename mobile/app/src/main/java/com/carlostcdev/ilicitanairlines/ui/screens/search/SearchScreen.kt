@@ -111,8 +111,8 @@ private fun FlightSearchContent(
             placeholder = stringResource(R.string.origin_input_placeholder),
             errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
             icon = R.drawable.ic_flight_takeoff,
-            selectedAirport = state.selectedOrigin,
-            airports = state.departureAirports
+            selectedAirportResponse = state.selectedOrigin,
+            airportResponses = state.departureAirportResponses
         )
         AirportTextField(
             title = stringResource(R.string.destination_input_title),
@@ -124,8 +124,8 @@ private fun FlightSearchContent(
             onAirportSelected = viewModel::onDestinationSelected,
             isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
             writable = state.selectedOrigin != null,
-            selectedAirport = state.selectedDestination,
-            airports = state.arrivalAirports
+            selectedAirportResponse = state.selectedDestination,
+            airportResponses = state.arrivalAirportResponses
         )
         Separator()
         if (state.isRoundTrip) {
@@ -156,8 +156,8 @@ private fun FlightSearchContent(
 
                     onSearchFlights(
                         Flights(
-                            originAirport = origin,
-                            destinationAirport = destination,
+                            originAirportResponse = origin,
+                            destinationAirportResponse = destination,
                             startDate = departureDate,
                             endDate = arrivalDate
                         )
@@ -219,8 +219,8 @@ private fun GlobalViewContent(
                     placeholder = stringResource(R.string.origin_input_placeholder),
                     errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
                     icon = R.drawable.ic_flight_takeoff,
-                    selectedAirport = state.selectedOrigin,
-                    airports = state.departureAirports
+                    selectedAirportResponse = state.selectedOrigin,
+                    airportResponses = state.departureAirportResponses
                 )
                 if (state.isRoundTrip) {
                     DateRangePicker(

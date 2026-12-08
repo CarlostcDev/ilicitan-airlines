@@ -24,8 +24,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.GlobalFlightDestinationResponse
-import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -56,10 +56,10 @@ import com.mapbox.turf.TurfMeasurement
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
 @Composable
 fun GlobalMap(
-    origin: Airport?,
+    origin: AirportResponse?,
     destinations: List<GlobalFlightDestinationResponse>,
-    selectedDestination: Airport?,
-    onDestinationSelected: (Airport) -> Unit,
+    selectedDestination: AirportResponse?,
+    onDestinationSelected: (AirportResponse) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val originPoint = origin?.toPoint()
@@ -159,8 +159,8 @@ fun GlobalMap(
         }
 
         destinations.forEach { destination ->
-            key(destination.airport.id) {
-                destination.airport.toPoint()?.let { point ->
+            key(destination.airportResponse.id) {
+                destination.airportResponse.toPoint()?.let { point ->
 
                     CircleAnnotation(
                         point = point
@@ -172,11 +172,11 @@ fun GlobalMap(
                     }
 
                     AirportPriceMarker(
-                        airport = destination.airport,
+                        airportResponse = destination.airportResponse,
                         point = point,
                         price = stringResource(R.string.price, destination.cheapestPrice),
-                        isSelected = selectedDestination?.id == destination.airport.id,
-                        onClick = { onDestinationSelected(destination.airport) }
+                        isSelected = selectedDestination?.id == destination.airportResponse.id,
+                        onClick = { onDestinationSelected(destination.airportResponse) }
                     )
                 }
             }
@@ -188,7 +188,7 @@ fun GlobalMap(
 @Composable
 @MapboxMapComposable
 private fun AirportPriceMarker(
-    airport: Airport,
+    airportResponse: AirportResponse,
     point: Point,
     price: String,
     isSelected: Boolean,
@@ -215,7 +215,7 @@ private fun AirportPriceMarker(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = airport.cityName,
+                    text = airportResponse.cityName,
                     color = Palette.white,
                     fontSize = AppTextSizes.t6,
                     fontWeight = FontWeight.SemiBold,
@@ -257,7 +257,7 @@ private fun AirportPriceMarker(
     }
 }
 
-private fun Airport.toPoint(): Point? {
+private fun AirportResponse.toPoint(): Point? {
     val lat = latitude ?: return null
     val lng = longitude ?: return null
     return Point.fromLngLat(lng, lat)

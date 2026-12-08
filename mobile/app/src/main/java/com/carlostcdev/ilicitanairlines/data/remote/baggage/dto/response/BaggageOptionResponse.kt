@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.data.remote.dto.response
+package com.carlostcdev.ilicitanairlines.data.remote.baggage.dto.response
 
 import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
 import kotlinx.serialization.Serializable

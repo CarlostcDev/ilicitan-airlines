@@ -2,9 +2,9 @@ package com.carlostcdev.ilicitanairlines.ui.screens.flights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carlostcdev.ilicitanairlines.data.remote.dto.request.FlightSearchRequest
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
-import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSearchRequest
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -33,8 +33,8 @@ class FlightsViewModel @Inject constructor(
         searchJob = viewModelScope.launch {
             try {
                 val request = FlightSearchRequest(
-                    originIata = search.originAirport.iataCode,
-                    destinationIata = search.destinationAirport.iataCode,
+                    originIata = search.originAirportResponse.iataCode,
+                    destinationIata = search.destinationAirportResponse.iataCode,
                     departureDate = search.startDate,
                     returnDate = search.endDate,
                     passengers = search.passengers,
@@ -44,8 +44,8 @@ class FlightsViewModel @Inject constructor(
 
                 _uiState.update {
                     it.copy(
-                        outboundFlights = mapFlights(response.outboundFlights, search.originAirport.cityName, search.destinationAirport.cityName),
-                        returnFlights = mapFlights(response.returnFlights, search.destinationAirport.cityName, search.originAirport.cityName),
+                        outboundFlights = mapFlights(response.outboundFlights, search.originAirportResponse.cityName, search.destinationAirportResponse.cityName),
+                        returnFlights = mapFlights(response.returnFlights, search.destinationAirportResponse.cityName, search.originAirportResponse.cityName),
                         isLoading = false,
                         isError = false
                     )

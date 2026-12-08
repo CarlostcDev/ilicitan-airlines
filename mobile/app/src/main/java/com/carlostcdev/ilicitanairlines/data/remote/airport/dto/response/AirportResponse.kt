@@ -1,9 +1,9 @@
-package com.carlostcdev.ilicitanairlines.model
+package com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response
 
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Airport(
+data class AirportResponse(
     val id: Long,
     val iataCode: String,
     val cityName: String,

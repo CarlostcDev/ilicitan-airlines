@@ -1,8 +1,8 @@
 package com.carlostcdev.ilicitanairlines.di
 
-import com.carlostcdev.ilicitanairlines.data.remote.AirportApiService
-import com.carlostcdev.ilicitanairlines.data.remote.BaggageOptionApiService
-import com.carlostcdev.ilicitanairlines.data.remote.FlightApiService
+import com.carlostcdev.ilicitanairlines.data.remote.airport.service.AirportApiService
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
+import com.carlostcdev.ilicitanairlines.data.remote.flight.service.FlightApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

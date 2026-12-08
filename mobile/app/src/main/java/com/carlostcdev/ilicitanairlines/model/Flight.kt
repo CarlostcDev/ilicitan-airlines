@@ -1,7 +1,7 @@
 package com.carlostcdev.ilicitanairlines.model
 
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 

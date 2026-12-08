@@ -2,7 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.baggages
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carlostcdev.ilicitanairlines.data.repository.baggage.BaggageRepository
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject

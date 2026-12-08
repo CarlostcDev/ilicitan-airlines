@@ -1,6 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.baggages
 
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.BaggageOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.dto.response.BaggageOptionResponse
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 
 data class BaggagesUiState(

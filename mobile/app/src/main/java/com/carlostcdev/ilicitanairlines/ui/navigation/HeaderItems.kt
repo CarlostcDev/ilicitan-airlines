@@ -11,8 +11,8 @@ fun ScreenHeaderBar(currentKey: NavKey?, onBack: () -> Unit) = when (currentKey)
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
     is Flights -> {
-        val origin = if (currentKey.isReturn) currentKey.destinationAirport else currentKey.originAirport
-        val destination = if (currentKey.isReturn) currentKey.originAirport else currentKey.destinationAirport
+        val origin = if (currentKey.isReturn) currentKey.destinationAirportResponse else currentKey.originAirportResponse
+        val destination = if (currentKey.isReturn) currentKey.originAirportResponse else currentKey.destinationAirportResponse
         HeaderBar(
             onBack = onBack,
             title = stringResource(R.string.section_title, origin.iataCode, destination.iataCode),

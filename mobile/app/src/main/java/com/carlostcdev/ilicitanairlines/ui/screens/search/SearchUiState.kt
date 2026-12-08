@@ -1,8 +1,8 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.search
 
 import androidx.annotation.StringRes
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.GlobalFlightDestinationResponse
-import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
@@ -27,16 +27,16 @@ data class SearchUiState(
     @param:StringRes
     val arrivalError: Int? = null,
 
-    val departureAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
-    val arrivalAirportsStatus: RequestStatus<List<Airport>> = RequestStatus.Idle,
+    val departureAirportsStatus: RequestStatus<List<AirportResponse>> = RequestStatus.Idle,
+    val arrivalAirportsStatus: RequestStatus<List<AirportResponse>> = RequestStatus.Idle,
     val globalDestinationsStatus: RequestStatus<List<GlobalFlightDestinationResponse>> = RequestStatus.Idle,
-    val selectedOrigin: Airport? = null,
-    val selectedDestination: Airport? = null
+    val selectedOrigin: AirportResponse? = null,
+    val selectedDestination: AirportResponse? = null
 ) {
     val origin: String get() = selectedOrigin?.airportInformation.orEmpty()
     val destination: String get() = selectedDestination?.airportInformation.orEmpty()
-    val departureAirports: List<Airport> get() = (departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
-    val arrivalAirports: List<Airport> get() = (arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val departureAirportResponses: List<AirportResponse> get() = (departureAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val arrivalAirportResponses: List<AirportResponse> get() = (arrivalAirportsStatus as? RequestStatus.Success)?.data.orEmpty()
     val globalDestinations: List<GlobalFlightDestinationResponse> get() = (globalDestinationsStatus as? RequestStatus.Success)?.data.orEmpty()
     val isRoundTrip: Boolean get() = selectedTravelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = selectedTravelType == TravelType.ONE_WAY

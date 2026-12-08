@@ -40,9 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
-import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
@@ -65,7 +65,7 @@ fun FlightsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isRoundTrip = search.endDate != null
-    val destination = if (search.isReturn) search.originAirport else search.destinationAirport
+    val destination = if (search.isReturn) search.originAirportResponse else search.destinationAirportResponse
 
     LaunchedEffect(search) { viewModel.ensureSearch(search) }
 
@@ -80,12 +80,12 @@ fun FlightsScreen(
             if (isRoundTrip) {
                 onNavigateToReturn(search.copy(isReturn = true))
             } else {
-                onNavigateToBaggages(Baggages(search.originAirport.cityName, search.destinationAirport.cityName, false))
+                onNavigateToBaggages(Baggages(search.originAirportResponse.cityName, search.destinationAirportResponse.cityName, false))
             }
         },
         onReturnSelected = { flight ->
             viewModel.setReturnFlight(flight)
-            onNavigateToBaggages(Baggages(search.originAirport.cityName, search.destinationAirport.cityName, true))
+            onNavigateToBaggages(Baggages(search.originAirportResponse.cityName, search.destinationAirportResponse.cityName, true))
         },
         onRetry = { viewModel.searchFlights(search.copy(isReturn = false)) },
         modifier = modifier
@@ -101,7 +101,7 @@ private fun FlightsScreenContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     showReturnFlights: Boolean = false,
-    destination: Airport? = null,
+    destination: AirportResponse? = null,
     headerHeight: Dp = 0.dp
 ) {
     val flights = if (showReturnFlights) state.returnFlights else state.outboundFlights
@@ -239,7 +239,7 @@ private fun FlightsScreenContent(
 
 @Composable
 private fun FlightDestinationBanner(
-    destination: Airport,
+    destination: AirportResponse,
     onError: () -> Unit,
     modifier: Modifier = Modifier,
     headerHeight: Dp = 0.dp

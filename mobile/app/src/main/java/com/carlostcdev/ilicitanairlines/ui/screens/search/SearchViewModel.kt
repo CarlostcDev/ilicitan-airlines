@@ -3,10 +3,10 @@ package com.carlostcdev.ilicitanairlines.ui.screens.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.remote.dto.request.GlobalFlightSearchRequest
-import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
-import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
-import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
+import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.GlobalFlightSearchRequest
+import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
@@ -95,26 +95,26 @@ class SearchViewModel @Inject constructor(
         _uiState.update { it.copy(destinationError = null, selectedDestination = null) }
     }
 
-    fun onOriginSelected(airport: Airport) {
-        if (_uiState.value.selectedOrigin?.id == airport.id) return
+    fun onOriginSelected(airportResponse: AirportResponse) {
+        if (_uiState.value.selectedOrigin?.id == airportResponse.id) return
         arrivalAirportsJob?.cancel()
         _uiState.update {
             it.copy(
                 originError = null,
-                selectedOrigin = airport,
+                selectedOrigin = airportResponse,
                 destinationError = null,
                 selectedDestination = null,
                 arrivalAirportsStatus = RequestStatus.Loading
             )
         }
-        loadArrivalAirports(airport.id)
+        loadArrivalAirports(airportResponse.id)
         loadGlobalDestinations()
     }
 
-    fun onDestinationSelected(airport: Airport) {
+    fun onDestinationSelected(airportResponse: AirportResponse) {
         _uiState.update {
-            if (it.isGlobalView && it.globalDestinations.none { destination -> destination.airport.id == airport.id }) it
-            else it.copy(destinationError = null, selectedDestination = airport)
+            if (it.isGlobalView && it.globalDestinations.none { destination -> destination.airportResponse.id == airportResponse.id }) it
+            else it.copy(destinationError = null, selectedDestination = airportResponse)
         }
     }
 

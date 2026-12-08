@@ -1,7 +1,7 @@
-package com.carlostcdev.ilicitanairlines.data.repository.baggage
+package com.carlostcdev.ilicitanairlines.data.remote.baggage.repository
 
-import com.carlostcdev.ilicitanairlines.data.remote.BaggageOptionApiService
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.BaggageOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.dto.response.BaggageOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
 import javax.inject.Inject
 
 class NetworkBaggageRepository @Inject constructor(

@@ -28,8 +28,8 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightFareOptionResponse
-import com.carlostcdev.ilicitanairlines.data.remote.dto.response.FlightOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight

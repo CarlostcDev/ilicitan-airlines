@@ -1,11 +1,11 @@
 package com.carlostcdev.ilicitanairlines.di
 
-import com.carlostcdev.ilicitanairlines.data.repository.airport.AirportRepository
-import com.carlostcdev.ilicitanairlines.data.repository.airport.NetworkAirportRepository
-import com.carlostcdev.ilicitanairlines.data.repository.baggage.BaggageRepository
-import com.carlostcdev.ilicitanairlines.data.repository.baggage.NetworkBaggageRepository
-import com.carlostcdev.ilicitanairlines.data.repository.flight.FlightRepository
-import com.carlostcdev.ilicitanairlines.data.repository.flight.NetworkFlightRepository
+import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
+import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.NetworkAirportRepository
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
+import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.NetworkBaggageRepository
+import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
+import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.NetworkFlightRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

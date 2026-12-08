@@ -40,7 +40,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
@@ -61,7 +60,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.model.Airport
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -83,18 +82,18 @@ fun AirportTextField(
         keyboardType = KeyboardType.Text,
         imeAction = ImeAction.Next
     ),
-    airports: List<Airport> = emptyList(),
-    onAirportSelected: ((Airport) -> Unit)? = null,
+    airportResponses: List<AirportResponse> = emptyList(),
+    onAirportSelected: ((AirportResponse) -> Unit)? = null,
     isLoadingAirports: Boolean = false,
-    selectedAirport: Airport? = null
+    selectedAirportResponse: AirportResponse? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focusManager = LocalFocusManager.current
     val isFocused by interactionSource.collectIsFocusedAsState()
     var selectedAirportText by rememberSaveable { mutableStateOf<String?>(null) }
     var showOptions by remember { mutableStateOf(false) }
-    val isAirportSelected = selectedAirport != null || (selectedAirportText != null && selectedAirportText == value)
-    val airportMode = onAirportSelected != null || airports.isNotEmpty() || isLoadingAirports || isAirportSelected
+    val isAirportSelected = selectedAirportResponse != null || (selectedAirportText != null && selectedAirportText == value)
+    val airportMode = onAirportSelected != null || airportResponses.isNotEmpty() || isLoadingAirports || isAirportSelected
     val showBorder = isFocused || showOptions || value.isNotBlank() || errorMsg.isNotBlank()
 
     LaunchedEffect(value) {
@@ -231,7 +230,7 @@ fun AirportTextField(
     if (showOptions && airportMode && writable && !isAirportSelected) {
         AirportSearchDialog(
             placeholder = placeholder,
-            airports = airports,
+            airportResponses = airportResponses,
             isLoadingAirports = isLoadingAirports,
             onDismiss = { showOptions = false },
             onAirportSelected = { airport ->
@@ -249,16 +248,16 @@ fun AirportTextField(
 @Composable
 private fun AirportSearchDialog(
     placeholder: String,
-    airports: List<Airport>,
+    airportResponses: List<AirportResponse>,
     isLoadingAirports: Boolean,
     onDismiss: () -> Unit,
-    onAirportSelected: (Airport) -> Unit
+    onAirportSelected: (AirportResponse) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
     val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
 
-    val filteredAirports = remember(airports, query) {
-        airports.filter {
+    val filteredAirports = remember(airportResponses, query) {
+        airportResponses.filter {
             it.iataCode.contains(query, ignoreCase = true) ||
                     it.cityName.contains(query, ignoreCase = true) ||
                     it.airportName.contains(query, ignoreCase = true)
