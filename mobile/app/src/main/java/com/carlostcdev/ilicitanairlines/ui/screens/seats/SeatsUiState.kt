@@ -1,0 +1,10 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.seats
+
+import com.carlostcdev.ilicitanairlines.model.Seat
+
+data class SeatsUiState(
+    val selectedSeatOutbound: Seat? = null,
+    val selectedRandomOutbound: Boolean = false,
+    val selectedSeatInbound: Seat? = null,
+    val selectedRandomInbound: Boolean = false
+)

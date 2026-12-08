@@ -40,12 +40,12 @@ import java.util.Locale
 @Composable
 fun SelectSeatCard(
     @DrawableRes icon: Int,
-    originIataCode: String,
-    destinationIataCode: String,
+    originCity: String,
+    destinationCity: String,
     description: String,
     onSelectSeat: () -> Unit,
     onSelectRandomSeat: () -> Unit,
-    onDeleteSeat: () -> Unit,
+    onDeleteSeat: (Seat) -> Unit,
     seatSelected: Seat?,
     modifier: Modifier = Modifier,
     isRandomSeat: Boolean = false
@@ -76,8 +76,8 @@ fun SelectSeatCard(
                 Text(
                     text = stringResource(
                         R.string.section_title,
-                        originIataCode.uppercase(Locale.ROOT),
-                        destinationIataCode.uppercase(Locale.ROOT)
+                        originCity.uppercase(Locale.ROOT),
+                        destinationCity.uppercase(Locale.ROOT)
                     ),
                     fontSize = AppTextSizes.t20,
                     fontWeight = FontWeight.Bold
@@ -171,7 +171,11 @@ fun SelectSeatCard(
                 ActionButton(
                     text = stringResource(R.string.delete_selected_seat),
                     icon = R.drawable.ic_delete,
-                    onClick = onDeleteSeat,
+                    onClick = {
+                        if (seatSelected != null) {
+                            onDeleteSeat(seatSelected)
+                        }
+                    },
                     actionButtonType = ActionButtonType.WARNING
                 )
             }
@@ -191,8 +195,8 @@ private fun SelectSeatCardPreview() {
         ) {
             SelectSeatCard(
                 icon = R.drawable.ic_flight_takeoff,
-                originIataCode = "MAD",
-                destinationIataCode = "HND",
+                originCity = "MAD",
+                destinationCity = "HND",
                 description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
@@ -201,8 +205,8 @@ private fun SelectSeatCardPreview() {
             )
             SelectSeatCard(
                 icon = R.drawable.ic_flight_land,
-                originIataCode = "HND",
-                destinationIataCode = "MAD",
+                originCity = "HND",
+                destinationCity = "MAD",
                 description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
@@ -211,8 +215,8 @@ private fun SelectSeatCardPreview() {
             )
             SelectSeatCard(
                 icon = R.drawable.ic_flight_land,
-                originIataCode = "HND",
-                destinationIataCode = "MAD",
+                originCity = "HND",
+                destinationCity = "MAD",
                 description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},

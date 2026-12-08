@@ -26,7 +26,7 @@ import kotlin.coroutines.cancellation.CancellationException
 class SearchViewModel @Inject constructor(
     private val airportRepository: AirportRepository,
     private val flightRepository: FlightRepository
-) : ViewModel() {
+): ViewModel() {
     private var arrivalAirportsJob: Job? = null
     private var globalSearchJob: Job? = null
     private val _uiState = MutableStateFlow(SearchUiState())
