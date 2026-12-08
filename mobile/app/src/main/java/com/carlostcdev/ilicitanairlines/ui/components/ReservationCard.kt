@@ -30,9 +30,11 @@ fun ReservationCard(
     url: String,
     city: String,
     departureDate: String,
+    onClickReservation: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
+        onClick = onClickReservation,
         modifier = modifier
             .fillMaxWidth()
             .height(240.dp),
@@ -78,6 +80,7 @@ private fun ReservationCardPreview() {
         ReservationCard(
             url = "https://assets.ilicitan-airlines.com/backgrounds/HND-background.webp",
             city = "Tokyo",
+            onClickReservation = {},
             departureDate = "Oct 15, 2027",
             modifier = Modifier.padding(AppSpacing.p20)
         )

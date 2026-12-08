@@ -22,7 +22,6 @@ import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Passenger
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
 import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
@@ -50,8 +49,8 @@ fun FlightReservation(
     seat: Seat?,
     passenger: Passenger,
     onClick: () -> Unit,
-    enabled: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = false
 ) {
     Card(
         modifier = modifier

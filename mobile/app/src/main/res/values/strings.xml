@@ -30,7 +30,6 @@
 
     <string name="seat">Asiento</string>
     <string name="random">Aleatorio</string>
-    <string name="seat_without_select">Asiento aleatorio</string>
     <string name="departure">Ida</string>
     <string name="checkin">Realizar check-in</string>
     <string name="home">Inicio</string>
@@ -67,4 +66,8 @@
     <string name="reset">Reiniciar</string>
     <string name="confirm">Confirmar</string>
     <string name="see_all">Ver todos</string>
+    <string name="flight_fare">Vuelo %1$s - %2$s</string>
+    <string name="seat_selected">Asiento %1$s</string>
+    <string name="quantity">%1$dx</string>
+    <string name="comparation">%1$s - %2$s</string>
 </resources>

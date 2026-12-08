@@ -35,6 +35,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.StatusText
 import com.carlostcdev.ilicitanairlines.ui.enums.StatusTextType
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -51,7 +52,7 @@ fun FlightCard(
     Card(
         onClick = onClick,
         modifier = modifier,
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)
     ) {
         Row(
             modifier = Modifier
@@ -60,7 +61,7 @@ fun FlightCard(
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(5.dp),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4),
                 modifier = Modifier
                     .padding(AppSpacing.p12)
                     .weight(3f)
@@ -151,7 +152,7 @@ fun FlightCard(
                     fontSize = AppTextSizes.t18,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
-                    modifier = Modifier.padding(bottom = 10.dp),
+                    modifier = Modifier.padding(bottom = AppSpacing.p10),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -199,18 +200,9 @@ private fun FlightCardPreview() {
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p16),
             modifier = Modifier.padding(AppSpacing.p16)
         ) {
-            FlightCard(
-                flight = sampleFlight,
-                onClick = {}
-            )
-            FlightCard(
-                flight = sampleFlight,
-                onClick = {}
-            )
-            FlightCard(
-                flight = sampleFlight,
-                onClick = {}
-            )
+            FlightCard(flight = sampleFlight, onClick = {})
+            FlightCard(flight = sampleFlight, onClick = {})
+            FlightCard(flight = sampleFlight, onClick = {})
         }
     }
 }

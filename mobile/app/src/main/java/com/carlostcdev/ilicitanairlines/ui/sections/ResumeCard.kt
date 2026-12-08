@@ -52,8 +52,7 @@ fun ResumeCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = AppShapes.b20,
         colors = CardDefaults.cardColors(containerColor = Palette.white),
         elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)

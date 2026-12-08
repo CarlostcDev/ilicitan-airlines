@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.CabinClass
+import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -30,7 +31,7 @@ import java.util.Locale
 @Composable
 fun CabinClassCard(
     classes: List<CabinClass>,
-    colorMapper: (String) -> Color,
+    colorMapper: (CabinClassType) -> Color,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -48,7 +49,7 @@ fun CabinClassCard(
             classes.forEach { cabinClass ->
                 CabinClassItem(
                     cabinClass = cabinClass,
-                    color = colorMapper(cabinClass.name)
+                    color = colorMapper(cabinClass.type)
                 )
             }
         }
@@ -88,15 +89,15 @@ private fun CabinClassCardPreview() {
     IlicitanAirlinesTheme {
         CabinClassCard(
             classes = listOf(
-                CabinClass("ECONOMY", 24.99),
-                CabinClass("PREMIUM", 99.99),
-                CabinClass("BUSINESS", 499.99)
+                CabinClass("Economy", CabinClassType.ECONOMY, 24.99),
+                CabinClass("Premium", CabinClassType.PREMIUM, 99.99),
+                CabinClass("Business", CabinClassType.BUSINESS, 499.99)
             ),
-            colorMapper = { className ->
-                when (className) {
-                    "ECONOMY" -> Palette.primary
-                    "PREMIUM" -> Palette.yellow
-                    "BUSINESS" -> Palette.orange
+            colorMapper = { classType ->
+                when (classType) {
+                    CabinClassType.ECONOMY -> Palette.primary
+                    CabinClassType.PREMIUM -> Palette.yellow
+                    CabinClassType.BUSINESS -> Palette.orange
                     else -> Palette.darkGray
                 }
             },

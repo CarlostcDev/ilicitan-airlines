@@ -23,12 +23,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.mapbox.geojson.Point
 import com.mapbox.maps.ViewAnnotationAnchor
@@ -64,15 +66,10 @@ fun GlobalMap(
 ) {
     val originPoint = origin?.toPoint()
     val selectedDestinationPoint = selectedDestination?.toPoint()
-
     val route = remember(originPoint, selectedDestinationPoint) {
-        if (originPoint != null && selectedDestinationPoint != null) {
-            calculateRoute(originPoint, selectedDestinationPoint)
-        } else {
-            emptyList()
-        }
+        if (originPoint != null && selectedDestinationPoint != null) calculateRoute(originPoint, selectedDestinationPoint)
+        else emptyList()
     }
-
     val mapViewportState = rememberMapViewportState {
         setCameraOptions {
             center(Point.fromLngLat(8.0, 24.0))
@@ -81,7 +78,6 @@ fun GlobalMap(
             bearing(0.0)
         }
     }
-
     LaunchedEffect(originPoint) {
         if (originPoint != null) {
             mapViewportState.setCameraOptions {
@@ -95,10 +91,7 @@ fun GlobalMap(
 
     MapboxMap(
         modifier = modifier.fillMaxSize(),
-        scaleBar = {},
-        logo = {},
-        attribution = {},
-        compass = {},
+        scaleBar = {}, logo = {}, attribution = {}, compass = {},
         style = {
             MapboxStandardStyle(
                 standardStyleState = rememberStandardStyleState {
@@ -133,11 +126,7 @@ fun GlobalMap(
         mapViewportState = mapViewportState
     ) {
         if (route.isNotEmpty()) {
-            PolylineAnnotationGroup(
-                annotations = listOf(
-                    PolylineAnnotationOptions().withPoints(route)
-                )
-            ) {
+            PolylineAnnotationGroup(annotations = listOf(PolylineAnnotationOptions().withPoints(route))) {
                 lineColor = Palette.secondary
                 lineWidth = 2.5
                 lineOpacity = 1.0
@@ -145,32 +134,22 @@ fun GlobalMap(
                 lineEmissiveStrength = 1.0
             }
         }
-
         if (originPoint != null) {
-            CircleAnnotationGroup(
-                annotations = listOf(
-                    CircleAnnotationOptions().withPoint(originPoint)
-                )
-            ) {
+            CircleAnnotationGroup(annotations = listOf(CircleAnnotationOptions().withPoint(originPoint))) {
                 circleRadius = 4.0
                 circleColor = Palette.primary
                 circleEmissiveStrength = 1.0
             }
         }
-
         destinations.forEach { destination ->
             key(destination.airportResponse.id) {
                 destination.airportResponse.toPoint()?.let { point ->
-
-                    CircleAnnotation(
-                        point = point
-                    ) {
+                    CircleAnnotation(point = point) {
                         circleRadius = 4.0
                         circleColor = Color(0xFF2D8CFF)
                         circleStrokeColor = Color(0xFFA9D2FF)
                         circleStrokeWidth = 1.0
                     }
-
                     AirportPriceMarker(
                         airportResponse = destination.airportResponse,
                         point = point,
@@ -197,9 +176,7 @@ private fun AirportPriceMarker(
     ViewAnnotation(
         options = viewAnnotationOptions {
             geometry(point)
-            annotationAnchor {
-                anchor(ViewAnnotationAnchor.BOTTOM)
-            }
+            annotationAnchor { anchor(ViewAnnotationAnchor.BOTTOM) }
             allowOverlap(true)
         }
     ) {
@@ -234,9 +211,7 @@ private fun AirportPriceMarker(
     ViewAnnotation(
         options = viewAnnotationOptions {
             geometry(point)
-            annotationAnchor {
-                anchor(ViewAnnotationAnchor.TOP)
-            }
+            annotationAnchor { anchor(ViewAnnotationAnchor.TOP) }
             allowOverlap(true)
         }
     ) {
@@ -268,19 +243,33 @@ private fun calculateRoute(
     destination: Point,
     segments: Int = 120
 ): List<Point> {
-    val distance = TurfMeasurement.distance(
-        origin,
-        destination,
-        TurfConstants.UNIT_KILOMETERS
-    )
+    val distance = TurfMeasurement.distance(origin, destination, TurfConstants.UNIT_KILOMETERS)
     val bearing = TurfMeasurement.bearing(origin, destination)
+    return (0..segments).map { index -> TurfMeasurement.destination(origin, distance * index / segments, bearing, TurfConstants.UNIT_KILOMETERS) }
+}
 
-    return (0..segments).map { index ->
-        TurfMeasurement.destination(
-            origin,
-            distance * index / segments,
-            bearing,
-            TurfConstants.UNIT_KILOMETERS
+@Preview(showBackground = true, widthDp = 400, heightDp = 800)
+@Composable
+private fun GlobalMapPreview() {
+    val origin = AirportResponse(
+        id = 2, iataCode = "ALC", cityName = "Alicante", airportName = "Alicante-Elche Airport",
+        countryIsoCode = "ES", cityBannerUrl = "", latitude = 38.2822, longitude = -0.5582
+    )
+    val destination = AirportResponse(
+        id = 21, iataCode = "MIA", cityName = "Miami", airportName = "Miami International Airport",
+        countryIsoCode = "US", cityBannerUrl = "", latitude = 25.7959, longitude = -80.2870
+    )
+    IlicitanAirlinesTheme {
+        GlobalMap(
+            origin = origin,
+            destinations = listOf(
+                GlobalFlightDestinationResponse(
+                    airportResponse = destination,
+                    cheapestPrice = 434.99
+                )
+            ),
+            selectedDestination = destination,
+            onDestinationSelected = {}
         )
     }
 }

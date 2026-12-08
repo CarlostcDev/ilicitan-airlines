@@ -3,6 +3,8 @@ package com.carlostcdev.ilicitanairlines.ui.theme
 import androidx.compose.ui.unit.dp
 
 object AppSpacing {
+    val p0 = 0.dp
+    val p1 = 1.dp
     val p2 = 2.dp
     val p4 = 4.dp
     val p8 = 8.dp
@@ -13,6 +15,7 @@ object AppSpacing {
     val p24 = 24.dp
     val p26 = 26.dp
     val p28 = 28.dp
+    val p48 = 48.dp
     val p96 = 96.dp
     val pm4 = (-4).dp
 }

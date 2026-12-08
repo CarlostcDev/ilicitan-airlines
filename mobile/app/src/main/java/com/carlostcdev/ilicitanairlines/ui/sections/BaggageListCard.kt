@@ -160,7 +160,7 @@ fun BaggageListCard(
                 if (isChecked) {
                     Checkbox(
                         modifier = Modifier.align(Alignment.TopEnd),
-                        checked = isChecked,
+                        checked = true,
                         onCheckedChange = null,
                         enabled = isEnabled,
                         colors = CheckboxDefaults.colors(

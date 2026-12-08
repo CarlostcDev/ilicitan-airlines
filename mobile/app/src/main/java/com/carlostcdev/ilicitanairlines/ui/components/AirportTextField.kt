@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -42,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -55,7 +52,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -132,7 +128,6 @@ fun AirportTextField(
                 color = titleColor
             )
         }
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -140,9 +135,7 @@ fun AirportTextField(
         ) {
             OutlinedTextField(
                 value = value,
-                onValueChange = {
-                    if (!airportMode && writable) onValueChange(it)
-                },
+                onValueChange = { if (!airportMode && writable) onValueChange(it) },
                 modifier = Modifier.fillMaxWidth(),
                 interactionSource = interactionSource,
                 placeholder = { Text(placeholder) },
@@ -200,12 +193,11 @@ fun AirportTextField(
                     errorCursorColor = Palette.error
                 )
             )
-
             if (airportMode && !isAirportSelected) {
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .padding(end = if (value.isNotBlank()) 48.dp else 0.dp)
+                        .padding(end = if (value.isNotBlank()) AppSpacing.p48 else AppSpacing.p0)
                         .clip(AppShapes.b5)
                         .clickable(
                             enabled = writable,
@@ -218,7 +210,6 @@ fun AirportTextField(
                 )
             }
         }
-
         if (errorMsg.isNotBlank()) {
             Text(
                 text = errorMsg,
@@ -254,13 +245,11 @@ private fun AirportSearchDialog(
     onAirportSelected: (AirportResponse) -> Unit
 ) {
     var query by remember { mutableStateOf("") }
-    val isKeyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-
     val filteredAirports = remember(airportResponses, query) {
         airportResponses.filter {
             it.iataCode.contains(query, ignoreCase = true) ||
-                    it.cityName.contains(query, ignoreCase = true) ||
-                    it.airportName.contains(query, ignoreCase = true)
+            it.cityName.contains(query, ignoreCase = true) ||
+            it.airportName.contains(query, ignoreCase = true)
         }
     }
 
@@ -273,10 +262,7 @@ private fun AirportSearchDialog(
         )
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-
-        SideEffect {
-            window?.setDimAmount(0f)
-        }
+        SideEffect { window?.setDimAmount(0f) }
 
         Box(
             modifier = Modifier
@@ -292,7 +278,6 @@ private fun AirportSearchDialog(
                         onClick = onDismiss
                     )
             )
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -310,10 +295,7 @@ private fun AirportSearchDialog(
                         placeholder = placeholder,
                         icon = R.drawable.ic_search,
                         autoFocus = true,
-                        action = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Search
-                        )
+                        action = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search)
                     )
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
@@ -324,7 +306,7 @@ private fun AirportSearchDialog(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 255.dp)
+                                .heightIn(max = AppDimensions.s255)
                                 .verticalScroll(rememberScrollState())
                         ) {
                             when {
@@ -337,7 +319,7 @@ private fun AirportSearchDialog(
                                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                                     ) {
                                         CircularProgressIndicator(
-                                            modifier = Modifier.size(20.dp),
+                                            modifier = Modifier.size(AppDimensions.s20),
                                             color = Palette.primary,
                                             strokeWidth = AppDimensions.bw2
                                         )
@@ -370,8 +352,8 @@ private fun AirportSearchDialog(
                                                 .padding(
                                                     start = AppSpacing.p8,
                                                     end = AppSpacing.p8,
-                                                    top = if (index == 0) AppSpacing.p12 else 0.dp,
-                                                    bottom = if (index == filteredAirports.lastIndex) AppSpacing.p12 else 0.dp
+                                                    top = if (index == 0) AppSpacing.p12 else AppSpacing.p0,
+                                                    bottom = if (index == filteredAirports.lastIndex) AppSpacing.p12 else AppSpacing.p0
                                                 )
                                         ) {
                                             Text(
@@ -389,7 +371,6 @@ private fun AirportSearchDialog(
                                                 fontWeight = FontWeight.Medium
                                             )
                                         }
-
                                         if (index != filteredAirports.lastIndex) Separator()
                                     }
                                 }
@@ -432,7 +413,6 @@ private fun AirportTextFieldPreview() {
                 placeholder = "Ej: MAD",
                 icon = R.drawable.ic_flight_takeoff
             )
-
             AirportTextField(
                 title = "Origen",
                 value = "HND",
@@ -440,7 +420,6 @@ private fun AirportTextFieldPreview() {
                 placeholder = "Ej: MAD",
                 icon = R.drawable.ic_flight_takeoff
             )
-
             AirportTextField(
                 title = "Origen",
                 value = "HND",

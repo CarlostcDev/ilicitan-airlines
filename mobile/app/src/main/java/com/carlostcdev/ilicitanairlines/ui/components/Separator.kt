@@ -20,14 +20,14 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun Separator(
-    modifier: Modifier = Modifier.padding(vertical = AppSpacing.p8),
+    modifier: Modifier = Modifier,
     width: Dp = AppDimensions.bw1,
-    color: Color = Palette.silverGray
+    color: Color = Palette.silverGray,
 ) {
     HorizontalDivider(
         thickness = width,
         color = color,
-        modifier = modifier
+        modifier = modifier.padding(vertical = AppSpacing.p8)
     )
 }
 
@@ -46,13 +46,9 @@ private fun SeparatorPreview() {
                     .background(Palette.white)
                     .padding(AppSpacing.p12)
             ) {
-                Text(
-                    text = "Text 1"
-                )
+                Text(text = "Text 1")
                 Separator()
-                Text(
-                    text = "Text 2"
-                )
+                Text(text = "Text 2")
             }
         }
     }

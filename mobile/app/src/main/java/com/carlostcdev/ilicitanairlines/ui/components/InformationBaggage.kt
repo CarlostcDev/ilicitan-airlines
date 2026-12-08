@@ -48,7 +48,9 @@ fun InformationBaggage(
             painter = painterResource(icon),
             contentDescription = null,
             contentScale = ContentScale.FillHeight,
-            modifier = Modifier.fillMaxHeight().size(AppDimensions.ic28)
+            modifier = Modifier
+                .fillMaxHeight()
+                .size(AppDimensions.ic28)
         )
         Column {
             Text(
@@ -78,39 +80,20 @@ private fun InformationBaggagePreview() {
         ) {
             InformationBaggage(
                 baggage = Baggage(
-                    id = 1L,
-                    name = "Artículo personal",
-                    type = BaggageType.PERSONAL_ITEM,
-                    weight = 5.0,
-                    height = 15,
-                    width = 30,
-                    length = 40,
-                    price = 0.0,
-                    included = true
+                    id = 1L, name = "Artículo personal", type = BaggageType.PERSONAL_ITEM, weight = 5.0,
+                    height = 15, width = 30, length = 40, price = 0.0, included = true
                 )
             )
             InformationBaggage(
                 baggage = Baggage(
-                    id = 2L,
-                    name = "Equipaje de cabina",
-                    type = BaggageType.CABIN,
-                    weight = 10.0,
-                    height = 23,
-                    width = 40,
-                    length = 55,
-                    price = 45.0
+                    id = 2L, name = "Equipaje de cabina", type = BaggageType.CABIN, weight = 10.0,
+                    height = 23, width = 40, length = 55, price = 45.0
                 )
             )
             InformationBaggage(
                 baggage = Baggage(
-                    id = 3L,
-                    name = "Equipaje facturado",
-                    type = BaggageType.CHECKED,
-                    weight = 23.0,
-                    height = 30,
-                    width = 50,
-                    length = 75,
-                    price = 64.99
+                    id = 3L, name = "Equipaje facturado", type = BaggageType.CHECKED, weight = 23.0,
+                    height = 30, width = 50, length = 75, price = 64.99
                 )
             )
         }

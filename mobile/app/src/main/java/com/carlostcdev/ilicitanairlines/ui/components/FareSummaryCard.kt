@@ -65,14 +65,9 @@ fun FareSummaryCard(
     initiallyExpanded: Boolean = true
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 90f else -90f,
-        label = "fare_arrow_rotation"
-    )
+    val rotation by animateFloatAsState(targetValue = if (expanded) 90f else -90f, label = "fare_arrow_rotation")
     val totalLegPrice = remember(baseFare, baggagesSelected, seatSelected, seatPrice) {
-        baseFare +
-                baggagesSelected.sumOf { if (it.included) 0.0 else it.price } +
-                if (seatSelected != null) seatPrice else 0.0
+        baseFare + baggagesSelected.sumOf { if (it.included) 0.0 else it.price } + if (seatSelected != null) seatPrice else 0.0
     }
     val originCodeUpper = remember(originIataCode) { originIataCode.uppercase(Locale.ROOT) }
     val destinationCodeUpper = remember(destinationIataCode) { destinationIataCode.uppercase(Locale.ROOT) }
@@ -154,7 +149,7 @@ fun FareSummaryCard(
                     color = Palette.blackGray
                 )
                 Text(
-                    text = "$arrivalTimeOrigin - $arrivalTimeDestination",
+                    text = stringResource(R.string.comparation, arrivalTimeOrigin, arrivalTimeDestination),
                     fontSize = AppTextSizes.t14,
                     fontWeight = FontWeight.Bold,
                     color = Palette.black
@@ -176,20 +171,14 @@ fun FareSummaryCard(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)) {
                     Separator()
-                    FareConceptRow(
-                        label = "Tarifa base",
-                        price = baseFare
-                    )
+                    FareConceptRow(label = stringResource(R.string.flight_fare, originIataCode, destinationIataCode), price = baseFare)
                     Separator()
                     baggagesSelected.forEach { baggage ->
-                        FareConceptRow(
-                            label = baggage.name,
-                            price = if (baggage.included) 0.0 else baggage.price
-                        )
+                        FareConceptRow(label = baggage.name, price = if (baggage.included) 0.0 else baggage.price)
                     }
                     Separator()
                     FareConceptRow(
-                        label = if (seatSelected != null) "Asiento ${seatSelected.value}" else "Asiento aleatorio",
+                        label = if (seatSelected != null) stringResource(R.string.seat_selected, seatSelected.value) else stringResource(R.string.select_random_seat),
                         price = if (seatSelected != null) seatPrice else 0.0
                     )
                 }
@@ -220,7 +209,7 @@ private fun FareConceptRow(
                     .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4)
             ) {
                 Text(
-                    text = "${quantity}x",
+                    text = stringResource(R.string.quantity, quantity),
                     fontSize = AppTextSizes.t12,
                     fontWeight = FontWeight.Bold,
                     color = Palette.black

@@ -47,8 +47,8 @@ fun SelectSeatCard(
     onSelectRandomSeat: () -> Unit,
     onDeleteSeat: () -> Unit,
     seatSelected: Seat?,
-    isRandomSeat: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isRandomSeat: Boolean = false
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -182,6 +182,8 @@ fun SelectSeatCard(
 @Preview(showBackground = true)
 @Composable
 private fun SelectSeatCardPreview() {
+    val description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in."
+
     IlicitanAirlinesTheme {
         Column(
             modifier = Modifier.padding(AppSpacing.p12),
@@ -191,7 +193,7 @@ private fun SelectSeatCardPreview() {
                 icon = R.drawable.ic_flight_takeoff,
                 originIataCode = "MAD",
                 destinationIataCode = "HND",
-                description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.",
+                description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
                 seatSelected = Seat(flightSeatId = 1L, number = 47, letter = 'A', cabinClass = "ECONOMY"),
@@ -201,7 +203,7 @@ private fun SelectSeatCardPreview() {
                 icon = R.drawable.ic_flight_land,
                 originIataCode = "HND",
                 destinationIataCode = "MAD",
-                description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.",
+                description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
                 seatSelected = null,
@@ -211,7 +213,7 @@ private fun SelectSeatCardPreview() {
                 icon = R.drawable.ic_flight_land,
                 originIataCode = "HND",
                 destinationIataCode = "MAD",
-                description = "Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.",
+                description = description,
                 onSelectSeat = {},
                 onSelectRandomSeat = {},
                 seatSelected = null,

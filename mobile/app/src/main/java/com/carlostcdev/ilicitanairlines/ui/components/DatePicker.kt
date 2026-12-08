@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,7 +69,6 @@ fun DatePicker(
     maxBookingMonths: Int = 6
 ) {
     require(maxBookingMonths >= 0)
-
     var showCalendar by remember { mutableStateOf(false) }
     val formatter = remember { DateTimeFormatter.ofPattern("d/M/yyyy") }
 
@@ -80,7 +80,6 @@ fun DatePicker(
         onClick = { showCalendar = true },
         modifier = modifier.fillMaxWidth()
     )
-
     if (showCalendar) {
         DateCalendarDialog(
             initialDate = date,
@@ -107,13 +106,11 @@ private fun SingleDateInputBox(
     val isPressed by interactionSource.collectIsPressedAsState()
     val hasValue = text.isNotBlank()
     val isHighlighted = isActive || isPressed || hasValue
-
     val border = when {
         errorMsg.isNotBlank() -> BorderStroke(AppDimensions.bw2, Palette.error)
         isHighlighted -> BorderStroke(AppDimensions.bw2, Palette.primary)
         else -> null
     }
-
     val iconTint = when {
         errorMsg.isNotBlank() -> Palette.error
         isHighlighted -> Palette.primary
@@ -132,7 +129,7 @@ private fun SingleDateInputBox(
             border = border,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AppDimensions.h56)
+                .height(AppDimensions.s56)
         ) {
             Row(
                 modifier = Modifier
@@ -154,7 +151,6 @@ private fun SingleDateInputBox(
                 )
             }
         }
-
         if (errorMsg.isNotBlank()) {
             Text(
                 text = errorMsg,
@@ -179,21 +175,13 @@ private fun DateCalendarDialog(
     val validDate = initialDate?.takeIf { it.isAfter(today) && !it.isAfter(maxDate) }
     var currentMonth by remember(minMonth, maxMonth) { mutableStateOf(YearMonth.from(validDate ?: today)) }
     var monthMenuExpanded by remember { mutableStateOf(false) }
-
     val locale = remember { Locale.forLanguageTag("es-ES") }
-    val monthShort = currentMonth.month
-        .getDisplayName(TextStyle.SHORT, locale)
-        .replace(".", "")
-        .uppercase(locale)
-
-    val availableMonths = remember(minMonth, maxMonth) {
-        (0L..maxBookingMonths.toLong()).map { minMonth.plusMonths(it) }
-    }
+    val monthShort = currentMonth.month.getDisplayName(TextStyle.SHORT, locale).replace(".", "").uppercase(locale)
+    val availableMonths = remember(minMonth, maxMonth) { (0L..maxBookingMonths.toLong()).map { minMonth.plusMonths(it) } }
 
     Dialog(onDismissRequest = onDismiss) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         val topOffset = with(LocalDensity.current) { 100.dp.roundToPx() }
-
         SideEffect {
             window?.let {
                 val gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
@@ -205,7 +193,6 @@ private fun DateCalendarDialog(
                 }
             }
         }
-
         Surface(
             shape = AppShapes.b5,
             color = Palette.white,
@@ -241,7 +228,6 @@ private fun DateCalendarDialog(
                                 modifier = Modifier.size(AppDimensions.ic18)
                             )
                         }
-
                         DropdownMenu(
                             expanded = monthMenuExpanded,
                             onDismissRequest = { monthMenuExpanded = false },
@@ -277,7 +263,6 @@ private fun DateCalendarDialog(
                                 tint = if (canGoBack) Palette.blackGray else Palette.darkGray.copy(alpha = 0.4f)
                             )
                         }
-
                         IconButton(
                             onClick = { currentMonth = currentMonth.plusMonths(1) },
                             enabled = canGoForward,
@@ -292,13 +277,12 @@ private fun DateCalendarDialog(
                         }
                     }
                 }
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8)
                 ) {
-                    listOf("L", "M", "X", "J", "V", "S", "D").forEach { day ->
+                    stringArrayResource(R.array.weekdays).forEach { day ->
                         Text(
                             text = day,
                             modifier = Modifier.weight(1f),
@@ -361,8 +345,8 @@ private fun DateCalendarDialog(
                                             .weight(1f)
                                             .aspectRatio(1f)
                                             .padding(
-                                                start = 1.dp,
-                                                end = 1.dp,
+                                                start = AppSpacing.p1,
+                                                end = AppSpacing.p1,
                                                 top = AppSpacing.p4,
                                                 bottom = AppSpacing.p4
                                             )

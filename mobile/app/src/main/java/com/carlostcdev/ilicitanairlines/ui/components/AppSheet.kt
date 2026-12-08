@@ -29,7 +29,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -56,7 +55,7 @@ fun BoxScope.AppSheet(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AppDimensions.h14)
+                .height(AppDimensions.s14)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                     scope.launch { sheetState.animateTo(!sheetState.targetValue) }
                 },
@@ -64,7 +63,7 @@ fun BoxScope.AppSheet(
         ) {
             Box(
                 modifier = Modifier
-                    .size(width = 48.dp, height = 4.dp)
+                    .size(width = AppDimensions.s48, height = AppDimensions.s4)
                     .background(Palette.lightGray, CircleShape)
             )
         }

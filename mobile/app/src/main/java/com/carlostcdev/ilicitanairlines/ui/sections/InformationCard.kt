@@ -122,14 +122,12 @@ fun InformationCard(
             )
             Column {
                 Text(
-                    text = if (seat != null) stringResource(R.string.seat) else stringResource(R.string.seat_without_select),
+                    text = if (seat != null) stringResource(R.string.seat) else stringResource(R.string.select_random_seat),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = AppTextSizes.t18
                 )
                 Text(
-                    text = (seat?.cabinClass ?: stringResource(R.string.economy_class))
-                        .lowercase(Locale.ROOT)
-                        .replaceFirstChar { it.titlecase(Locale.ROOT) }
+                    text = (seat?.cabinClass ?: stringResource(R.string.economy_class)).lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
                 )
             }
             if (seat != null) {

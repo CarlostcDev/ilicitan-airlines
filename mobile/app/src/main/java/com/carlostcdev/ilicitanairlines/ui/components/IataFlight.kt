@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 
@@ -47,7 +48,7 @@ private fun IataFlightPreview() {
     IlicitanAirlinesTheme {
         IataFlight(
             "IL849",
-            Modifier.padding(5.dp)
+            Modifier.padding(AppSpacing.p4)
         )
     }
 }

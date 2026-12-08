@@ -46,9 +46,7 @@ fun HeaderBar(
         TopAppBar(
             windowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier.fillMaxWidth(),
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Palette.transparent
-            ),
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Palette.transparent),
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -112,7 +112,7 @@ private fun DashedLine(
     dotAtStart: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Canvas(modifier = modifier.height(8.dp)) {
+    Canvas(modifier = modifier.height(AppDimensions.s8)) {
         val centerY = size.height / 2f
         val dotRadius = 3.5.dp.toPx()
         val dotX = if (dotAtStart) dotRadius else size.width - dotRadius

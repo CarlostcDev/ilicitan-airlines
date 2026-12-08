@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -36,6 +36,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.search.SearchScreen
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -46,6 +47,8 @@ fun IlicitanAirlinesApp() {
     val currentKey = backStack.lastOrNull()
     val flightsViewModel: FlightsViewModel = hiltViewModel()
     val layoutDirection = LocalLayoutDirection.current
+    val onNotScreens = setOf<NavKey>(Home)
+    val notScreen = onNotScreens.contains(currentKey)
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -60,23 +63,23 @@ fun IlicitanAirlinesApp() {
                             if (key != Home) backStack.add(key)
                         }
                     },
-                    onHome = currentKey is Home
+                    onScreen = notScreen
                 )
             },
             topBar = { ScreenHeaderBar(currentKey) { if (backStack.size > 1) backStack.removeLastOrNull() } },
-            contentWindowInsets = if (currentKey is Home) {
+            contentWindowInsets = if (notScreen) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
                 ScaffoldDefaults.contentWindowInsets
             },
-            containerColor = if (currentKey is Home) Palette.darkBlack else Palette.white,
+            containerColor = if (notScreen) Palette.darkBlack else Palette.white,
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
                 onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = if (currentKey is Flights) 0.dp else innerPadding.calculateTopPadding(),
+                    top = if (currentKey is Flights) AppSpacing.p0 else innerPadding.calculateTopPadding(),
                     end = innerPadding.calculateEndPadding(layoutDirection),
                     bottom = innerPadding.calculateBottomPadding()
                 ),

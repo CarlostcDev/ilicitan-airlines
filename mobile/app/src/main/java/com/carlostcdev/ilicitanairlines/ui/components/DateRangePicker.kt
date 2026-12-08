@@ -74,7 +74,6 @@ fun DateRangePicker(
     maxBookingMonths: Int = 6
 ) {
     require(maxBookingMonths >= 0)
-
     var showCalendar by remember { mutableStateOf(false) }
     var activeField by remember { mutableStateOf<Int?>(null) }
     val formatter = remember { DateTimeFormatter.ofPattern("d/M/yyyy") }
@@ -163,7 +162,7 @@ private fun DateInputBox(
             border = border,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AppDimensions.h56)
+                .height(AppDimensions.s56)
         ) {
             Row(
                 modifier = Modifier
@@ -409,8 +408,8 @@ private fun DateRangeCalendarDialog(
                                             .weight(1f)
                                             .aspectRatio(1f)
                                             .padding(
-                                                start = if (!isInRange || isStart) 1.dp else 0.dp,
-                                                end = if (!isInRange || isEnd) 1.dp else 0.dp,
+                                                start = if (!isInRange || isStart) AppSpacing.p1 else AppSpacing.p0,
+                                                end = if (!isInRange || isEnd) AppSpacing.p1 else AppSpacing.p0,
                                                 top = AppSpacing.p4,
                                                 bottom = AppSpacing.p4
                                             )
