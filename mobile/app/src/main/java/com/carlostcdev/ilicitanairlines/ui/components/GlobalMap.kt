@@ -32,6 +32,9 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.mapbox.common.MapboxCommonSettings
+import com.mapbox.common.SettingsServiceFactory
+import com.mapbox.common.SettingsServiceStorageType
 import com.mapbox.geojson.Point
 import com.mapbox.maps.ViewAnnotationAnchor
 import com.mapbox.maps.extension.compose.MapboxMap
@@ -54,6 +57,7 @@ import com.mapbox.maps.viewannotation.geometry
 import com.mapbox.maps.viewannotation.viewAnnotationOptions
 import com.mapbox.turf.TurfConstants
 import com.mapbox.turf.TurfMeasurement
+import com.mapbox.bindgen.Value
 
 @Suppress("COMPOSE_APPLIER_CALL_MISMATCH")
 @Composable
@@ -64,6 +68,11 @@ fun GlobalMap(
     onDestinationSelected: (AirportResponse) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    LaunchedEffect(Unit) {
+        SettingsServiceFactory.getInstance(SettingsServiceStorageType.PERSISTENT)
+            .set(MapboxCommonSettings.LANGUAGE, Value("es"))
+    }
+
     val originPoint = origin?.toPoint()
     val selectedDestinationPoint = selectedDestination?.toPoint()
     val route = remember(originPoint, selectedDestinationPoint) {

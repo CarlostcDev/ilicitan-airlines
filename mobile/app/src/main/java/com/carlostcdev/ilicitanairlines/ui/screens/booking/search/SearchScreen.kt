@@ -207,6 +207,8 @@ fun SearchScreen(
                             )
                             if (state.isRoundTrip) {
                                 DateRangePicker(
+                                    startTitle = stringResource(R.string.departure_date_title),
+                                    endTitle = stringResource(R.string.return_date_title),
                                     startDate = state.departureDate,
                                     endDate = state.arrivalDate,
                                     onDatesSelected = viewModel::onDatesSelected,
@@ -216,6 +218,7 @@ fun SearchScreen(
                                 )
                             } else if (state.isOneWay) {
                                 DatePicker(
+                                    title = stringResource(R.string.departure_date_title),
                                     date = state.departureDate,
                                     onDateSelected = viewModel::onDateSelected,
                                     errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
