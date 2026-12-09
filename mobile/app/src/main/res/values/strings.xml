@@ -72,4 +72,6 @@
     <string name="quantity">%1$dx</string>
     <string name="comparation">%1$s - %2$s</string>
     <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
+    <string name="departure_date_title">Fecha de salida</string>
+    <string name="return_date_title">Fecha de regreso</string>
 </resources>

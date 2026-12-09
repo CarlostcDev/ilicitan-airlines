@@ -66,13 +66,15 @@ fun DatePicker(
     modifier: Modifier = Modifier,
     placeholder: String = stringResource(R.string.departure_date_placeholder),
     errorMsg: String = "",
-    maxBookingMonths: Int = 6
+    maxBookingMonths: Int = 6,
+    title: String = ""
 ) {
     require(maxBookingMonths >= 0)
     var showCalendar by remember { mutableStateOf(false) }
     val formatter = remember { DateTimeFormatter.ofPattern("d/M/yyyy") }
 
     SingleDateInputBox(
+        title = title,
         text = date?.format(formatter).orEmpty(),
         placeholder = placeholder,
         errorMsg = errorMsg,
@@ -80,6 +82,7 @@ fun DatePicker(
         onClick = { showCalendar = true },
         modifier = modifier.fillMaxWidth()
     )
+
     if (showCalendar) {
         DateCalendarDialog(
             initialDate = date,
@@ -95,6 +98,7 @@ fun DatePicker(
 
 @Composable
 private fun SingleDateInputBox(
+    title: String,
     text: String,
     placeholder: String,
     errorMsg: String,
@@ -106,11 +110,19 @@ private fun SingleDateInputBox(
     val isPressed by interactionSource.collectIsPressedAsState()
     val hasValue = text.isNotBlank()
     val isHighlighted = isActive || isPressed || hasValue
+
+    val titleColor = when {
+        errorMsg.isNotBlank() -> Palette.error
+        hasValue -> Palette.primary
+        else -> Palette.dark
+    }
+
     val border = when {
         errorMsg.isNotBlank() -> BorderStroke(AppDimensions.bw2, Palette.error)
         isHighlighted -> BorderStroke(AppDimensions.bw2, Palette.primary)
         else -> null
     }
+
     val iconTint = when {
         errorMsg.isNotBlank() -> Palette.error
         isHighlighted -> Palette.primary
@@ -121,6 +133,12 @@ private fun SingleDateInputBox(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
+        if (title.isNotBlank()) {
+            Text(
+                text = title,
+                color = titleColor
+            )
+        }
         Surface(
             onClick = onClick,
             interactionSource = interactionSource,

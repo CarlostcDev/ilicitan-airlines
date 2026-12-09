@@ -71,7 +71,9 @@ fun DateRangePicker(
     endPlaceholder: String = stringResource(R.string.arrival_date_placeholder),
     startError: String = "",
     endError: String = "",
-    maxBookingMonths: Int = 6
+    maxBookingMonths: Int = 6,
+    startTitle: String = "",
+    endTitle: String = ""
 ) {
     require(maxBookingMonths >= 0)
     var showCalendar by remember { mutableStateOf(false) }
@@ -83,6 +85,7 @@ fun DateRangePicker(
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
     ) {
         DateInputBox(
+            title = startTitle,
             text = startDate?.format(formatter).orEmpty(),
             placeholder = startPlaceholder,
             errorMsg = startError,
@@ -94,6 +97,7 @@ fun DateRangePicker(
             modifier = Modifier.weight(1f)
         )
         DateInputBox(
+            title = endTitle,
             text = endDate?.format(formatter).orEmpty(),
             placeholder = endPlaceholder,
             errorMsg = endError,
@@ -126,6 +130,7 @@ fun DateRangePicker(
 
 @Composable
 private fun DateInputBox(
+    title: String,
     text: String,
     placeholder: String,
     errorMsg: String,
@@ -137,6 +142,12 @@ private fun DateInputBox(
     val isPressed by interactionSource.collectIsPressedAsState()
     val hasValue = text.isNotBlank()
     val isHighlighted = isActive || isPressed || hasValue
+
+    val titleColor = when {
+        errorMsg.isNotBlank() -> Palette.error
+        hasValue -> Palette.primary
+        else -> Palette.dark
+    }
 
     val border = when {
         errorMsg.isNotBlank() -> BorderStroke(AppDimensions.bw2, Palette.error)
@@ -154,6 +165,12 @@ private fun DateInputBox(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
+        if (title.isNotBlank()) {
+            Text(
+                text = title,
+                color = titleColor
+            )
+        }
         Surface(
             onClick = onClick,
             interactionSource = interactionSource,
