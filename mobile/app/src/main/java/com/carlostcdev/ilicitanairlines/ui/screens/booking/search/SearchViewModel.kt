@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.search
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

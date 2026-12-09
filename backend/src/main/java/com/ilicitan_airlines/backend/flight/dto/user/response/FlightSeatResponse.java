@@ -12,5 +12,5 @@ public record FlightSeatResponse(
 
         FlightSeatStatus status,
 
-        BigDecimal extraPrice,
+        BigDecimal extraPrice
 ) {}

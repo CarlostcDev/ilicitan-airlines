@@ -1,0 +1,27 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.booking
+
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
+import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
+import java.time.LocalDate
+
+data class BookingUiState(
+    val originAirport: AirportResponse? = null,
+    val destinationAirport: AirportResponse? = null,
+    val outboundDate: LocalDate? = null,
+    val inboundDate: LocalDate? = null,
+    val travelType: TravelType = TravelType.ROUND_TRIP,
+    val travelClass: CabinClassType = CabinClassType.ECONOMY,
+    val outboundFlight: Flight? = null,
+    val inboundFlight: Flight? = null,
+    val outboundBaggages: Set<Baggage> = emptySet(),
+    val inboundBaggages: Set<Baggage> = emptySet(),
+    val outboundSeat: Seat? = null,
+    val inboundSeat: Seat? = null
+) {
+    val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
+    val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
+}

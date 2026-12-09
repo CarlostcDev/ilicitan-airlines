@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.search
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
 import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse

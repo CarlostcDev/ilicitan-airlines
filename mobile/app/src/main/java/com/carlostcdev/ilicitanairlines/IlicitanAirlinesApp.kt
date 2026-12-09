@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -35,10 +36,11 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.baggages.BaggagesScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -49,6 +51,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
+    val bookingViewModel: BookingViewModel = viewModel()
     val flightsViewModel: FlightsViewModel = hiltViewModel()
     val layoutDirection = LocalLayoutDirection.current
     val onNotScreens = setOf<NavKey>(Home)
@@ -62,6 +65,7 @@ fun IlicitanAirlinesApp() {
                     selectedKey = currentKey,
                     onSelect = { key ->
                         if (currentKey != key) {
+                            bookingViewModel.reset()
                             backStack.clear()
                             backStack.add(Home)
                             if (key != Home) backStack.add(key)
@@ -97,12 +101,8 @@ fun IlicitanAirlinesApp() {
                     }
                     entry<Search> {
                         SearchScreen(
-                            onSearchFlights = {
-                                if (backStack.lastOrNull() == Search) {
-                                    flightsViewModel.searchFlights(it)
-                                    backStack.add(it)
-                                }
-                            }
+                            booking = bookingViewModel,
+                            onSearchFlights = { backStack.add(it) }
                         )
                     }
                     entry<Flights> { search ->
