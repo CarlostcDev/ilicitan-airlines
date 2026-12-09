@@ -25,7 +25,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
-import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
@@ -35,11 +34,10 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
-import com.carlostcdev.ilicitanairlines.ui.screens.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -74,7 +72,7 @@ fun IlicitanAirlinesApp() {
                     onScreen = notScreen
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey) { if (backStack.size > 1) backStack.removeLastOrNull() } },
+            topBar = { ScreenHeaderBar(currentKey, bookingViewModel) { if (backStack.size > 1) backStack.removeLastOrNull() } },
             contentWindowInsets = if (notScreen) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
@@ -102,41 +100,29 @@ fun IlicitanAirlinesApp() {
                     entry<Search> {
                         SearchScreen(
                             booking = bookingViewModel,
-                            onSearchFlights = { backStack.add(it) }
+                            onSearchFlights = {
+                                flightsViewModel.reset()
+                                backStack.add(it)
+                            }
                         )
                     }
                     entry<Flights> { search ->
                         FlightsScreen(
                             search = search,
+                            bookingViewModel = bookingViewModel,
                             viewModel = flightsViewModel,
                             headerHeight = innerPadding.calculateTopPadding(),
                             onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) },
                             onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(it) }
                         )
                     }
-                    entry<Baggages> { baggages ->
-                        BaggagesScreen(
-                            baggages = baggages,
-                            onNavigateToSeats = {
-                                if (backStack.lastOrNull() == baggages) {
-                                    backStack.add(
-                                        Seats(
-                                            originCity = baggages.originCity,
-                                            destinationCity = baggages.destinationCity,
-                                            isRoundTrip = baggages.isRoundTrip
-                                        )
-                                    )
-                                }
-                            }
-                        )
-                    }
                     entry<Seats> {
-                        val state by flightsViewModel.uiState.collectAsStateWithLifecycle()
-                        val outbound = state.selectedOutbound ?: return@entry
+                        val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
+                        val outbound = booking.outboundFlight ?: return@entry
 
                         SeatsScreen(
                             outboundFlight = outbound,
-                            returnFlight = state.selectedReturn
+                            returnFlight = booking.inboundFlight
                         )
                     }
                     entry<Reservations> {

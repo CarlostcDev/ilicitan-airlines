@@ -75,14 +75,7 @@ fun SearchScreen(
             travelClass = current.selectedCabinClass
         )
 
-        onSearchFlights(
-            Flights(
-                originAirportResponse = origin,
-                destinationAirportResponse = destination,
-                startDate = departureDate,
-                endDate = arrivalDate
-            )
-        )
+        onSearchFlights(Flights())
     }
 
     Column(modifier = modifier.fillMaxSize()) {

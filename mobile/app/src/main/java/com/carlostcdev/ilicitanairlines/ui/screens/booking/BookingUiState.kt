@@ -15,6 +15,7 @@ data class BookingUiState(
     val inboundDate: LocalDate? = null,
     val travelType: TravelType = TravelType.ROUND_TRIP,
     val travelClass: CabinClassType = CabinClassType.ECONOMY,
+    val passengers: Int = 1,
     val outboundFlight: Flight? = null,
     val inboundFlight: Flight? = null,
     val outboundBaggages: Set<Baggage> = emptySet(),
