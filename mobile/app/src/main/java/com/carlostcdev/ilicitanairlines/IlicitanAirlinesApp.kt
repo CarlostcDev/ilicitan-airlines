@@ -25,6 +25,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
+import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
@@ -35,6 +36,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
@@ -113,7 +115,13 @@ fun IlicitanAirlinesApp() {
                             viewModel = flightsViewModel,
                             headerHeight = innerPadding.calculateTopPadding(),
                             onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) },
-                            onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(it) }
+                            onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(Baggages) }
+                        )
+                    }
+                    entry<Baggages> {
+                        BaggagesScreen(
+                            bookingViewModel = bookingViewModel,
+                            onNavigateToSeats = { if (backStack.lastOrNull() == Baggages) backStack.add(Seats) }
                         )
                     }
                     entry<Seats> {

@@ -10,18 +10,10 @@ data object Home: NavKey
 data class Flights(val isReturn: Boolean = false): NavKey
 
 @Serializable
-data class Baggages(
-    val originCity: String,
-    val destinationCity: String,
-    val isRoundTrip: Boolean = false
-) : NavKey
+data object Baggages: NavKey
 
 @Serializable
-data class Seats(
-    val originCity: String,
-    val destinationCity: String,
-    val isRoundTrip: Boolean = false
-) : NavKey
+data object Seats: NavKey
 
 @Serializable
 data object Search: NavKey

@@ -29,13 +29,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -45,7 +45,6 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
-import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
@@ -64,7 +63,7 @@ fun FlightsScreen(
     viewModel: FlightsViewModel? = null,
     headerHeight: Dp = AppSpacing.p0,
     onNavigateToReturn: (Flights) -> Unit = {},
-    onNavigateToBaggages: (Baggages) -> Unit = {},
+    onNavigateToBaggages: () -> Unit = {},
     previewState: FlightsUiState = FlightsUiState()
 ) {
     val isPreview = LocalInspectionMode.current
@@ -246,17 +245,17 @@ fun FlightsScreen(
                     FlightCard(
                         flight = flight,
                         onClick = {
-                            if (bookingViewModel != null && origin != null && arrival != null) {
+                            if (bookingViewModel != null) {
                                 if (showReturnFlights) {
                                     val outbound = bookingViewModel.uiState.value.outboundFlight
                                     if (outbound != null) {
                                         bookingViewModel.setFlights(outbound, flight)
-                                        onNavigateToBaggages(Baggages(origin.cityName, arrival.cityName, true))
+                                        onNavigateToBaggages()
                                     }
                                 } else {
                                     bookingViewModel.setFlights(flight, null)
                                     if (isRoundTrip) onNavigateToReturn(Flights(isReturn = true))
-                                    else onNavigateToBaggages(Baggages(origin.cityName, arrival.cityName, false))
+                                    else onNavigateToBaggages()
                                 }
                             }
                         },

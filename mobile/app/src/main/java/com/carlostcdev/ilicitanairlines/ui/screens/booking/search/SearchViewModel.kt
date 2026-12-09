@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
@@ -190,12 +191,15 @@ class SearchViewModel @Inject constructor(
         _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
         globalSearchJob = viewModelScope.launch {
             try {
+                Log.d("GLOBAL_SEARCH", "Request: $request")
                 val response = flightRepository.searchGlobalFlights(request)
+                Log.d("GLOBAL_SEARCH", "Response: $response")
                 coroutineContext.ensureActive()
                 _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Success(response)) }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                Log.e("GLOBAL_SEARCH", "Error", e)
                 coroutineContext.ensureActive()
                 _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Error) }
             }
