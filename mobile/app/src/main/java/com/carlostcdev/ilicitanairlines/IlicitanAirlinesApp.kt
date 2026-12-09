@@ -10,13 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -40,8 +38,8 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScre
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -125,12 +123,8 @@ fun IlicitanAirlinesApp() {
                         )
                     }
                     entry<Seats> {
-                        val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
-                        val outbound = booking.outboundFlight ?: return@entry
-
                         SeatsScreen(
-                            outboundFlight = outbound,
-                            returnFlight = booking.inboundFlight
+                            bookingViewModel = bookingViewModel
                         )
                     }
                     entry<Reservations> {

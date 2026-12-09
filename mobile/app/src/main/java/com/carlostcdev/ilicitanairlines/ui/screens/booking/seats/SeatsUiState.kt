@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.seats
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.seats
 
 import com.carlostcdev.ilicitanairlines.model.Seat
 

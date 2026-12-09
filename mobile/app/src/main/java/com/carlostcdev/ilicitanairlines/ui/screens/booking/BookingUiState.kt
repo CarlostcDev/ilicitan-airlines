@@ -21,7 +21,9 @@ data class BookingUiState(
     val outboundBaggages: Set<Baggage> = emptySet(),
     val inboundBaggages: Set<Baggage> = emptySet(),
     val outboundSeat: Seat? = null,
-    val inboundSeat: Seat? = null
+    val inboundSeat: Seat? = null,
+    val outboundRandomSeat: Boolean = false,
+    val inboundRandomSeat: Boolean = false
 ) {
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY

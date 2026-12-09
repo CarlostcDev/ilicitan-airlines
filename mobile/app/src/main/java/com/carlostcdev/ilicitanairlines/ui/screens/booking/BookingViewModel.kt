@@ -43,7 +43,9 @@ class BookingViewModel: ViewModel() {
                 outboundBaggages = emptySet(),
                 inboundBaggages = emptySet(),
                 outboundSeat = null,
-                inboundSeat = null
+                inboundSeat = null,
+                outboundRandomSeat = false,
+                inboundRandomSeat = false
             )
         }
     }
@@ -57,11 +59,18 @@ class BookingViewModel: ViewModel() {
         }
     }
 
-    fun setSeats(outbound: Seat?, inbound: Seat?) {
+    fun setSeats(
+        outbound: Seat?,
+        inbound: Seat?,
+        randomOutbound: Boolean,
+        randomInbound: Boolean
+    ) {
         _uiState.update {
             it.copy(
-                outboundSeat = outbound,
-                inboundSeat = if (it.isRoundTrip) inbound else null
+                outboundSeat = if (randomOutbound) null else outbound,
+                inboundSeat = if (it.isRoundTrip && !randomInbound) inbound else null,
+                outboundRandomSeat = randomOutbound,
+                inboundRandomSeat = it.isRoundTrip && randomInbound
             )
         }
     }
