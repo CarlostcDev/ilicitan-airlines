@@ -8,11 +8,10 @@ data class AirportResponse(
     val iataCode: String,
     val cityName: String,
     val airportName: String,
-    val countryIsoCode: String,
+    val countryName: String,
     val cityBannerUrl: String,
     val latitude: Double? = null,
     val longitude: Double? = null
 ) {
-    val airportInformation: String get() = "$iataCode, $airportName"
-    val locationInformation: String get() = "$cityName, $countryIsoCode"
+    val locationInformation: String get() = "$cityName, $countryName"
 }

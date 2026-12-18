@@ -262,11 +262,11 @@ private fun calculateRoute(
 private fun GlobalMapPreview() {
     val origin = AirportResponse(
         id = 2, iataCode = "ALC", cityName = "Alicante", airportName = "Alicante-Elche Airport",
-        countryIsoCode = "ES", cityBannerUrl = "", latitude = 38.2822, longitude = -0.5582
+        countryName = "Spain", cityBannerUrl = "", latitude = 38.2822, longitude = -0.5582
     )
     val destination = AirportResponse(
         id = 21, iataCode = "MIA", cityName = "Miami", airportName = "Miami International Airport",
-        countryIsoCode = "US", cityBannerUrl = "", latitude = 25.7959, longitude = -80.2870
+        countryName = "United States", cityBannerUrl = "", latitude = 25.7959, longitude = -80.2870
     )
     IlicitanAirlinesTheme {
         GlobalMap(

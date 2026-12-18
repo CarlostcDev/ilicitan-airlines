@@ -19,8 +19,8 @@ public record AirportUserResponse(
         @Schema(description = "Nombre del aeropuerto", example = "Tokyo Haneda Airport")
         String airportName,
 
-        @Schema(description = "Código ISO del país", example = "JP")
-        String countryIsoCode,
+        @Schema(description = "Nombre del país", example = "Japan")
+        String countryName,
 
         @Schema(description = "URL de la imagen de la ciudad", example = "https://assets.ilicitan-airlines.com/tokyo.webp")
         String cityBannerUrl,
