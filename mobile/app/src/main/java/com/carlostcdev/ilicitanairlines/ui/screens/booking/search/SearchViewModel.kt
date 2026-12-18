@@ -134,6 +134,18 @@ class SearchViewModel @Inject constructor(
         onDatesSelected(date, null)
     }
 
+    fun onRemovePassenger() {
+        _uiState.update { state ->
+            state.copy(passengers = state.passengers - 1)
+        }
+    }
+
+    fun onAddPassenger() {
+        _uiState.update { state ->
+            state.copy(passengers = state.passengers + 1)
+        }
+    }
+
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }

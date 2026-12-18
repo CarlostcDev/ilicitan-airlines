@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,12 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -36,6 +36,7 @@ import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.AppPopup
 import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.DatePicker
@@ -56,7 +57,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun SearchScreen(
-    booking: BookingViewModel,
+    bookingViewModel: BookingViewModel,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = hiltViewModel<SearchViewModel>(),
     onSearchFlights: (Flights) -> Unit = {}
@@ -72,13 +73,14 @@ fun SearchScreen(
         val departureDate = current.departureDate ?: return@search
         val arrivalDate = if (current.isRoundTrip) current.arrivalDate ?: return@search else null
 
-        booking.setSearch(
+        bookingViewModel.setSearch(
             origin = origin,
             destination = destination,
             outboundDate = departureDate,
             inboundDate = arrivalDate,
             travelType = current.selectedTravelType,
-            travelClass = current.selectedCabinClass
+            travelClass = current.selectedCabinClass,
+            passengers = current.passengers
         )
 
         onSearchFlights(Flights())
@@ -165,28 +167,69 @@ fun SearchScreen(
                                 maxBookingMonths = 12
                             )
                         }
-                        Box(
-                            modifier = Modifier
-                                .size(AppDimensions.s56)
-                                .background(color = Palette.lightGray, shape = AppShapes.b5),
-                            contentAlignment = Alignment.Center
+                        AppPopup(
+                            count = state.passengers
                         ) {
-                            Box {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_user),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(AppDimensions.ic30),
-                                    tint = Palette.darkGray
+                            Column(
+                                modifier = Modifier.padding(AppSpacing.p12)
+                            ) {
+                                Text(
+                                    text = "Pasajeros",
+                                    fontSize = AppTextSizes.t20,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Palette.dark
                                 )
-                                Badge(
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .offset(x = (-4).dp, y = (-4).dp),
-                                    containerColor = Palette.primary,
-                                    contentColor = Palette.white
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text("3")
+                                    Text(
+                                        text = "Adulto"
+                                    )
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_minus),
+                                            contentDescription = "Quitar adulto",
+                                            modifier = Modifier
+                                                .size(AppDimensions.ic24)
+                                                .clip(CircleShape)
+                                                .background(if (state.passengers > 1) Palette.primary else Palette.lightGray)
+                                                .clickable(
+                                                    enabled = state.passengers > 1,
+                                                    onClick = viewModel::onRemovePassenger
+                                                )
+                                                .padding(AppSpacing.p2),
+                                            tint = if (state.passengers > 1) Palette.white else Palette.gray
+                                        )
+                                        Text(
+                                            text = "${state.passengers}"
+                                        )
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_plus),
+                                            contentDescription = "Añadir adulto",
+                                            modifier = Modifier
+                                                .size(AppDimensions.ic24)
+                                                .clip(CircleShape)
+                                                .background(if (state.passengers < 8) Palette.primary else Palette.lightGray)
+                                                .clickable(
+                                                    enabled = state.passengers < 8,
+                                                    onClick = viewModel::onAddPassenger
+                                                )
+                                                .padding(AppSpacing.p2),
+                                            tint = if (state.passengers < 8) Palette.white else Palette.gray
+                                        )
+                                    }
                                 }
+                            }
+                            Separator()
+                            Column(
+
+                            ) {
+
                             }
                         }
                     }

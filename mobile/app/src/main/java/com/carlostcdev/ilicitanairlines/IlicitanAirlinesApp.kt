@@ -99,7 +99,7 @@ fun IlicitanAirlinesApp() {
                     }
                     entry<Search> {
                         SearchScreen(
-                            booking = bookingViewModel,
+                            bookingViewModel = bookingViewModel,
                             onSearchFlights = {
                                 flightsViewModel.reset()
                                 backStack.add(it)

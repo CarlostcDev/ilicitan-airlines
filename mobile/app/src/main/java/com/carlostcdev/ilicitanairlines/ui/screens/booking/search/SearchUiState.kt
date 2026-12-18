@@ -31,7 +31,9 @@ data class SearchUiState(
     val arrivalAirportsStatus: RequestStatus<List<AirportResponse>> = RequestStatus.Idle,
     val globalDestinationsStatus: RequestStatus<List<GlobalFlightDestinationResponse>> = RequestStatus.Idle,
     val selectedOrigin: AirportResponse? = null,
-    val selectedDestination: AirportResponse? = null
+    val selectedDestination: AirportResponse? = null,
+
+    val passengers: Int = 1
 ) {
     val origin: String get() = selectedOrigin?.locationInformation.orEmpty()
     val destination: String get() = selectedDestination?.locationInformation.orEmpty()
