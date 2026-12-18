@@ -45,11 +45,9 @@ class SearchViewModel @Inject constructor(
                     else -> it.selectedTravelType
                 },
                 selectedDestination = if (index == 2) null else it.selectedDestination,
-                departureDate = null,
                 arrivalDate = null,
                 originError = null,
                 destinationError = null,
-                departureError = null,
                 arrivalError = null
             )
         }

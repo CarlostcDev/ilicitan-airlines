@@ -312,7 +312,7 @@ public class FlightService {
                 airport.getIataCode(),
                 airport.getCity().getName(),
                 airport.getName(),
-                airport.getCity().getCountry().getIsoCode(),
+                airport.getCity().getCountry().getName(),
                 airport.getCity().getBannerCityUrl(),
                 airport.getLatitude(),
                 airport.getLongitude()

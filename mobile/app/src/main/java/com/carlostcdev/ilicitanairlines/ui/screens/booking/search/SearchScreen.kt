@@ -8,9 +8,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Badge
+import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -21,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +48,7 @@ import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -131,29 +137,59 @@ fun SearchScreen(
                         selectedAirportResponse = state.selectedDestination,
                         airportResponses = state.arrivalAirportResponses
                     )
-
                     Separator()
-                    if (state.isRoundTrip) {
-                        DateRangePicker(
-                            startTitle = stringResource(R.string.departure_date_title),
-                            endTitle = stringResource(R.string.return_date_title),
-                            startDate = state.departureDate,
-                            endDate = state.arrivalDate,
-                            onDatesSelected = viewModel::onDatesSelected,
-                            startError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                            endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
-                            maxBookingMonths = 12
-                        )
-                    } else if (state.isOneWay) {
-                        DatePicker(
-                            title = stringResource(R.string.departure_date_title),
-                            date = state.departureDate,
-                            onDateSelected = viewModel::onDateSelected,
-                            errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
-                            maxBookingMonths = 12
-                        )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                    ) {
+                        if (state.isRoundTrip) {
+                            DateRangePicker(
+                                modifier = Modifier.weight(1f),
+                                startTitle = stringResource(R.string.departure_date_title),
+                                endTitle = stringResource(R.string.return_date_title),
+                                startDate = state.departureDate,
+                                endDate = state.arrivalDate,
+                                onDatesSelected = viewModel::onDatesSelected,
+                                startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+                                endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                                maxBookingMonths = 12
+                            )
+                        } else if (state.isOneWay) {
+                            DatePicker(
+                                modifier = Modifier.weight(1f),
+                                title = stringResource(R.string.departure_date_title),
+                                date = state.departureDate,
+                                onDateSelected = viewModel::onDateSelected,
+                                errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
+                                maxBookingMonths = 12
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(AppDimensions.s56)
+                                .background(color = Palette.lightGray, shape = AppShapes.b5),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_user),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(AppDimensions.ic30),
+                                    tint = Palette.darkGray
+                                )
+                                Badge(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .offset(x = (-4).dp, y = (-4).dp),
+                                    containerColor = Palette.primary,
+                                    contentColor = Palette.white
+                                ) {
+                                    Text("3")
+                                }
+                            }
+                        }
                     }
-
                     AppButton(
                         label = stringResource(R.string.search_flights),
                         onClick = searchFlights
