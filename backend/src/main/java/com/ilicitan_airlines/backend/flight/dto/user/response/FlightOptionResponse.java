@@ -37,6 +37,9 @@ public record FlightOptionResponse(
         @Schema(description = "Estado actual del vuelo", example = "SCHEDULED")
         FlightStatus status,
 
+        @Schema(description = "Modelo de la aeronave", example = "Airbus A320")
+        String aircraftModel,
+
         @Schema(description = "Lista de tarifas disponibles para el vuelo")
         List<FlightFareOptionResponse> fares
 ) {}

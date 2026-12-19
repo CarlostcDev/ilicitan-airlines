@@ -23,6 +23,7 @@ data class Flight(
     val departureTime: String get() = (option.estimatedDepartureTime ?: option.departureTime).format(DateTimeFormatter.ofPattern("HH:mm"))
     val arrivalDate: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH))
     val arrivalTime: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).format(DateTimeFormatter.ofPattern("HH:mm"))
+    val aircraftModel: String get() = option.aircraftModel
     val price: Double get() = fare.basePrice
     val totalPrice: Double get() = fare.totalBasePrice
     val status: String get() = when (option.status) {

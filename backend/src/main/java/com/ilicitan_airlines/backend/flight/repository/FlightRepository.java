@@ -11,15 +11,10 @@ import java.util.List;
 
 public interface FlightRepository extends JpaRepository<Flight, Long> {
     @Query("""
-            SELECT f FROM Flight f
-            JOIN FETCH f.origin
-            JOIN FETCH f.destination
-            WHERE f.origin.id = :originId
-            AND f.destination.id = :destinationId
-            AND f.scheduledDepartureUtc >= :startUtc
-            AND f.scheduledDepartureUtc < :endUtc
-            AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
-            AND f.status IN :statuses
+            SELECT f FROM Flight f JOIN FETCH f.origin JOIN FETCH f.destination JOIN FETCH f.aircraft a JOIN FETCH a.aircraftModel
+            WHERE f.origin.id = :originId AND f.destination.id = :destinationId
+            AND f.scheduledDepartureUtc >= :startUtc AND f.scheduledDepartureUtc < :endUtc
+            AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc AND f.status IN :statuses
             ORDER BY f.scheduledDepartureUtc
             """)
     List<Flight> searchFlights(
@@ -32,16 +27,9 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
     );
 
     @Query("""
-        SELECT f FROM Flight f
-        JOIN FETCH f.origin
-        JOIN FETCH f.destination d
-        JOIN FETCH d.city c
-        JOIN FETCH c.country
-        WHERE f.origin.id = :originId
-        AND d.status = :airportStatus
-        AND f.scheduledDepartureUtc >= :startUtc
-        AND f.scheduledDepartureUtc < :endUtc
-        AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
+        SELECT f FROM Flight f JOIN FETCH f.origin JOIN FETCH f.destination d JOIN FETCH d.city c JOIN FETCH c.country
+        WHERE f.origin.id = :originId AND d.status = :airportStatus AND f.scheduledDepartureUtc >= :startUtc
+        AND f.scheduledDepartureUtc < :endUtc AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
         AND f.status IN :statuses
         """)
     List<Flight> searchGlobalOutboundFlights(
@@ -54,14 +42,9 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
     );
 
     @Query("""
-        SELECT f FROM Flight f
-        JOIN FETCH f.origin
-        JOIN FETCH f.destination
-        WHERE f.destination.id = :originId
-        AND f.origin.id IN :destinationIds
-        AND f.scheduledDepartureUtc >= :startUtc
-        AND f.scheduledDepartureUtc < :endUtc
-        AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
+        SELECT f FROM Flight f JOIN FETCH f.origin JOIN FETCH f.destination
+        WHERE f.destination.id = :originId AND f.origin.id IN :destinationIds AND f.scheduledDepartureUtc >= :startUtc
+        AND f.scheduledDepartureUtc < :endUtc AND COALESCE(f.estimatedDepartureUtc, f.scheduledDepartureUtc) > :nowUtc
         AND f.status IN :statuses
         """)
     List<Flight> searchGlobalReturnFlights(

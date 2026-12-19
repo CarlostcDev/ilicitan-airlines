@@ -20,5 +20,6 @@ data class FlightOptionResponse(
     val estimatedArrivalTime: LocalDateTime? = null,
     val durationMinutes: Long,
     val status: String,
+    val aircraftModel: String,
     val fares: List<FlightFareOptionResponse>
 )

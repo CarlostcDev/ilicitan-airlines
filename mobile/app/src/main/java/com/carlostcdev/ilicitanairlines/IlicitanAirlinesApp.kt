@@ -32,6 +32,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
+import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScreen
@@ -41,6 +42,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap.SeatMapScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.TravelResumeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -90,14 +92,12 @@ fun IlicitanAirlinesApp(
             },
             containerColor = if (isScreenWithoutHeader) Palette.darkBlack else Palette.white
         ) { innerPadding ->
-            val headerHeight = innerPadding.calculateTopPadding()
-
             NavDisplay(
                 backStack = backStack,
                 onBack = ::navigateBack,
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                    top = if (backStack.lastOrNull() is Flights) AppSpacing.p0 else headerHeight,
+                    top = if (backStack.lastOrNull() is Flights) AppSpacing.p0 else innerPadding.calculateTopPadding(),
                     end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
                     bottom = innerPadding.calculateBottomPadding()
                 ),
@@ -132,7 +132,7 @@ fun IlicitanAirlinesApp(
                             search = key,
                             bookingViewModel = bookingViewModel,
                             viewModel = flightsViewModel,
-                            headerHeight = headerHeight,
+                            headerHeight = innerPadding.calculateTopPadding(),
                             onNavigateToReturn = { navigateFrom(key, Flights(isReturn = true)) },
                             onNavigateToBaggages = { navigateFrom(key, Baggages) }
                         )
@@ -150,7 +150,10 @@ fun IlicitanAirlinesApp(
                         SeatsScreen(
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
-                            onSelectSeat = { navigateFrom(Seats, SeatMap(it)) }
+                            onSelectSeat = { navigateFrom(Seats, SeatMap(it)) },
+                            onConfirm = {
+                                navigateFrom(Seats, Home)
+                            }
                         )
                     }
                     entry<SeatMap> { key ->
@@ -162,6 +165,12 @@ fun IlicitanAirlinesApp(
                                 seatsViewModel.onSelectSeat(seat, key.flightType)
                                 navigateBack()
                             }
+                        )
+                    }
+                    entry<TravelResume> {
+                        TravelResumeScreen(
+                            bookingViewModel = bookingViewModel,
+                            onConfirm = {}
                         )
                     }
                 }

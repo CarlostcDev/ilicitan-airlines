@@ -123,6 +123,7 @@ public class FlightService {
                 toLocalTime(flight.getEstimatedArrivalUtc(), destinationTimezone),
                 Duration.between(flight.getScheduledDepartureUtc(), flight.getScheduledArrivalUtc()).toMinutes(),
                 flight.getStatus(),
+                flight.getAircraft().getAircraftModel().getManufacturer() + " " + flight.getAircraft().getAircraftModel().getModel(),
                 fares
         );
     }
