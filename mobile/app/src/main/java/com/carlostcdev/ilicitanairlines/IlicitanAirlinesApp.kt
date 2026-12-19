@@ -38,6 +38,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScre
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
@@ -150,6 +151,17 @@ fun IlicitanAirlinesApp(
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
                             onSelectSeat = { navigateFrom(Seats, SeatMap(it)) }
+                        )
+                    }
+                    entry<SeatMap> { key ->
+                        SeatMapScreen(
+                            bookingViewModel = bookingViewModel,
+                            seatsViewModel = seatsViewModel,
+                            flightType = key.flightType,
+                            onConfirm = { seat ->
+                                seatsViewModel.onSelectSeat(seat, key.flightType)
+                                navigateBack()
+                            }
                         )
                     }
                 }

@@ -30,8 +30,8 @@ import java.util.Locale
 
 @Composable
 fun CabinClassCard(
-    classes: List<CabinClassResponse>,
-    colorMapper: (CabinClassType) -> Color,
+    cabinClass: CabinClassResponse,
+    color: Color,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -46,19 +46,24 @@ fun CabinClassCard(
                 .padding(AppSpacing.p12)
                 .fillMaxWidth()
         ) {
-            classes.forEach { cabinClass ->
-                CabinClassItem(
-                    cabinClass = cabinClass,
-                    color = colorMapper(cabinClass.type)
-                )
-            }
+            CabinClassItem(
+                name = cabinClass.name,
+                price = cabinClass.price,
+                color = color
+            )
+            CabinClassItem(
+                name = "Ocupado",
+                price = 0.0,
+                color = Palette.silverGray
+            )
         }
     }
 }
 
 @Composable
 private fun CabinClassItem(
-    cabinClass: CabinClassResponse,
+    name: String,
+    price: Double,
     color: Color
 ) {
     Row(
@@ -72,11 +77,11 @@ private fun CabinClassItem(
         ) {}
         Column {
             Text(
-                text = cabinClass.name.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) },
+                text = name.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) },
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = stringResource(R.string.price, cabinClass.price),
+                text = stringResource(R.string.price, price),
                 fontSize = AppTextSizes.t12
             )
         }
@@ -88,19 +93,8 @@ private fun CabinClassItem(
 private fun CabinClassCardPreview() {
     IlicitanAirlinesTheme {
         CabinClassCard(
-            classes = listOf(
-                CabinClassResponse("Economy", CabinClassType.ECONOMY, 24.99),
-                CabinClassResponse("Premium", CabinClassType.PREMIUM, 99.99),
-                CabinClassResponse("Business", CabinClassType.BUSINESS, 499.99)
-            ),
-            colorMapper = { classType ->
-                when (classType) {
-                    CabinClassType.ECONOMY -> Palette.primary
-                    CabinClassType.PREMIUM -> Palette.yellow
-                    CabinClassType.BUSINESS -> Palette.orange
-                    else -> Palette.darkGray
-                }
-            },
+            cabinClass = CabinClassResponse("Economy", CabinClassType.ECONOMY, 24.99),
+            color = Palette.primary,
             modifier = Modifier.padding(AppSpacing.p12)
         )
     }
