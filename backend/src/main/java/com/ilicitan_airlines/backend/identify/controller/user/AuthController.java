@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -55,6 +56,14 @@ public class AuthController {
                     .build();
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/csrf")
+    @Operation(summary = "Obtener el token CSRF")
+    public ResponseEntity<CsrfToken> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(csrfToken);
     }
 
     private ResponseEntity<AuthResponse> tokenResponse(AuthResponse response, boolean webClient) {

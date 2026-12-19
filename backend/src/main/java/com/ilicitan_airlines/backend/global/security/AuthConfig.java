@@ -7,8 +7,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.*;
+
 import java.io.IOException;
 import java.security.interfaces.RSAPublicKey;
 
@@ -31,5 +33,25 @@ public class AuthConfig {
         try (var input = privateKey.getInputStream()) {
             return NimbusJwtEncoder.withKeyPair(publicKey, RsaKeyConverters.pkcs8().convert(input)).build();
         }
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(
+            RSAPublicKey publicKey,
+            SessionJwtValidator sessionJwtValidator,
+            @Value("${auth.jwt.issuer}") String issuer,
+            @Value("${auth.jwt.audience}") String audience
+    ) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(publicKey)
+                .signatureAlgorithm(SignatureAlgorithm.RS256)
+                .build();
+
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(issuer),
+                new JwtAudienceValidator(audience),
+                sessionJwtValidator
+        ));
+
+        return decoder;
     }
 }
