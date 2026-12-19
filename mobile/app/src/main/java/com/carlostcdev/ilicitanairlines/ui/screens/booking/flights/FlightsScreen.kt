@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -182,6 +183,14 @@ fun FlightsScreen(
             LazyColumn(
                 modifier = modifier
                     .padding(top = if (destination != null && !hasImageError) 0.dp else headerHeight)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Palette.secondary, Palette.darkBlack),
+                            startY = with(LocalDensity.current) {
+                                if (destination != null && !hasImageError) 230.dp.toPx() else 0f
+                            }
+                        )
+                    )
                     .fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8),
                 contentPadding = PaddingValues(
@@ -217,7 +226,7 @@ fun FlightsScreen(
                                             0.3f to Palette.transparent,
                                             0.7f to Palette.transparent,
                                             0.9f to Palette.transparentGreen,
-                                            1.0f to Palette.secondaryBlack
+                                            1.0f to Palette.secondary
                                         )
                                     )
                             )

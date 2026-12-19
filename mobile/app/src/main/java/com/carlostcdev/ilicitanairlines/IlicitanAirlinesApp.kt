@@ -54,7 +54,7 @@ fun IlicitanAirlinesApp(
     seatsViewModel: SeatsViewModel = viewModel()
 ) {
     val backStack = rememberNavBackStack(Home)
-    val isScreenWithoutHeader = backStack.lastOrNull() in setOf<NavKey>(Home)
+    val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
     fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
