@@ -3,7 +3,7 @@ CREATE TABLE auth_session (
     user_id BIGINT UNSIGNED NOT NULL,
     family_id BINARY(16) NOT NULL,
     refresh_token_hash BINARY(32) NOT NULL,
-    client_type ENUM('WEB', 'MOBILE') NOT NULL,
+    client_type ENUM('WEB', 'MOBILE', 'DESKTOP') NOT NULL,
     expires_at DATETIME(6) NOT NULL,
     revoked_at DATETIME(6),
     revocation_reason ENUM('ROTATED', 'LOGOUT', 'TOKEN_REUSE', 'PASSWORD_CHANGED', 'ACCOUNT_DISABLED'),
