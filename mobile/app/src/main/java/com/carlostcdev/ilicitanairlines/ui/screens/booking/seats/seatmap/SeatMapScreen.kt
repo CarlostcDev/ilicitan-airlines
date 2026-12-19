@@ -1,0 +1,152 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.seat.toSeat
+import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.CabinClassCard
+import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
+import com.carlostcdev.ilicitanairlines.ui.sections.SeatMapCard
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+
+@Composable
+fun SeatMapScreen(
+    bookingViewModel: BookingViewModel,
+    flightType: FlightType,
+    onConfirm: (Seat) -> Unit,
+    seatsViewModel: SeatsViewModel,
+    modifier: Modifier = Modifier,
+    viewModel: SeatMapViewModel = hiltViewModel()
+) {
+    val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
+    val seatsState by seatsViewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val flight = when (flightType) {
+        FlightType.OUTBOUND -> booking.outboundFlight
+        FlightType.INBOUND -> booking.inboundFlight
+    } ?: return
+    val previousSeat = when (flightType) {
+        FlightType.OUTBOUND -> seatsState.selectedSeatOutbound
+        FlightType.INBOUND -> seatsState.selectedSeatInbound
+    }
+    val cabinClass = booking.travelClass
+    val color = seatsState.getColor(cabinClass)
+
+    LaunchedEffect(flight.id, cabinClass) {
+        viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
+    }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(AppSpacing.p12),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+    ) {
+        when (val status = state.seatMapStatus) {
+            RequestStatus.Idle, RequestStatus.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Palette.primary)
+                }
+            }
+            RequestStatus.Error -> {
+                AppButton(
+                    label = stringResource(R.string.retry),
+                    onClick = {
+                        viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
+                    }
+                )
+            }
+            is RequestStatus.Success -> {
+                val seatMap = status.data
+
+                CabinClassCard(
+                    cabinClassName = cabinClass.title,
+                    cabinClassPrice = seatMap.price,
+                    color = color
+                )
+                SeatMapCard(
+                    seats = seatMap.seats,
+                    minRow = seatMap.minRow,
+                    maxRow = seatMap.maxRow,
+                    maxColumn = seatMap.maxColumn,
+                    selectedSeat = state.selectedSeat,
+                    onSelectSeat = viewModel::onSelectSeat,
+                    color = color,
+                    modifier = Modifier.weight(1f)
+                )
+                state.selectedSeat?.let { seat ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(AppDimensions.shadow, AppShapes.b15)
+                            .clip(AppShapes.b15)
+                            .background(Palette.white)
+                            .padding(AppSpacing.p12),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = stringResource(R.string.seat_selected_click),
+                            fontSize = AppTextSizes.t18,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = seat.value,
+                                fontSize = AppTextSizes.t18,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Palette.primary
+                            )
+                            Text(
+                                text = stringResource(R.string.price_added, seatMap.price)
+                            )
+                        }
+                    }
+                }
+                AppButton(
+                    label = stringResource(R.string.seat_select),
+                    enabled = state.selectedSeat != null,
+                    onClick = {
+                        state.selectedSeat?.let {
+                            onConfirm(it.toSeat(cabinClass, seatMap.price))
+                        }
+                    }
+                )
+            }
+        }
+    }
+}

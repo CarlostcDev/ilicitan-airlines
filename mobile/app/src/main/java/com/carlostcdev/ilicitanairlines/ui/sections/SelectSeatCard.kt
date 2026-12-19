@@ -92,7 +92,7 @@ fun SelectSeatCard(
                     fontWeight = FontWeight.Medium
                 )
                 AppButton(
-                    stringResource(R.string.select_seat),
+                    stringResource(R.string.seat_select),
                     onClick = onSelectSeat
                 )
                 AppButton(

@@ -24,7 +24,6 @@
 
     <string name="seat_selected_description">Asiento seleccionado</string>
     <string name="class_selected_description">Clase seleccionada</string>
-    <string name="select_seat">Seleccionar asiento</string>
     <string name="select_random_seat">Asiento aleatorio</string>
     <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
 
@@ -69,6 +68,7 @@
     <string name="see_all">Ver todos</string>
     <string name="flight_fare">Vuelo %1$s - %2$s</string>
     <string name="seat_selected">Asiento %1$s</string>
+    <string name="seat_selected_click">Asiento seleccionado:</string>
     <string name="quantity">%1$dx</string>
     <string name="comparation">%1$s - %2$s</string>
     <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
@@ -78,4 +78,5 @@
     <string name="adult">Adulto</string>
     <string name="minor">Menor de %1$d años</string>
     <string name="cabin_class">Clase de cabina</string>
+    <string name="seat_select">Seleccionar asiento</string>
 </resources>

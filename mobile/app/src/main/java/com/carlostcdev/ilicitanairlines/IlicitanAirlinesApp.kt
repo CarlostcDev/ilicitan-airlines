@@ -38,9 +38,9 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScre
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes

@@ -4,6 +4,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class SeatMapResponse(
-    val cabinClass: CabinClassResponse,
+    val price: Double,
+    val minRow: Int,
+    val maxRow: Int,
+    val maxColumn: Char,
     val seats: List<SeatResponse>
 )

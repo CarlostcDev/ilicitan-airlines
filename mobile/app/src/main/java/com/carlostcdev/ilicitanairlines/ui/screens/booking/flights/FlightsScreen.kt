@@ -67,21 +67,19 @@ fun FlightsScreen(
     onNavigateToBaggages: () -> Unit = {},
     previewState: FlightsUiState = FlightsUiState()
 ) {
-    val isPreview = LocalInspectionMode.current
-    val flightsViewModel = if (isPreview) null else viewModel ?: hiltViewModel<FlightsViewModel>()
+    val flightsViewModel = if (LocalInspectionMode.current) null else viewModel ?: hiltViewModel<FlightsViewModel>()
     val state = flightsViewModel?.uiState?.collectAsStateWithLifecycle()?.value ?: previewState
     val booking = bookingViewModel?.uiState?.collectAsStateWithLifecycle()?.value
     val origin = booking?.originAirport
     val arrival = booking?.destinationAirport
     val destination = if (search.isReturn) origin else arrival
     val isRoundTrip = booking?.isRoundTrip == true
-    val showReturnFlights = search.isReturn
 
     LaunchedEffect(origin, arrival, booking?.outboundDate, booking?.inboundDate, booking?.travelType, booking?.travelClass, booking?.passengers) {
         if (booking != null) flightsViewModel?.ensureSearch(booking)
     }
 
-    val flights = if (showReturnFlights) state.returnFlights else state.outboundFlights
+    val flights = if (search.isReturn) state.returnFlights else state.outboundFlights
     val noFlightsAvailable = state.outboundFlights.isEmpty() || (isRoundTrip && state.returnFlights.isEmpty())
     var hasImageError by remember(destination?.cityBannerUrl) { mutableStateOf(false) }
 
@@ -218,7 +216,8 @@ fun FlightsScreen(
                                             0.0f to Palette.transparentGreen,
                                             0.3f to Palette.transparent,
                                             0.7f to Palette.transparent,
-                                            1.0f to Palette.white
+                                            0.9f to Palette.transparentGreen,
+                                            1.0f to Palette.secondaryBlack
                                         )
                                     )
                             )
@@ -252,7 +251,7 @@ fun FlightsScreen(
                         flight = flight,
                         onClick = {
                             if (bookingViewModel != null) {
-                                if (showReturnFlights) {
+                                if (search.isReturn) {
                                     val outbound = bookingViewModel.uiState.value.outboundFlight
                                     if (outbound != null) {
                                         bookingViewModel.setFlights(outbound, flight)

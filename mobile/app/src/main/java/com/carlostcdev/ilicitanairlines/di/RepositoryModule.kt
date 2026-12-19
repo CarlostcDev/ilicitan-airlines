@@ -6,6 +6,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRe
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.NetworkBaggageRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.NetworkFlightRepository
+import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.NetworkSeatRepository
+import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.SeatRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -26,4 +28,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindBaggageRepository(repository: NetworkBaggageRepository): BaggageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSeatRepository(repository: NetworkSeatRepository): SeatRepository
 }

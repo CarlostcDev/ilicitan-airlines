@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Surface
@@ -35,6 +34,7 @@ fun SeatMapCard(
     maxColumn: Char,
     selectedSeat: SeatResponse?,
     onSelectSeat: (SeatResponse) -> Unit,
+    color: Color,
     modifier: Modifier = Modifier
 ) {
     val seatsByCoordinate = seats.associateBy { (it.number shl 8) or it.letter.code }
@@ -56,11 +56,11 @@ fun SeatMapCard(
                 count = rowCount,
                 key = { index -> minRow + index }
             ) { index ->
-                val rowNumber = minRow + index
                 SeatRowItem(
-                    rowNumber = rowNumber,
+                    rowNumber = minRow + index,
                     columnGroups = columnGroups,
                     seatsByCoordinate = seatsByCoordinate,
+                    color = color,
                     selectedSeat = selectedSeat,
                     onSelectSeat = onSelectSeat
                 )
@@ -109,17 +109,10 @@ private fun SeatRowItem(
     rowNumber: Int,
     columnGroups: List<List<Char>>,
     seatsByCoordinate: Map<Int, SeatResponse>,
+    color: Color,
     selectedSeat: SeatResponse?,
     onSelectSeat: (SeatResponse) -> Unit
 ) {
-    val rowSeats = columnGroups.flatten().map { letter ->
-        seatsByCoordinate[(rowNumber shl 8) or letter.code]
-    }
-    if (rowSeats.all { it == null }) {
-        Spacer(modifier = Modifier.size(AppDimensions.ic24))
-        return
-    }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -143,11 +136,11 @@ private fun SeatRowItem(
                 ) {
                     group.forEach { letter ->
                         val seat = seatsByCoordinate[(rowNumber shl 8) or letter.code]
-                        val isSelected = seat != null && seat == selectedSeat
+                        val isSelected = seat != null && seat.id == selectedSeat?.id
                         val seatColor = when {
                             seat == null -> Palette.silverGray
                             isSelected -> Palette.secondary
-                            else -> colorMapper(seat.cabinClass)
+                            else -> color
                         }
 
                         Surface(
@@ -195,16 +188,7 @@ private fun buildColumnGroups(columns: List<Char>): List<List<Char>> {
                 columns.subList(total - 4, total)
             )
         }
-    }
-}
-
-private fun colorMapper(className: String): Color {
-    return when (className) {
-        "ECONOMY" -> Palette.primary
-        "PREMIUM" -> Palette.yellow
-        "BUSINESS" -> Palette.orange
-        else -> Palette.darkGray
-    }
+    }.filter { it.isNotEmpty() }
 }
 
 @Preview(showBackground = true)
@@ -215,13 +199,8 @@ private fun SeatMapCardPreview() {
         for (row in 23..38) {
             if (row == 26) continue
             for (letter in 'A'..'K') {
-                val cabin = when {
-                    row <= 25 -> "BUSINESS"
-                    row <= 28 -> "PREMIUM"
-                    else -> "ECONOMY"
-                }
                 if ((row + letter.code) % 3 != 0) {
-                    add(SeatResponse(id++, row, letter, cabin))
+                    add(SeatResponse(id++, row, letter, "$row$letter"))
                 }
             }
         }
@@ -232,9 +211,10 @@ private fun SeatMapCardPreview() {
             seats = previewSeats,
             minRow = 23,
             maxRow = 38,
-            maxColumn = 'I',
+            maxColumn = 'K',
             selectedSeat = previewSeats.firstOrNull { it.number == 37 && it.letter == 'A' },
             onSelectSeat = {},
+            color = Palette.primary,
             modifier = Modifier.padding(AppSpacing.p12)
         )
     }
