@@ -1,10 +1,11 @@
 package com.carlostcdev.ilicitanairlines.ui.enums
 
 enum class CabinClassType(
-    val index: Int
+    val index: Int,
+    val title: String
 ) {
-    ECONOMY(0),
-    PREMIUM(1),
-    BUSINESS(2),
-    FIRST(3)
+    ECONOMY(0, "Economy"),
+    PREMIUM(1, "Premium"),
+    BUSINESS(2, "Business"),
+    FIRST(3, "Primera clase")
 }

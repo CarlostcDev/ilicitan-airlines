@@ -10,12 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,14 +40,15 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.DatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
+import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -168,68 +167,77 @@ fun SearchScreen(
                             )
                         }
                         AppPopup(
-                            count = state.passengers
+                            count = state.totalPassengers,
                         ) {
                             Column(
-                                modifier = Modifier.padding(AppSpacing.p12)
+                                modifier = Modifier.padding(AppSpacing.p12),
+                                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                             ) {
-                                Text(
-                                    text = "Pasajeros",
-                                    fontSize = AppTextSizes.t20,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Palette.dark
-                                )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                                 ) {
                                     Text(
-                                        text = "Adulto"
+                                        text = stringResource(R.string.passengers),
+                                        fontSize = AppTextSizes.t24,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Palette.dark
                                     )
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                                    NumberStepper(
+                                        label = stringResource(R.string.adult),
+                                        value = state.passengers,
+                                        minValue = 1,
+                                        maxValue = state.passengers + (8 - state.totalPassengers),
+                                        onIncrement = { viewModel.onAddPassenger(PassengerType.ADULT) },
+                                        onDecrement = { viewModel.onRemovePassenger(PassengerType.ADULT) }
+                                    )
+                                    NumberStepper(
+                                        label = stringResource(R.string.minor, 12),
+                                        value = state.minorPassengers,
+                                        minValue = 0,
+                                        maxValue = state.minorPassengers + (8 - state.totalPassengers),
+                                        onIncrement = { viewModel.onAddPassenger(PassengerType.MINOR) },
+                                        onDecrement = { viewModel.onRemovePassenger(PassengerType.MINOR) }
+                                    )
+                                }
+                                Separator()
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.cabin_class),
+                                        fontSize = AppTextSizes.t24,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Palette.dark
+                                    )
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                                     ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_minus),
-                                            contentDescription = "Quitar adulto",
-                                            modifier = Modifier
-                                                .size(AppDimensions.ic24)
-                                                .clip(CircleShape)
-                                                .background(if (state.passengers > 1) Palette.primary else Palette.lightGray)
-                                                .clickable(
-                                                    enabled = state.passengers > 1,
-                                                    onClick = viewModel::onRemovePassenger
+                                        CabinClassType.entries.forEach { cabinClass ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(AppShapes.b5)
+                                                    .clickable { viewModel.onChangeCabinClassType(cabinClass) },
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = cabinClass.title,
+                                                    fontSize = AppTextSizes.t20,
+                                                    color = if (cabinClass == state.selectedCabinClass) Palette.primary else Palette.black,
+                                                    modifier = Modifier.weight(1f)
                                                 )
-                                                .padding(AppSpacing.p2),
-                                            tint = if (state.passengers > 1) Palette.white else Palette.gray
-                                        )
-                                        Text(
-                                            text = "${state.passengers}"
-                                        )
-                                        Icon(
-                                            painter = painterResource(R.drawable.ic_plus),
-                                            contentDescription = "Añadir adulto",
-                                            modifier = Modifier
-                                                .size(AppDimensions.ic24)
-                                                .clip(CircleShape)
-                                                .background(if (state.passengers < 8) Palette.primary else Palette.lightGray)
-                                                .clickable(
-                                                    enabled = state.passengers < 8,
-                                                    onClick = viewModel::onAddPassenger
+                                                RadioButton(
+                                                    selected = cabinClass == state.selectedCabinClass,
+                                                    onClick = null,
+                                                    colors = RadioButtonDefaults.colors(
+                                                        selectedColor = Palette.primary,
+                                                        unselectedColor = Palette.gray
+                                                    )
                                                 )
-                                                .padding(AppSpacing.p2),
-                                            tint = if (state.passengers < 8) Palette.white else Palette.gray
-                                        )
+                                            }
+                                        }
                                     }
                                 }
-                            }
-                            Separator()
-                            Column(
-
-                            ) {
-
                             }
                         }
                     }

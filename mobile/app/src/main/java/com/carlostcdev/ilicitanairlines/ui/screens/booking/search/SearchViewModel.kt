@@ -9,6 +9,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRe
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.GlobalFlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -134,15 +135,22 @@ class SearchViewModel @Inject constructor(
         onDatesSelected(date, null)
     }
 
-    fun onRemovePassenger() {
+    fun onRemovePassenger(passengerType: PassengerType) {
         _uiState.update { state ->
-            state.copy(passengers = state.passengers - 1)
+            when (passengerType) {
+                PassengerType.ADULT -> state.copy(passengers = (state.passengers - 1).coerceAtLeast(1))
+                PassengerType.MINOR -> state.copy(minorPassengers = (state.minorPassengers - 1).coerceAtLeast(0))
+            }
         }
     }
 
-    fun onAddPassenger() {
+    fun onAddPassenger(passengerType: PassengerType) {
         _uiState.update { state ->
-            state.copy(passengers = state.passengers + 1)
+            if (state.totalPassengers >= 8) state
+            else when (passengerType) {
+                PassengerType.ADULT -> state.copy(passengers = state.passengers + 1)
+                PassengerType.MINOR -> state.copy(minorPassengers = state.minorPassengers + 1)
+            }
         }
     }
 

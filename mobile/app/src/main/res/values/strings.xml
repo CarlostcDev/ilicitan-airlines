@@ -74,4 +74,8 @@
     <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
     <string name="departure_date_title">Fecha de salida</string>
     <string name="return_date_title">Fecha de regreso</string>
+    <string name="passengers">Pasajeros</string>
+    <string name="adult">Adulto</string>
+    <string name="minor">Menor de %1$d años</string>
+    <string name="cabin_class">Clase de cabina</string>
 </resources>

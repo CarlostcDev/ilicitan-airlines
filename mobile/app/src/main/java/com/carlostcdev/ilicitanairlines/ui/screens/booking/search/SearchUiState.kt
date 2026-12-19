@@ -33,7 +33,8 @@ data class SearchUiState(
     val selectedOrigin: AirportResponse? = null,
     val selectedDestination: AirportResponse? = null,
 
-    val passengers: Int = 1
+    val passengers: Int = 1,
+    val minorPassengers: Int = 0
 ) {
     val origin: String get() = selectedOrigin?.locationInformation.orEmpty()
     val destination: String get() = selectedDestination?.locationInformation.orEmpty()
@@ -45,4 +46,5 @@ data class SearchUiState(
     val isGlobalView: Boolean get() = selectedTab == 2
     val isGlobalViewCompleted: Boolean get() = selectedOrigin != null && departureDate != null && (isOneWay || arrivalDate != null)
     val isSearchCompleted: Boolean get() = isGlobalViewCompleted && selectedDestination != null
+    val totalPassengers: Int get() = passengers + minorPassengers
 }

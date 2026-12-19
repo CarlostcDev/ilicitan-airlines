@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -61,7 +63,9 @@ fun NumberStepper(
                 tint = if (value > minValue) Palette.white else Palette.gray
             )
             Text(
-                text = value.toString()
+                text = value.toString(),
+                modifier = Modifier.width(AppDimensions.s8),
+                textAlign = TextAlign.Center
             )
             Icon(
                 painter = painterResource(R.drawable.ic_plus),
