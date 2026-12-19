@@ -14,9 +14,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -90,7 +93,61 @@ public class AuthService {
                     .expiresAt(expiresAt)
                     .build()
         );
-        return new AuthResponse(tokenService.generateAccessToken(userAccount, familyId), refreshToken, "Bearer", tokenService.getAccessTokenExpiresIn()
+        return new AuthResponse(
+                tokenService.generateAccessToken(userAccount, familyId),
+                refreshToken,
+                "Bearer",
+                tokenService.getAccessTokenExpiresIn(),
+                Math.max(0, Duration.between(LocalDateTime.now(ZoneOffset.UTC), expiresAt).getSeconds())
         );
+    }
+
+    @Transactional(noRollbackFor = ResponseStatusException.class)
+    public AuthResponse refresh(String refreshToken, boolean fromCookie) {
+        AuthSession session = lockSession(refreshToken).orElseThrow(this::invalidSession);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        if (fromCookie != (session.getClientType() == AuthSessionClientType.WEB)) {
+            throw invalidSession();
+        }
+        if (!session.isActive(now)) {
+            if (session.getRevocationReason() == AuthSessionRevocationReason.ROTATED && session.getExpiresAt().isAfter(now)) {
+                revokeFamily(session.getFamilyId(), now, AuthSessionRevocationReason.TOKEN_REUSE);
+            }
+            throw invalidSession();
+        }
+        if (session.getUserAccount().getStatus() != UserAccountStatus.ACTIVE) {
+            revokeFamily(session.getFamilyId(), now, AuthSessionRevocationReason.ACCOUNT_DISABLED);
+            throw invalidSession();
+        }
+        session.revoke(now, AuthSessionRevocationReason.ROTATED);
+        return createSession(session.getUserAccount(), session.getFamilyId(), session.getClientType(), session.getExpiresAt()
+        );
+    }
+
+    @Transactional
+    public void logout(String refreshToken, boolean fromCookie) {
+        lockSession(refreshToken)
+            .filter(session -> fromCookie == (session.getClientType() == AuthSessionClientType.WEB))
+            .ifPresent(session -> revokeFamily(
+                session.getFamilyId(),
+                LocalDateTime.now(ZoneOffset.UTC),
+                AuthSessionRevocationReason.LOGOUT
+            ));
+    }
+
+    private Optional<AuthSession> lockSession(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank() || refreshToken.length() > 512) return Optional.empty();
+        byte[] hash = tokenService.hashRefreshToken(refreshToken);
+        return authSessionRepository.findUserIdByRefreshTokenHash(hash)
+                .flatMap(userAccountRepository::findByIdForUpdate)
+                .flatMap(_ -> authSessionRepository.findByRefreshTokenHash(hash));
+    }
+
+    private void revokeFamily(UUID familyId, LocalDateTime now, AuthSessionRevocationReason reason) {
+        authSessionRepository.findAllByFamilyIdAndRevokedAtIsNull(familyId).forEach(session -> session.revoke(now, reason));
+    }
+
+    private ResponseStatusException invalidSession() {
+        return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión inválida o expirada");
     }
 }

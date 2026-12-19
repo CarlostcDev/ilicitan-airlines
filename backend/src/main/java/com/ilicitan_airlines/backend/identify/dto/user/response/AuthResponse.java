@@ -13,6 +13,9 @@ public record AuthResponse(
         @Schema(description = "Tipo de token", example = "Bearer")
         String tokenType,
 
-        @Schema(description = "Duración del access token en segundos", example = "900")
-        long expiresIn
+        @Schema(description = "Duración restante del access token en segundos", example = "900")
+        long expiresIn,
+
+        @Schema(description = "Duración restante del refresh token en segundos", example = "2592000")
+        long refreshExpiresIn
 ) {}
