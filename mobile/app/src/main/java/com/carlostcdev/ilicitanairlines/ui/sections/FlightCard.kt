@@ -46,6 +46,7 @@ import java.util.Locale
 @Composable
 fun FlightCard(
     flight: Flight,
+    passengers: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -117,7 +118,7 @@ fun FlightCard(
             }
             Column(
                 modifier = Modifier
-                    .weight(0.9f)
+                    .weight(1f)
                     .fillMaxHeight()
                     .background(Palette.primary)
                     .drawBehind {
@@ -129,15 +130,15 @@ fun FlightCard(
                             cap = StrokeCap.Butt,
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))
                         )
-                    },
+                    }
+                    .padding(vertical = AppSpacing.p8),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween
+                verticalArrangement = Arrangement.SpaceAround
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_flight_ticket),
                     contentDescription = null,
-                    tint = Palette.white,
-                    modifier = Modifier.padding(top = AppSpacing.p20)
+                    tint = Palette.white
                 )
                 Text(
                     text = flight.cabinClass.trim().replace(" ", "\n").uppercase(Locale.ROOT),
@@ -147,12 +148,21 @@ fun FlightCard(
                     textAlign = TextAlign.Center,
                     softWrap = false
                 )
+                if (passengers > 1) {
+                    Text(
+                        text = "${stringResource(R.string.quantity, passengers)}${stringResource(R.string.price, flight.price)}",
+                        fontSize = AppTextSizes.t14,
+                        fontWeight = FontWeight.Medium,
+                        color = Palette.white,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
                 Text(
-                    text = stringResource(R.string.price, flight.price),
+                    text = stringResource(R.string.price, flight.totalPrice),
                     fontSize = AppTextSizes.t18,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
-                    modifier = Modifier.padding(bottom = AppSpacing.p10),
                     maxLines = 1,
                     softWrap = false
                 )
@@ -171,7 +181,7 @@ private fun FlightCardPreview() {
         cabinClassName = "Economy",
         availableSeats = 8,
         basePrice = 649.99,
-        totalBasePrice = 649.99,
+        totalBasePrice = 1949.97,
         currency = "EUR",
         baggageAllowance = 7.0,
         refundable = false,
@@ -200,9 +210,9 @@ private fun FlightCardPreview() {
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p16),
             modifier = Modifier.padding(AppSpacing.p16)
         ) {
-            FlightCard(flight = sampleFlight, onClick = {})
-            FlightCard(flight = sampleFlight, onClick = {})
-            FlightCard(flight = sampleFlight, onClick = {})
+            FlightCard(flight = sampleFlight, onClick = {}, passengers = 3)
+            FlightCard(flight = sampleFlight, onClick = {}, passengers = 3)
+            FlightCard(flight = sampleFlight, onClick = {}, passengers = 3)
         }
     }
 }

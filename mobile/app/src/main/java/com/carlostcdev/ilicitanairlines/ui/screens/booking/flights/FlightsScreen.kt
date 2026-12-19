@@ -265,6 +265,7 @@ fun FlightsScreen(
                                 }
                             }
                         },
+                        passengers = bookingViewModel?.uiState?.value?.passengers ?: 1,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = AppSpacing.p8)
