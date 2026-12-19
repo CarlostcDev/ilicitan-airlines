@@ -323,26 +323,135 @@ fun SearchScreen(
                                 selectedAirportResponse = state.selectedOrigin,
                                 airportResponses = state.departureAirportResponses
                             )
-                            if (state.isRoundTrip) {
-                                DateRangePicker(
-                                    startTitle = stringResource(R.string.departure_date_title),
-                                    endTitle = stringResource(R.string.return_date_title),
-                                    startDate = state.departureDate,
-                                    endDate = state.arrivalDate,
-                                    onDatesSelected = viewModel::onDatesSelected,
-                                    startError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                                    endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
-                                    maxBookingMonths = 12
-                                )
-                            } else if (state.isOneWay) {
-                                DatePicker(
-                                    title = stringResource(R.string.departure_date_title),
-                                    date = state.departureDate,
-                                    onDateSelected = viewModel::onDateSelected,
-                                    errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
-                                    maxBookingMonths = 12
-                                )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Bottom,
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                            ) {
+                                if (state.isRoundTrip) {
+                                    DateRangePicker(
+                                        modifier = Modifier.weight(1f),
+                                        startTitle = stringResource(R.string.departure_date_title),
+                                        endTitle = stringResource(R.string.return_date_title),
+                                        startDate = state.departureDate,
+                                        endDate = state.arrivalDate,
+                                        onDatesSelected = viewModel::onDatesSelected,
+                                        startError = state.departureError?.let { stringResource(it) }.orEmpty(),
+                                        endError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                                        maxBookingMonths = 12
+                                    )
+                                } else if (state.isOneWay) {
+                                    DatePicker(
+                                        modifier = Modifier.weight(1f),
+                                        title = stringResource(R.string.departure_date_title),
+                                        date = state.departureDate,
+                                        onDateSelected = viewModel::onDateSelected,
+                                        errorMsg = state.departureError?.let { stringResource(it) }.orEmpty(),
+                                        maxBookingMonths = 12
+                                    )
+                                }
+                                AppPopup(
+                                    count = state.totalPassengers,
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(AppSpacing.p12),
+                                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                    ) {
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .background(Palette.lightGray, AppShapes.b15)
+                                                    .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.passengers),
+                                                    fontSize = AppTextSizes.t24,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Palette.dark
+                                                )
+                                                Icon(
+                                                    painter = painterResource(R.drawable.ic_user),
+                                                    contentDescription = null
+                                                )
+                                            }
+                                            NumberStepper(
+                                                label = stringResource(R.string.adult),
+                                                value = state.passengers,
+                                                minValue = 1,
+                                                maxValue = state.passengers + (8 - state.totalPassengers),
+                                                onIncrement = { viewModel.onAddPassenger(PassengerType.ADULT) },
+                                                onDecrement = { viewModel.onRemovePassenger(PassengerType.ADULT) }
+                                            )
+                                            NumberStepper(
+                                                label = stringResource(R.string.minor, 12),
+                                                value = state.minorPassengers,
+                                                minValue = 0,
+                                                maxValue = state.minorPassengers + (8 - state.totalPassengers),
+                                                onIncrement = { viewModel.onAddPassenger(PassengerType.MINOR) },
+                                                onDecrement = { viewModel.onRemovePassenger(PassengerType.MINOR) }
+                                            )
+                                        }
+                                        Separator()
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .background(Palette.lightGray, AppShapes.b15)
+                                                    .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = stringResource(R.string.cabin_class),
+                                                    fontSize = AppTextSizes.t24,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = Palette.dark
+                                                )
+                                                Icon(
+                                                    painter = painterResource(R.drawable.ic_cabin_class),
+                                                    contentDescription = null
+                                                )
+                                            }
+                                            Column(
+                                                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                            ) {
+                                                CabinClassType.entries.forEach { cabinClass ->
+                                                    Row(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .clip(AppShapes.b5)
+                                                            .clickable { viewModel.onChangeCabinClassType(cabinClass) },
+                                                        verticalAlignment = Alignment.CenterVertically
+                                                    ) {
+                                                        Text(
+                                                            text = cabinClass.title,
+                                                            fontSize = AppTextSizes.t20,
+                                                            color = if (cabinClass == state.selectedCabinClass) Palette.primary else Palette.black,
+                                                            modifier = Modifier.weight(1f)
+                                                        )
+                                                        RadioButton(
+                                                            selected = cabinClass == state.selectedCabinClass,
+                                                            onClick = null,
+                                                            colors = RadioButtonDefaults.colors(
+                                                                selectedColor = Palette.primary,
+                                                                unselectedColor = Palette.gray
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
+
                         }
                     }
 
