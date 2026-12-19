@@ -30,6 +30,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
+import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
@@ -38,6 +39,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -45,14 +47,13 @@ import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun IlicitanAirlinesApp() {
+fun IlicitanAirlinesApp(
+    bookingViewModel: BookingViewModel = viewModel(),
+    flightsViewModel: FlightsViewModel = hiltViewModel(),
+    seatsViewModel: SeatsViewModel = viewModel()
+) {
     val backStack = rememberNavBackStack(Home)
-    val currentKey = backStack.lastOrNull()
-    val screensWithoutHeader = setOf<NavKey>(Home)
-    val isScreenWithoutHeader = currentKey in screensWithoutHeader
-    val bookingViewModel: BookingViewModel = viewModel()
-    val flightsViewModel: FlightsViewModel = hiltViewModel()
-    val layoutDirection = LocalLayoutDirection.current
+    val isScreenWithoutHeader = backStack.lastOrNull() in setOf<NavKey>(Home)
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
     fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
@@ -69,14 +70,14 @@ fun IlicitanAirlinesApp() {
             bottomBar = {
                 FooterBar(
                     items = footerItemList(),
-                    selectedKey = currentKey,
+                    selectedKey = backStack.lastOrNull(),
                     onSelect = ::navigateToSection,
                     onScreen = isScreenWithoutHeader
                 )
             },
             topBar = {
                 ScreenHeaderBar(
-                    currentKey = currentKey,
+                    currentKey = backStack.lastOrNull(),
                     bookingViewModel = bookingViewModel,
                     onBack = ::navigateBack
                 )
@@ -94,9 +95,9 @@ fun IlicitanAirlinesApp() {
                 backStack = backStack,
                 onBack = ::navigateBack,
                 modifier = Modifier.padding(
-                    start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = if (currentKey is Flights) AppSpacing.p0 else headerHeight,
-                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    top = if (backStack.lastOrNull() is Flights) AppSpacing.p0 else headerHeight,
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
                     bottom = innerPadding.calculateBottomPadding()
                 ),
                 entryDecorators = listOf(
@@ -138,12 +139,17 @@ fun IlicitanAirlinesApp() {
                     entry<Baggages> {
                         BaggagesScreen(
                             bookingViewModel = bookingViewModel,
-                            onNavigateToSeats = { navigateFrom(Baggages, Seats) }
+                            onNavigateToSeats = {
+                                seatsViewModel.restoreSelection(bookingViewModel.uiState.value)
+                                navigateFrom(Baggages, Seats)
+                            }
                         )
                     }
                     entry<Seats> {
                         SeatsScreen(
-                            bookingViewModel = bookingViewModel
+                            bookingViewModel = bookingViewModel,
+                            viewModel = seatsViewModel,
+                            onSelectSeat = { navigateFrom(Seats, SeatMap(it)) }
                         )
                     }
                 }

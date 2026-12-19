@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.model.CabinClass
+import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.CabinClassResponse
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -30,7 +30,7 @@ import java.util.Locale
 
 @Composable
 fun CabinClassCard(
-    classes: List<CabinClass>,
+    classes: List<CabinClassResponse>,
     colorMapper: (CabinClassType) -> Color,
     modifier: Modifier = Modifier
 ) {
@@ -58,7 +58,7 @@ fun CabinClassCard(
 
 @Composable
 private fun CabinClassItem(
-    cabinClass: CabinClass,
+    cabinClass: CabinClassResponse,
     color: Color
 ) {
     Row(
@@ -89,9 +89,9 @@ private fun CabinClassCardPreview() {
     IlicitanAirlinesTheme {
         CabinClassCard(
             classes = listOf(
-                CabinClass("Economy", CabinClassType.ECONOMY, 24.99),
-                CabinClass("Premium", CabinClassType.PREMIUM, 99.99),
-                CabinClass("Business", CabinClassType.BUSINESS, 499.99)
+                CabinClassResponse("Economy", CabinClassType.ECONOMY, 24.99),
+                CabinClassResponse("Premium", CabinClassType.PREMIUM, 99.99),
+                CabinClassResponse("Business", CabinClassType.BUSINESS, 499.99)
             ),
             colorMapper = { classType ->
                 when (classType) {

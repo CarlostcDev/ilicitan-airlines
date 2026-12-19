@@ -4,12 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
@@ -20,8 +18,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 @Composable
 fun SeatsScreen(
     bookingViewModel: BookingViewModel,
+    viewModel: SeatsViewModel,
     modifier: Modifier = Modifier,
-    viewModel: SeatsViewModel = viewModel(),
     onSelectSeat: (FlightType) -> Unit = {},
     onConfirm: () -> Unit = {}
 ) {
@@ -29,12 +27,7 @@ fun SeatsScreen(
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
     val outboundFlight = booking.outboundFlight ?: return
     val returnFlight = booking.inboundFlight
-
     if (booking.isRoundTrip && returnFlight == null) return
-
-    LaunchedEffect(outboundFlight, returnFlight) {
-        viewModel.restoreSelection(booking)
-    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),

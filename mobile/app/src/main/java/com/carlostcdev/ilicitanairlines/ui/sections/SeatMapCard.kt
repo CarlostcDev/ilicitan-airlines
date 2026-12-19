@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.SeatResponse
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -29,12 +29,12 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun SeatMapCard(
-    seats: List<Seat>,
+    seats: List<SeatResponse>,
     minRow: Int,
     maxRow: Int,
     maxColumn: Char,
-    selectedSeat: Seat?,
-    onSelectSeat: (Seat) -> Unit,
+    selectedSeat: SeatResponse?,
+    onSelectSeat: (SeatResponse) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val seatsByCoordinate = seats.associateBy { (it.number shl 8) or it.letter.code }
@@ -108,9 +108,9 @@ private fun ColumnHeaderRow(
 private fun SeatRowItem(
     rowNumber: Int,
     columnGroups: List<List<Char>>,
-    seatsByCoordinate: Map<Int, Seat>,
-    selectedSeat: Seat?,
-    onSelectSeat: (Seat) -> Unit
+    seatsByCoordinate: Map<Int, SeatResponse>,
+    selectedSeat: SeatResponse?,
+    onSelectSeat: (SeatResponse) -> Unit
 ) {
     val rowSeats = columnGroups.flatten().map { letter ->
         seatsByCoordinate[(rowNumber shl 8) or letter.code]
@@ -221,7 +221,7 @@ private fun SeatMapCardPreview() {
                     else -> "ECONOMY"
                 }
                 if ((row + letter.code) % 3 != 0) {
-                    add(Seat(id++, row, letter, cabin))
+                    add(SeatResponse(id++, row, letter, cabin))
                 }
             }
         }
