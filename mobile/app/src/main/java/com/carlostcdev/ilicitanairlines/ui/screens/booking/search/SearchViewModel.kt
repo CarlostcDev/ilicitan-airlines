@@ -52,7 +52,7 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
-        loadGlobalDestinations()
+        clearGlobalDestinations()
     }
 
     fun onChangeTravelType(travelType: TravelType) {
@@ -67,13 +67,13 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
-        loadGlobalDestinations()
+        clearGlobalDestinations()
     }
 
     fun onChangeCabinClassType(cabinClassType: CabinClassType) {
         if (_uiState.value.selectedCabinClass == cabinClassType) return
-        _uiState.update { it.copy(selectedCabinClass = cabinClassType,) }
-        loadGlobalDestinations()
+        _uiState.update { it.copy(selectedCabinClass = cabinClassType) }
+        clearGlobalDestinations()
     }
 
     fun onOriginChange(value: String) {
@@ -88,7 +88,7 @@ class SearchViewModel @Inject constructor(
                 arrivalAirportsStatus = RequestStatus.Idle
             )
         }
-        loadGlobalDestinations()
+        clearGlobalDestinations()
     }
 
     fun onDestinationChange(value: String) {
@@ -109,7 +109,7 @@ class SearchViewModel @Inject constructor(
             )
         }
         loadArrivalAirports(airportResponse.id)
-        loadGlobalDestinations()
+        clearGlobalDestinations()
     }
 
     fun onDestinationSelected(airportResponse: AirportResponse) {
@@ -128,7 +128,7 @@ class SearchViewModel @Inject constructor(
                 arrivalError = null
             )
         }
-        loadGlobalDestinations()
+        clearGlobalDestinations()
     }
 
     fun onDateSelected(date: LocalDate?) {
@@ -142,6 +142,7 @@ class SearchViewModel @Inject constructor(
                 PassengerType.MINOR -> state.copy(minorPassengers = (state.minorPassengers - 1).coerceAtLeast(0))
             }
         }
+        clearGlobalDestinations()
     }
 
     fun onAddPassenger(passengerType: PassengerType) {
@@ -152,6 +153,7 @@ class SearchViewModel @Inject constructor(
                 PassengerType.MINOR -> state.copy(minorPassengers = state.minorPassengers + 1)
             }
         }
+        clearGlobalDestinations()
     }
 
     fun loadDepartureAirports() {
@@ -189,23 +191,20 @@ class SearchViewModel @Inject constructor(
     }
 
     fun loadGlobalDestinations() {
-        globalSearchJob?.cancel()
-        _uiState.update {
-            it.copy(
-                globalDestinationsStatus = RequestStatus.Idle,
-                selectedDestination = if (it.isGlobalView) null else it.selectedDestination
-            )
-        }
+        if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return
+
+        clearGlobalDestinations()
+
         val current = _uiState.value
-        if (!current.isGlobalView || !current.isGlobalViewCompleted) return
         val origin = current.selectedOrigin ?: return
         val departureDate = current.departureDate ?: return
         val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return else null
-        if (returnDate?.isBefore(departureDate) == true) return
         val request = GlobalFlightSearchRequest(
             originIata = origin.iataCode,
             departureDate = departureDate,
-            returnDate = returnDate
+            returnDate = returnDate,
+            passengers = current.totalPassengers,
+            cabinClass = current.selectedCabinClass.name
         )
         _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
         globalSearchJob = viewModelScope.launch {
@@ -225,13 +224,14 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun validate(): Boolean {
+    fun validate(requireDestination: Boolean = true): Boolean {
         val current = _uiState.value
         val originError = when {
             current.selectedOrigin == null -> R.string.input_error_empty
             else -> null
         }
         val destinationError = when {
+            !requireDestination -> null
             current.selectedDestination == null -> R.string.input_error_empty
             current.selectedDestination.id == current.selectedOrigin?.id -> R.string.input_error_same
             else -> null
@@ -257,5 +257,15 @@ class SearchViewModel @Inject constructor(
         }
 
         return originError == null && destinationError == null && departureError == null && arrivalError == null
+    }
+
+    private fun clearGlobalDestinations() {
+        globalSearchJob?.cancel()
+        _uiState.update {
+            it.copy(
+                globalDestinationsStatus = RequestStatus.Idle,
+                selectedDestination = if (it.isGlobalView) null else it.selectedDestination
+            )
+        }
     }
 }

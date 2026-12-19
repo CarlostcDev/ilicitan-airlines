@@ -286,11 +286,10 @@ fun SearchScreen(
                         selectedDestination = state.selectedDestination.takeIf { state.isGlobalViewCompleted },
                         onDestinationSelected = viewModel::onDestinationSelected
                     )
-
                     AppSheet(
                         position = SheetType.TOP,
                         initiallyExpanded = true
-                    ) {
+                    ) { onCollapse ->
                         Column(
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                         ) {
@@ -451,7 +450,16 @@ fun SearchScreen(
                                     }
                                 }
                             }
-
+                            AppButton(
+                                label = stringResource(R.string.search_flights),
+                                onClick = {
+                                    if (viewModel.validate(requireDestination = false)) {
+                                        viewModel.loadGlobalDestinations()
+                                        onCollapse()
+                                    }
+                                },
+                                enabled = state.globalDestinationsStatus !is RequestStatus.Loading
+                            )
                         }
                     }
 

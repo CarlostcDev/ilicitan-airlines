@@ -42,7 +42,7 @@ fun BoxScope.AppSheet(
     position: SheetType = SheetType.TOP,
     peekHeight: Dp = AppSpacing.p26,
     initiallyExpanded: Boolean = false,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.(onCollapse: () -> Unit) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = remember(position) { AnchoredDraggableState(initialValue = initiallyExpanded) }
@@ -92,9 +92,12 @@ fun BoxScope.AppSheet(
                 .fillMaxWidth()
                 .clip(shape)
                 .background(Palette.white)
-                .padding(AppSpacing.p12),
-            content = content
-        )
+                .padding(AppSpacing.p12)
+        ) {
+            content {
+                scope.launch { sheetState.animateTo(false) }
+            }
+        }
         if (isTop) dragHandle()
     }
 }
