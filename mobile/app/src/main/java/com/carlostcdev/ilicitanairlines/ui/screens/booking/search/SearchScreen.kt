@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -174,14 +176,27 @@ fun SearchScreen(
                                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                             ) {
                                 Column(
-                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.passengers),
-                                        fontSize = AppTextSizes.t24,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Palette.dark
-                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Palette.lightGray, AppShapes.b15)
+                                            .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.passengers),
+                                            fontSize = AppTextSizes.t24,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Palette.dark
+                                        )
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_user),
+                                            contentDescription = null
+                                        )
+                                    }
                                     NumberStepper(
                                         label = stringResource(R.string.adult),
                                         value = state.passengers,
@@ -201,14 +216,27 @@ fun SearchScreen(
                                 }
                                 Separator()
                                 Column(
-                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                                 ) {
-                                    Text(
-                                        text = stringResource(R.string.cabin_class),
-                                        fontSize = AppTextSizes.t24,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Palette.dark
-                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .background(Palette.lightGray, AppShapes.b15)
+                                            .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.cabin_class),
+                                            fontSize = AppTextSizes.t24,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Palette.dark
+                                        )
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_cabin_class),
+                                            contentDescription = null
+                                        )
+                                    }
                                     Column(
                                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                                     ) {
