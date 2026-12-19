@@ -26,5 +26,6 @@ fun ScreenHeaderBar(currentKey: NavKey?, bookingViewModel: BookingViewModel, onB
     is Baggages -> HeaderBar(onBack = onBack, title = stringResource(R.string.baggage_title), icon = R.drawable.ic_baggage)
     is Seats -> HeaderBar(onBack = onBack, title = stringResource(R.string.seats), icon = R.drawable.ic_seat)
     is SeatMap -> HeaderBar(onBack = onBack, title = stringResource(R.string.seat_select), icon = R.drawable.ic_seat)
+    is TravelResume -> HeaderBar(onBack = onBack, title = stringResource(R.string.travel_resume), icon = R.drawable.ic_resume)
     else -> {}
 }

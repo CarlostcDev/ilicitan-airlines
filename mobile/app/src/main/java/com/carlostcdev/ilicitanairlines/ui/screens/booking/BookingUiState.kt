@@ -23,8 +23,12 @@ data class BookingUiState(
     val outboundSeat: Seat? = null,
     val inboundSeat: Seat? = null,
     val outboundRandomSeat: Boolean = false,
-    val inboundRandomSeat: Boolean = false
+    val inboundRandomSeat: Boolean = false,
+    val baggagesConfirmed: Boolean = false,
 ) {
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
+    val isBookingCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null && passengers in 1..8 &&
+            outboundFlight != null && baggagesConfirmed && outboundBaggages.any { it.included } && (outboundSeat != null || outboundRandomSeat) &&
+            (!isRoundTrip || (inboundDate != null && inboundFlight != null && inboundBaggages.any { it.included } && (inboundSeat != null || inboundRandomSeat)))
 }

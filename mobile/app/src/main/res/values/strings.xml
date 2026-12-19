@@ -79,4 +79,5 @@
     <string name="minor">Menor de %1$d años</string>
     <string name="cabin_class">Clase de cabina</string>
     <string name="seat_select">Seleccionar asiento</string>
+    <string name="travel_resume">Resumen</string>
 </resources>

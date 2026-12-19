@@ -198,6 +198,7 @@ private fun FlightCardPreview() {
             arrivalTime = LocalDateTime.of(2026, 12, 10, 8, 15),
             durationMinutes = 825,
             status = "SCHEDULED",
+            aircraftModel = "Airbus A350-1000",
             fares = listOf(fare)
         ),
         fare = fare,

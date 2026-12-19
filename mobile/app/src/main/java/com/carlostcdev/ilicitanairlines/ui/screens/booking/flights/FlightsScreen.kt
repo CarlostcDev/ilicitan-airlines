@@ -294,7 +294,7 @@ private fun FlightsScreenPreview() {
             id = 1, flightNumber = "IL613", originIata = "ALC", destinationIata = "JFK",
             departureTime = LocalDateTime.of(2027, 6, 3, 8, 30),
             arrivalTime = LocalDateTime.of(2027, 6, 3, 10, 25),
-            durationMinutes = 475, status = "SCHEDULED", fares = listOf(fare)
+            durationMinutes = 475, status = "SCHEDULED", aircraftModel = "Airbus A350-1000", fares = listOf(fare)
         ),
         fare = fare,
         originCity = "Alicante",

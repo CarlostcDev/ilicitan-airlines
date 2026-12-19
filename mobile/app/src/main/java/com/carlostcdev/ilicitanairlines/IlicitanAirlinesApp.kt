@@ -152,7 +152,7 @@ fun IlicitanAirlinesApp(
                             viewModel = seatsViewModel,
                             onSelectSeat = { navigateFrom(Seats, SeatMap(it)) },
                             onConfirm = {
-                                navigateFrom(Seats, Home)
+                                navigateFrom(Seats, TravelResume)
                             }
                         )
                     }

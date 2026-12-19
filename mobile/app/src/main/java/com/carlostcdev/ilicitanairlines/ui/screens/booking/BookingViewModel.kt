@@ -56,11 +56,11 @@ class BookingViewModel: ViewModel() {
         _uiState.update {
             it.copy(
                 outboundBaggages = outbound,
-                inboundBaggages = if (it.isRoundTrip) inbound else emptySet()
+                inboundBaggages = if (it.isRoundTrip) inbound else emptySet(),
+                baggagesConfirmed = true
             )
         }
     }
-
     fun setSeats(
         outbound: Seat?,
         inbound: Seat?,
