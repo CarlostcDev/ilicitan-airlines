@@ -85,3 +85,7 @@ __screenshots__/
 # Operating systems
 .DS_Store
 Thumbs.db
+
+# Security
+/jwt-private.pem
+/jwt-public.pem
