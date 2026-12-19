@@ -1,12 +1,19 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -24,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -53,7 +61,7 @@ fun <T> AppSelector(
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.clickable { expanded = true },
+        modifier = modifier.clickable { expanded = true }
     ) {
         Text(
             text = optionLabel(selectedOption),
@@ -72,11 +80,30 @@ fun <T> AppSelector(
         ModalBottomSheet(
             onDismissRequest = { expanded = false },
             sheetState = sheetState,
-            containerColor = Palette.white
+            containerColor = Palette.transparent,
+            shape = RectangleShape,
+            contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+            dragHandle = {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(AppDimensions.s14),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = AppDimensions.s48, height = AppDimensions.s4)
+                            .background(Palette.lightGray, CircleShape)
+                    )
+                }
+            }
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = AppSpacing.p20, topEnd = AppSpacing.p20))
+                    .background(Palette.white)
+                    .navigationBarsPadding()
                     .padding(AppSpacing.p20),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {

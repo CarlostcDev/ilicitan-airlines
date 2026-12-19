@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,9 +51,11 @@ fun AppPopup(
     count: Int,
     modifier: Modifier = Modifier,
     @DrawableRes icon: Int = R.drawable.ic_user,
+    hasChanged: Boolean = false,
     content: @Composable ColumnScope.(onDismiss: () -> Unit) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var isFocused by remember { mutableStateOf(false) }
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
 
@@ -60,6 +64,12 @@ fun AppPopup(
             .size(AppDimensions.s56)
             .clip(AppShapes.b5)
             .background(Palette.lightGray)
+            .border(
+                width = AppDimensions.bw2,
+                color = if (hasChanged) Palette.primary else Palette.transparent,
+                shape = AppShapes.b5
+            )
+            .onFocusChanged { isFocused = it.isFocused }
             .clickable { expanded = true },
         contentAlignment = Alignment.Center
     ) {
@@ -68,7 +78,7 @@ fun AppPopup(
                 painter = painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(AppDimensions.ic30),
-                tint = Palette.darkGray
+                tint = if (hasChanged) Palette.primary else Palette.darkGray
             )
             Badge(
                 modifier = Modifier

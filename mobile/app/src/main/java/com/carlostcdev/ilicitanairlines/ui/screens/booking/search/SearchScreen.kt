@@ -170,7 +170,8 @@ fun SearchScreen(
                         }
                         AppPopup(
                             count = state.totalPassengers,
-                        ) {
+                            hasChanged = state.selectedCabinClass != CabinClassType.ECONOMY || state.totalPassengers > 1
+                        ) { onDismiss ->
                             Column(
                                 modifier = Modifier.padding(AppSpacing.p12),
                                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
@@ -182,7 +183,10 @@ fun SearchScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .background(Palette.lightGray, AppShapes.b15)
-                                            .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                            .padding(
+                                                horizontal = AppSpacing.p12,
+                                                vertical = AppSpacing.p8
+                                            ),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -222,7 +226,10 @@ fun SearchScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .background(Palette.lightGray, AppShapes.b15)
-                                            .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                            .padding(
+                                                horizontal = AppSpacing.p12,
+                                                vertical = AppSpacing.p8
+                                            ),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -245,7 +252,11 @@ fun SearchScreen(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .clip(AppShapes.b5)
-                                                    .clickable { viewModel.onChangeCabinClassType(cabinClass) },
+                                                    .clickable {
+                                                        viewModel.onChangeCabinClassType(
+                                                            cabinClass
+                                                        )
+                                                    },
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
@@ -266,6 +277,11 @@ fun SearchScreen(
                                         }
                                     }
                                 }
+                                Separator()
+                                AppButton(
+                                    label = stringResource(R.string.confirm),
+                                    onClick = { onDismiss() }
+                                )
                             }
                         }
                     }
@@ -345,7 +361,7 @@ fun SearchScreen(
                                 }
                                 AppPopup(
                                     count = state.totalPassengers,
-                                ) {
+                                ) { onDismiss ->
                                     Column(
                                         modifier = Modifier.padding(AppSpacing.p12),
                                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
@@ -357,7 +373,10 @@ fun SearchScreen(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .background(Palette.lightGray, AppShapes.b15)
-                                                    .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                                    .padding(
+                                                        horizontal = AppSpacing.p12,
+                                                        vertical = AppSpacing.p8
+                                                    ),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
@@ -397,7 +416,10 @@ fun SearchScreen(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .background(Palette.lightGray, AppShapes.b15)
-                                                    .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
+                                                    .padding(
+                                                        horizontal = AppSpacing.p12,
+                                                        vertical = AppSpacing.p8
+                                                    ),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
@@ -420,7 +442,11 @@ fun SearchScreen(
                                                         modifier = Modifier
                                                             .fillMaxWidth()
                                                             .clip(AppShapes.b5)
-                                                            .clickable { viewModel.onChangeCabinClassType(cabinClass) },
+                                                            .clickable {
+                                                                viewModel.onChangeCabinClassType(
+                                                                    cabinClass
+                                                                )
+                                                            },
                                                         verticalAlignment = Alignment.CenterVertically
                                                     ) {
                                                         Text(
@@ -442,6 +468,11 @@ fun SearchScreen(
                                             }
                                         }
                                     }
+                                    Separator()
+                                    AppButton(
+                                        label = stringResource(R.string.confirm),
+                                        onClick = { onDismiss() }
+                                    )
                                 }
                             }
                             AppButton(
