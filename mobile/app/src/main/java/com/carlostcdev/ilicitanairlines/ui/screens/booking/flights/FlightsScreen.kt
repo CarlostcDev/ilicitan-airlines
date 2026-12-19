@@ -41,10 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
@@ -197,12 +199,17 @@ fun FlightsScreen(
                                 .fillMaxWidth()
                                 .height(230.dp)
                         ) {
-                            AsyncImage(
+                            SubcomposeAsyncImage(
                                 model = destination.cityBannerUrl,
                                 contentDescription = destination.cityName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.matchParentSize(),
-                                onError = { hasImageError = true }
+                                onError = { hasImageError = true },
+                                loading = {
+                                    ShimmerPlaceholder(
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
                             )
                             Box(
                                 modifier = Modifier

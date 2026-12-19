@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
@@ -44,6 +44,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
 import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
@@ -302,12 +303,6 @@ fun SearchScreen(
                                     onOptionSelected = viewModel::onChangeTravelType,
                                     optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
                                 )
-                                AppSelector(
-                                    options = CabinClassType.entries,
-                                    selectedOption = state.selectedCabinClass,
-                                    onOptionSelected = viewModel::onChangeCabinClassType,
-                                    optionLabel = { stringArrayResource(R.array.cabin_classes)[it.index] }
-                                )
                             }
                             AirportTextField(
                                 title = stringResource(R.string.origin_input_title),
@@ -475,13 +470,19 @@ fun SearchScreen(
                                     modifier = Modifier.clip(AppShapes.b15),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    AsyncImage(
+                                    SubcomposeAsyncImage(
                                         model = state.selectedDestination?.cityBannerUrl,
                                         contentDescription = null,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(max = 100.dp)
+                                            .height(100.dp)
+                                            .clip(AppShapes.b15),
+                                        loading = {
+                                            ShimmerPlaceholder(
+                                                modifier = Modifier.fillMaxSize()
+                                            )
+                                        }
                                     )
                                     Box(
                                         modifier = Modifier
