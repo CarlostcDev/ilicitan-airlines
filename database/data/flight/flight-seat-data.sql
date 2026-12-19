@@ -4,9 +4,10 @@ SELECT f.id, s.id,
         WHEN f.id <= 230 AND MOD(s.seat_row, 2) = 1 AND s.seat_letter IN ('B', 'E') THEN 'BLOCKED'
         ELSE 'AVAILABLE'
     END,
-    CASE
-        WHEN f.id <= 230 THEN 24.99
-        WHEN s.cabin_class_id = 1 AND s.seat_letter = 'A' AND s.seat_row IN (15, 30) THEN 24.99 
-        ELSE 0
+    CASE s.cabin_class_id
+        WHEN 1 THEN 19.99
+        WHEN 2 THEN 39.99
+        WHEN 3 THEN 199.99
+        WHEN 4 THEN 499.99
     END
 FROM flight f JOIN seat s ON s.aircraft_id = f.aircraft_id;

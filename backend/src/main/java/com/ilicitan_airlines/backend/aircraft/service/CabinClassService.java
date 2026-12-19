@@ -8,5 +8,4 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CabinClassService {
     private final CabinClassRepository cabinClassRepository;
-
 }

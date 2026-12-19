@@ -18,9 +18,9 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 @Composable
 fun SeatMapScreen(
     bookingViewModel: BookingViewModel,
+    seatsViewModel: SeatsViewModel,
     flightType: FlightType,
     onConfirm: (SeatResponse) -> Unit,
-    seatsViewModel: SeatsViewModel,
     modifier: Modifier = Modifier
 ) {
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
