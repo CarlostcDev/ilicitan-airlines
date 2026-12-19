@@ -4,11 +4,11 @@ INSERT INTO baggage_option (id, name, type, weight_kg, length_cm, width_cm, heig
 (3, 'Equipaje facturado', 'CHECKED', 23.00, 75, 50, 30, 64.99, 'ACTIVE');
 
 INSERT INTO ticket (id, reservation_flight_id, reservation_passenger_id, flight_seat_id, ticket_number, status, base_fare, taxes) VALUES
-(1, 1, 1, 1, '1234567890001', 'CHECKED_IN', 350.00, 84.99),
-(2, 1, 2, 3, '1234567890002', 'CHECKED_IN', 350.00, 84.99),
+(1, 1, 1, (SELECT fs.id FROM flight_seat fs JOIN seat s ON s.id = fs.seat_id WHERE fs.flight_id = 1 AND s.seat_number = '7A'), '1234567890001', 'CHECKED_IN', 350.00, 84.99),
+(2, 1, 2, (SELECT fs.id FROM flight_seat fs JOIN seat s ON s.id = fs.seat_id WHERE fs.flight_id = 1 AND s.seat_number = '7C'), '1234567890002', 'CHECKED_IN', 350.00, 84.99),
 (3, 2, 1, NULL, '1234567890003', 'CONFIRMED', 350.00, 84.99),
 (4, 2, 2, NULL, '1234567890004', 'CONFIRMED', 350.00, 84.99),
-(5, 3, 3, 81, '1234567890005', 'CHECKED_IN', 470.00, 114.99),
+(5, 3, 3, (SELECT fs.id FROM flight_seat fs JOIN seat s ON s.id = fs.seat_id WHERE fs.flight_id = 3 AND s.seat_number = '7A'), '1234567890005', 'CHECKED_IN', 470.00, 114.99),
 (6, 4, 3, NULL, '1234567890006', 'CONFIRMED', 470.00, 114.99),
 (7, 5, 4, NULL, '1234567890007', 'PENDING', 570.00, 139.99),
 (8, 6, 5, NULL, '1234567890008', 'CANCELLED', 345.00, 84.99),
