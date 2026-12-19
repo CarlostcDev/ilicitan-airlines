@@ -3,9 +3,8 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.flights
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSearchRequest
-import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
-import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.data.remote.flight.toFlights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
@@ -62,10 +61,10 @@ class FlightsViewModel @Inject constructor(
                 val response = flightRepository.searchFlights(request)
                 coroutineContext.ensureActive()
 
-                _uiState.update {
-                    it.copy(
-                        outboundFlights = mapFlights(response.outboundFlights, origin.cityName, destination.cityName),
-                        returnFlights = mapFlights(response.returnFlights, destination.cityName, origin.cityName),
+                _uiState.update { state ->
+                    state.copy(
+                        outboundFlights = response.outboundFlights.flatMap { flightOption -> flightOption.toFlights(origin.cityName, destination.cityName) },
+                        returnFlights = response.returnFlights.flatMap { flightOption -> flightOption.toFlights(destination.cityName, origin.cityName) },
                         isLoading = false,
                         isError = false
                     )
@@ -75,19 +74,6 @@ class FlightsViewModel @Inject constructor(
             } catch (_: Exception) {
                 coroutineContext.ensureActive()
                 _uiState.update { it.copy(isLoading = false, isError = true) }
-            }
-        }
-    }
-
-    private fun mapFlights(options: List<FlightOptionResponse>, originCity: String, destinationCity: String): List<Flight> {
-        return options.flatMap { option ->
-            option.fares.map { fare ->
-                Flight(
-                    option = option,
-                    fare = fare,
-                    originCity = originCity,
-                    destinationCity = destinationCity
-                )
             }
         }
     }

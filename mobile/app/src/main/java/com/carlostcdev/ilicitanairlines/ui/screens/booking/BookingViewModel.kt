@@ -24,7 +24,7 @@ class BookingViewModel: ViewModel() {
         inboundDate: LocalDate?,
         travelType: TravelType,
         travelClass: CabinClassType,
-        passengers: Int
+        totalPassengers: Int
     ) {
         _uiState.value = BookingUiState(
             originAirport = origin,
@@ -33,7 +33,7 @@ class BookingViewModel: ViewModel() {
             inboundDate = if (travelType == TravelType.ROUND_TRIP) inboundDate else null,
             travelType = travelType,
             travelClass = travelClass,
-            passengers = passengers
+            passengers = totalPassengers
         )
     }
 

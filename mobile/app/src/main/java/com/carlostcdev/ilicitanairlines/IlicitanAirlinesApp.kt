@@ -1,6 +1,5 @@
 package com.carlostcdev.ilicitanairlines
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -49,11 +48,21 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp() {
     val backStack = rememberNavBackStack(Home)
     val currentKey = backStack.lastOrNull()
+    val screensWithoutHeader = setOf<NavKey>(Home)
+    val isScreenWithoutHeader = currentKey in screensWithoutHeader
     val bookingViewModel: BookingViewModel = viewModel()
     val flightsViewModel: FlightsViewModel = hiltViewModel()
     val layoutDirection = LocalLayoutDirection.current
-    val onNotScreens = setOf<NavKey>(Home)
-    val notScreen = onNotScreens.contains(currentKey)
+    fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
+    fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
+    fun navigateToSection(key: NavKey) {
+        if (backStack.lastOrNull() == key) return
+        bookingViewModel.reset()
+        flightsViewModel.reset()
+        backStack.clear()
+        backStack.add(Home)
+        if (key != Home) backStack.add(key)
+    }
 
     IlicitanAirlinesTheme {
         Scaffold(
@@ -61,31 +70,32 @@ fun IlicitanAirlinesApp() {
                 FooterBar(
                     items = footerItemList(),
                     selectedKey = currentKey,
-                    onSelect = { key ->
-                        if (currentKey != key) {
-                            bookingViewModel.reset()
-                            backStack.clear()
-                            backStack.add(Home)
-                            if (key != Home) backStack.add(key)
-                        }
-                    },
-                    onScreen = notScreen
+                    onSelect = ::navigateToSection,
+                    onScreen = isScreenWithoutHeader
                 )
             },
-            topBar = { ScreenHeaderBar(currentKey, bookingViewModel) { if (backStack.size > 1) backStack.removeLastOrNull() } },
-            contentWindowInsets = if (notScreen) {
+            topBar = {
+                ScreenHeaderBar(
+                    currentKey = currentKey,
+                    bookingViewModel = bookingViewModel,
+                    onBack = ::navigateBack
+                )
+            },
+            contentWindowInsets = if (isScreenWithoutHeader) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
             } else {
                 ScaffoldDefaults.contentWindowInsets
             },
-            containerColor = if (notScreen) Palette.darkBlack else Palette.white,
+            containerColor = if (isScreenWithoutHeader) Palette.darkBlack else Palette.white
         ) { innerPadding ->
+            val headerHeight = innerPadding.calculateTopPadding()
+
             NavDisplay(
                 backStack = backStack,
-                onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                onBack = ::navigateBack,
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = if (currentKey is Flights) AppSpacing.p0 else innerPadding.calculateTopPadding(),
+                    top = if (currentKey is Flights) AppSpacing.p0 else headerHeight,
                     end = innerPadding.calculateEndPadding(layoutDirection),
                     bottom = innerPadding.calculateBottomPadding()
                 ),
@@ -102,24 +112,33 @@ fun IlicitanAirlinesApp() {
                             bookingViewModel = bookingViewModel,
                             onSearchFlights = {
                                 flightsViewModel.reset()
-                                backStack.add(it)
+                                navigateFrom(Search, Flights())
                             }
                         )
                     }
-                    entry<Flights> { search ->
+                    entry<Reservations> {
+                        ComingSoonScreen()
+                    }
+                    entry<Profile> {
+                        ComingSoonScreen()
+                    }
+                    entry<Configuration> {
+                        ComingSoonScreen()
+                    }
+                    entry<Flights> { key ->
                         FlightsScreen(
-                            search = search,
+                            search = key,
                             bookingViewModel = bookingViewModel,
                             viewModel = flightsViewModel,
-                            headerHeight = innerPadding.calculateTopPadding(),
-                            onNavigateToReturn = { if (backStack.lastOrNull() == search) backStack.add(it) },
-                            onNavigateToBaggages = { if (backStack.lastOrNull() == search) backStack.add(Baggages) }
+                            headerHeight = headerHeight,
+                            onNavigateToReturn = { navigateFrom(key, Flights(isReturn = true)) },
+                            onNavigateToBaggages = { navigateFrom(key, Baggages) }
                         )
                     }
                     entry<Baggages> {
                         BaggagesScreen(
                             bookingViewModel = bookingViewModel,
-                            onNavigateToSeats = { if (backStack.lastOrNull() == Baggages) backStack.add(Seats) }
+                            onNavigateToSeats = { navigateFrom(Baggages, Seats) }
                         )
                     }
                     entry<Seats> {
@@ -127,37 +146,19 @@ fun IlicitanAirlinesApp() {
                             bookingViewModel = bookingViewModel
                         )
                     }
-                    entry<Reservations> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
-                    }
-                    entry<Profile> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
-                    }
-                    entry<Configuration> {
-                        Column {
-                            Text(
-                                text = stringResource(R.string.coming_soon),
-                                color = Palette.black,
-                                fontSize = AppTextSizes.t24
-                            )
-                        }
-                    }
                 }
             )
         }
     }
+}
+
+@Composable
+private fun ComingSoonScreen() {
+    Text(
+        text = stringResource(R.string.coming_soon),
+        color = Palette.black,
+        fontSize = AppTextSizes.t24
+    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)

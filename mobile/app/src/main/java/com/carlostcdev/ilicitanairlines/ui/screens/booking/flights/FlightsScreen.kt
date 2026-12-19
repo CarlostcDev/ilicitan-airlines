@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
@@ -64,7 +63,7 @@ fun FlightsScreen(
     bookingViewModel: BookingViewModel? = null,
     viewModel: FlightsViewModel? = null,
     headerHeight: Dp = AppSpacing.p0,
-    onNavigateToReturn: (Flights) -> Unit = {},
+    onNavigateToReturn: () -> Unit = {},
     onNavigateToBaggages: () -> Unit = {},
     previewState: FlightsUiState = FlightsUiState()
 ) {
@@ -261,7 +260,7 @@ fun FlightsScreen(
                                     }
                                 } else {
                                     bookingViewModel.setFlights(flight, null)
-                                    if (isRoundTrip) onNavigateToReturn(Flights(isReturn = true))
+                                    if (isRoundTrip) onNavigateToReturn()
                                     else onNavigateToBaggages()
                                 }
                             }

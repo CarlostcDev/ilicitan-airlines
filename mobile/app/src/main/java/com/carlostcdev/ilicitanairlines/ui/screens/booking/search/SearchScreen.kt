@@ -49,7 +49,6 @@ import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -62,7 +61,7 @@ fun SearchScreen(
     bookingViewModel: BookingViewModel,
     modifier: Modifier = Modifier,
     viewModel: SearchViewModel = hiltViewModel<SearchViewModel>(),
-    onSearchFlights: (Flights) -> Unit = {}
+    onSearchFlights: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val tabs: List<String> = stringArrayResource(R.array.search_tabs).toList()
@@ -82,10 +81,10 @@ fun SearchScreen(
             inboundDate = arrivalDate,
             travelType = current.selectedTravelType,
             travelClass = current.selectedCabinClass,
-            passengers = current.passengers
+            totalPassengers = current.totalPassengers
         )
 
-        onSearchFlights(Flights())
+        onSearchFlights()
     }
 
     Column(modifier = modifier.fillMaxSize()) {
