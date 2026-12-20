@@ -1,22 +1,45 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.auth.login
 
-import androidx.compose.foundation.background
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
-    modifier: Modifier = Modifier
+    onRegister: () -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    authViewModel: AuthViewModel
 ) {
+    val state by authViewModel.uiState.collectAsStateWithLifecycle()
+    val activity = LocalActivity.current ?: return
+    val scope = rememberCoroutineScope()
+
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .background(Palette.white)
     ) {
-        Text(text = "Inicio de sesión")
+        AppButton(
+            label = stringResource(R.string.login_google),
+            enabled = !state.isLoading,
+            onClick = {
+                scope.launch {
+                    authViewModel.loginWithGoogle(activity)
+                }
+            }
+        )
+
+        state.error?.let {
+            Text(text = stringResource(it))
+        }
     }
 }

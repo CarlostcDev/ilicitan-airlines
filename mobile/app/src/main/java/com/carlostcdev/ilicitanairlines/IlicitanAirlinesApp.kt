@@ -10,11 +10,13 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -38,6 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.registration.RegistrationScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.welcome.WelcomeScreen
@@ -60,8 +63,11 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun IlicitanAirlinesApp(
     bookingViewModel: BookingViewModel = viewModel(),
     flightsViewModel: FlightsViewModel = hiltViewModel(),
-    seatsViewModel: SeatsViewModel = viewModel()
+    seatsViewModel: SeatsViewModel = viewModel(),
+    authViewModel: AuthViewModel = hiltViewModel()
 ) {
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val session by authViewModel.session.collectAsStateWithLifecycle()
     val backStack = rememberNavBackStack(Home)
     val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = backStack.lastOrNull()?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
@@ -76,10 +82,8 @@ fun IlicitanAirlinesApp(
         if (key != Home) backStack.add(key)
     }
 
-    val login = false
-    val guest = false
-    LaunchedEffect(login, guest) {
-        if (!login && !guest) navigateFrom(Home, Welcome)
+    LaunchedEffect(session != null, authState.accountType) {
+        if (session != null && authState.isGuest) navigateFrom(Home, Welcome)
     }
 
     IlicitanAirlinesTheme {
@@ -132,7 +136,11 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Login> {
-                        LoginScreen()
+                        LoginScreen(
+                            onRegister = {},
+                            onBack = {},
+                            authViewModel = authViewModel
+                        )
                     }
                     entry<Register> {
                         RegistrationScreen()

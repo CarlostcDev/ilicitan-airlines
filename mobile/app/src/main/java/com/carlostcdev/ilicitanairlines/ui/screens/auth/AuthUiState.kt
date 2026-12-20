@@ -1,0 +1,13 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.auth
+
+import androidx.annotation.StringRes
+import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
+
+data class AuthUiState(
+    val accountType: AccountType = AccountType.GUEST,
+    val isLoading: Boolean = false,
+    @StringRes val error: Int? = null
+) {
+    val isGuest: Boolean get() = accountType == AccountType.GUEST
+    val isLogged: Boolean get() = accountType == AccountType.LOGGED
+}

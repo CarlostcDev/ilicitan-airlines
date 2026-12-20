@@ -82,4 +82,15 @@
     <string name="travel_resume">Resumen</string>
 
     <string name="google_server_client_id" translatable="false">368788710794-cp7ktiha3r2um6utosiksdfbfbirb2n6.apps.googleusercontent.com.apps.googleusercontent.com</string>
+    <string name="login_google">Iniciar sesión con Google</string>
+    <string name="register_google">Registrarse con Google</string>
+    <string name="continue_google">Continuar con Google</string>
+    <string name="auth_invalid_profile">El perfil de Google está incompleto o contiene datos inválidos.</string>
+    <string name="auth_invalid_credentials">Las credenciales no son válidas.</string>
+    <string name="auth_verification_required">Se requiere una verificación adicional del correo electrónico.</string>
+    <string name="auth_email_exists">Este correo ya está asociado a otra cuenta.</string>
+    <string name="auth_rate_limit">Demasiados intentos. Inténtalo más tarde.</string>
+    <string name="auth_network_error">No se ha podido conectar con el servidor.</string>
+    <string name="auth_google_error">No se ha podido iniciar sesión con Google.</string>
+    <string name="auth_error">Se ha producido un error. Inténtalo de nuevo.</string>
 </resources>
