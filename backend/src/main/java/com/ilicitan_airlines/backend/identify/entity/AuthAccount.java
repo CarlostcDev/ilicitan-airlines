@@ -52,4 +52,13 @@ public class AuthAccount {
         this.providerSubject = providerSubject;
         this.passwordHash = passwordHash;
     }
+
+    public void updatePasswordHash(String passwordHash) {
+        if (provider != AuthAccountProvider.EMAIL) {
+            throw new IllegalStateException("El proveedor no admite contraseñas locales");
+        }
+        AuthValidator.validateAuth(provider, passwordHash);
+        this.passwordHash = passwordHash;
+    }
+
 }
