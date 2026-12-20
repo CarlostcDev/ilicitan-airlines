@@ -55,6 +55,9 @@ public class UserAccount {
     @Column(name = "status", nullable = false)
     private UserAccountStatus status;
 
+    @Column(name = "email_verified_at")
+    private LocalDateTime emailVerifiedAt;
+
     @Column(name = "created_at", insertable = false, updatable = false, nullable = false)
     private LocalDateTime createdAt;
 
@@ -62,8 +65,8 @@ public class UserAccount {
     private LocalDateTime updatedAt;
 
     @Builder
-    public UserAccount(Role role, String firstName, String lastName, String email,
-                       String phone, String profilePhotoUrl, UserAccountStatus status) {
+    public UserAccount(Role role, String firstName, String lastName, String email, String phone,
+                       String profilePhotoUrl, UserAccountStatus status, LocalDateTime emailVerifiedAt) {
         this.role = role;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -71,5 +74,6 @@ public class UserAccount {
         this.phone = phone;
         this.profilePhotoUrl = profilePhotoUrl;
         this.status = status != null ? status : UserAccountStatus.SUSPENDED;
+        this.emailVerifiedAt = emailVerifiedAt;
     }
 }
