@@ -4,12 +4,13 @@ import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 
 data class AuthUiState(
-    val accountType: AccountType = AccountType.UNAUTHENTICATED,
+    val accountType: AccountType = AccountType.INITIALIZING,
     val pendingGoogleAccount: String? = null,
     val isLoading: Boolean = false,
     @StringRes val error: Int? = null
 ) {
+    val isInitializing: Boolean get() = accountType == AccountType.INITIALIZING
     val isGuest: Boolean get() = accountType == AccountType.GUEST
     val isLogged: Boolean get() = accountType == AccountType.LOGGED
-    val isAuth: Boolean get() = accountType == AccountType.UNAUTHENTICATED
+    val isUnauthenticated: Boolean get() = accountType == AccountType.UNAUTHENTICATED
 }

@@ -84,4 +84,5 @@ dependencies {
     implementation(libs.androidx.credentials.play.services.auth)
     //noinspection LoginCredentials
     implementation(libs.google.id)
+    implementation(libs.androidx.datastore.preferences)
 }
