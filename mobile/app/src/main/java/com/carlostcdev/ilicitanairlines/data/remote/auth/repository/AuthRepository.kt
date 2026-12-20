@@ -6,4 +6,5 @@ import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChall
 interface AuthRepository {
     suspend fun requestGoogleChallenge(): OAuthChallengeResponse
     suspend fun loginWithGoogle(idToken: String): AuthResponse
+    suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse
 }

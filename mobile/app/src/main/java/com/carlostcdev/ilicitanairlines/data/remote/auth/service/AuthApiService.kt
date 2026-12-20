@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.data.remote.auth.service
 
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
@@ -12,4 +13,7 @@ interface AuthApiService {
 
     @POST("auth/google/login")
     suspend fun loginWithGoogle(@Body request: GoogleLoginRequest): AuthResponse
+
+    @POST("auth/google/link")
+    suspend fun linkGoogleAccount(@Body request: GoogleLinkRequest): AuthResponse
 }

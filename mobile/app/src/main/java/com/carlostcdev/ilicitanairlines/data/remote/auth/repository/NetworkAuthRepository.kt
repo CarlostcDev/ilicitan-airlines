@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.data.remote.auth.repository
 
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
@@ -15,5 +16,9 @@ class NetworkAuthRepository @Inject constructor(
 
     override suspend fun loginWithGoogle(idToken: String): AuthResponse {
         return authApiService.loginWithGoogle(GoogleLoginRequest(idToken))
+    }
+
+    override suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse {
+        return authApiService.linkGoogleAccount(GoogleLinkRequest(idToken, password))
     }
 }
