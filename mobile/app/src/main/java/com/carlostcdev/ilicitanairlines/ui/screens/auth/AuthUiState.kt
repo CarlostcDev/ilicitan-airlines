@@ -5,6 +5,7 @@ import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 
 data class AuthUiState(
     val accountType: AccountType = AccountType.UNAUTHENTICATED,
+    val pendingGoogleAccount: String? = null,
     val isLoading: Boolean = false,
     @StringRes val error: Int? = null
 ) {

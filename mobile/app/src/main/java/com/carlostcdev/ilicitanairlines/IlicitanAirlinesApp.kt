@@ -138,8 +138,9 @@ fun IlicitanAirlinesApp(
                     }
                     entry<Login> {
                         LoginScreen(
-                            onRegister = {},
-                            onBack = {},
+                            onRegister = { navigateFrom(Login, Register) },
+                            onBack = ::navigateBack,
+                            onForgotPassword = null,
                             authViewModel = authViewModel
                         )
                     }

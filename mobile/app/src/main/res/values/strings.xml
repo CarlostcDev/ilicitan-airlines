@@ -93,4 +93,14 @@
     <string name="auth_network_error">No se ha podido conectar con el servidor.</string>
     <string name="auth_google_error">No se ha podido iniciar sesión con Google.</string>
     <string name="auth_error">Se ha producido un error. Inténtalo de nuevo.</string>
+    <string name="auth_google_account_mismatch">Selecciona la misma cuenta de Google que elegiste anteriormente.</string>
+    <string name="auth_google_link_denied">No se ha podido vincular la cuenta. Comprueba tu contraseña.</string>
+    <string name="auth_google_link_conflict">Esta cuenta no se puede vincular con Google.</string>
+    <string name="google_link_title">Vincular cuenta de Google</string>
+    <string name="google_link_description">Ya existe una cuenta asociada a este correo electrónico. Introduce tu contraseña de Ilicitan Airlines para vincularla con Google.</string>
+    <string name="google_link_confirm">Vincular cuenta</string>
+    <string name="password">Contraseña</string>
+    <string name="show_password">Mostrar contraseña</string>
+    <string name="hide_password">Ocultar contraseña</string>
+    <string name="forgot_password">¿Has olvidado tu contraseña?</string>
 </resources>
