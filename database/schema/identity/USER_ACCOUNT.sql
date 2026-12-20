@@ -7,6 +7,7 @@ CREATE TABLE user_account (
     phone VARCHAR(30),
     profile_photo_url VARCHAR(500) NOT NULL,
     status ENUM('ACTIVE', 'SUSPENDED', 'DELETED') NOT NULL DEFAULT 'SUSPENDED',
+    email_verified_at DATETIME(6),
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     UNIQUE KEY uq_user_account_email (email),
