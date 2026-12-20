@@ -80,6 +80,7 @@ public class SecurityConfig {
                         ).hasAnyRole("SUPER_ADMIN", "USER_ADMIN")
                         .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user-accounts/me").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/auth/password/change").authenticated()
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth -> oauth

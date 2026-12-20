@@ -31,10 +31,9 @@ public class AuthPasswordResetService {
     private final AuthPasswordResetRepository authPasswordResetRepository;
     private final UserAccountRepository userAccountRepository;
     private final AuthAccountRepository authAccountRepository;
-    private final AuthSessionRepository authSessionRepository;
     private final AuthRateLimitService authRateLimitService;
+    private final AuthPasswordService authPasswordService;
     private final TokenService tokenService;
-    private final PasswordEncoder passwordEncoder;
     private final MailService mailService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -85,9 +84,8 @@ public class AuthPasswordResetService {
     public void confirmReset(PasswordResetConfirmRequest request) {
         byte[] hash = tokenService.hashOpaqueToken(request.token());
         UserAccount userAccount = authPasswordResetRepository.findUserIdByTokenHash(hash)
-            .flatMap(userAccountRepository::findByIdForUpdate)
-            .orElseThrow(this::invalidToken);
-
+                .flatMap(userAccountRepository::findByIdForUpdate)
+                .orElseThrow(this::invalidToken);
         if (userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
             throw invalidToken();
         }
@@ -95,15 +93,10 @@ public class AuthPasswordResetService {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         if (!reset.isActive(now)) throw invalidToken();
         AuthAccount authAccount = authAccountRepository
-            .findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL)
-            .orElseThrow(this::invalidToken);
-        authAccount.updatePasswordHash(passwordEncoder.encode(request.newPassword()));
+                .findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL)
+                .orElseThrow(this::invalidToken);
         reset.consume(now);
-        authSessionRepository.findAllByUserAccount_IdAndRevokedAtIsNull(userAccount.getId())
-                .stream()
-                .filter(session -> session.isActive(now))
-                .forEach(session -> session.revoke(now, AuthSessionRevocationReason.PASSWORD_CHANGED));
-        eventPublisher.publishEvent(new PasswordChangedEvent(userAccount.getEmail()));
+        authPasswordService.replacePassword(authAccount, request.newPassword(), now);
     }
 
     @Async("mailExecutor")
@@ -129,26 +122,9 @@ public class AuthPasswordResetService {
         }
     }
 
-    @Async("mailExecutor")
-    @TransactionalEventListener
-    public void sendPasswordChangedEmail(PasswordChangedEvent event) {
-        try {
-            mailService.send(event.email(), "Contraseña actualizada", """
-                    La contraseña de tu cuenta de Ilicitan Airlines ha sido actualizada correctamente.
-
-                    Si no reconoces este cambio, contacta con nuestro servicio de atención al cliente.
-
-                    Ilicitan Airlines
-                    """);
-        } catch (MailException e) {
-            log.warn("No se pudo enviar la notificación de seguridad: {}", e.getClass().getSimpleName());
-        }
-    }
-
     private ResponseStatusException invalidToken() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token de recuperación inválido o expirado");
     }
 
     public record PasswordResetEvent(String email, String token) {}
-    public record PasswordChangedEvent(String email) {}
 }

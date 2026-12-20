@@ -17,7 +17,10 @@ import org.springframework.http.*;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.ilicitan_airlines.backend.identify.service.AuthPasswordService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import java.util.UUID;
 import java.time.Duration;
 import java.util.Locale;
 
@@ -31,6 +34,7 @@ public class AuthController {
     private final AuthService authService;
     private final AuthRateLimitService authRateLimitService;
     private final AuthPasswordResetService authPasswordResetService;
+    private final AuthPasswordService authPasswordService;
 
     @Value("${auth.email-verification.max-requests-per-ip}")
     private int maxRequestsPerIp;
@@ -55,6 +59,15 @@ public class AuthController {
 
     @Value("${auth.password-reset.ip-window-minutes}")
     private long passwordResetIpWindowMinutes;
+
+    @Value("${auth.password-change.max-requests-per-ip}")
+    private int passwordChangeMaxRequestsPerIp;
+
+    @Value("${auth.password-change.max-requests-per-account}")
+    private int passwordChangeMaxRequestsPerAccount;
+
+    @Value("${auth.password-change.window-minutes}")
+    private long passwordChangeWindowMinutes;
 
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
@@ -136,6 +149,36 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         authPasswordResetService.confirmReset(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/password/change")
+    @Operation(summary = "Cambiar la contraseña del usuario autenticado")
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody ChangePasswordRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip,
+            @CookieValue(name = REFRESH_COOKIE, required = false) String cookie
+    ) {
+        String subject = jwt.getSubject();
+        String sessionId = jwt.getClaimAsString("sid");
+        String role = jwt.getClaimAsString("role");
+        if (subject == null || sessionId == null || role == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión inválida");
+        }
+        Duration window = Duration.ofMinutes(passwordChangeWindowMinutes);
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_IP, ip, passwordChangeMaxRequestsPerIp, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_ACCOUNT, subject, passwordChangeMaxRequestsPerAccount, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        authPasswordService.changePassword(Long.valueOf(subject), UUID.fromString(sessionId), role, request);
+        if (cookie != null) {
+            return ResponseEntity.noContent()
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie("", 0).toString())
+                    .build();
+        }
         return ResponseEntity.noContent().build();
     }
 
