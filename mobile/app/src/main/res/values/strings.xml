@@ -80,4 +80,6 @@
     <string name="cabin_class">Clase de cabina</string>
     <string name="seat_select">Seleccionar asiento</string>
     <string name="travel_resume">Resumen</string>
+
+    <string name="google_server_client_id" translatable="false">368788710794-cp7ktiha3r2um6utosiksdfbfbirb2n6.apps.googleusercontent.com.apps.googleusercontent.com</string>
 </resources>

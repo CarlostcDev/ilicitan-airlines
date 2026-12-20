@@ -78,4 +78,10 @@ dependencies {
     implementation(libs.mapbox.maps)
     implementation(libs.mapbox.compose)
     implementation(libs.mapbox.turf)
+    //noinspection LoginCredentials
+    implementation(libs.androidx.credentials)
+    //noinspection LoginCredentials
+    implementation(libs.androidx.credentials.play.services.auth)
+    //noinspection LoginCredentials
+    implementation(libs.google.id)
 }
