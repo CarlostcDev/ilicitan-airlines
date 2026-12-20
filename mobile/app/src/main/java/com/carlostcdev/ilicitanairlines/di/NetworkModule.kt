@@ -1,5 +1,7 @@
 package com.carlostcdev.ilicitanairlines.di
 
+import com.carlostcdev.ilicitanairlines.data.network.AuthInterceptor
+import com.carlostcdev.ilicitanairlines.data.network.TokenAuthenticator
 import com.carlostcdev.ilicitanairlines.data.remote.airport.service.AirportApiService
 import com.carlostcdev.ilicitanairlines.data.remote.auth.service.AuthApiService
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
@@ -11,6 +13,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import javax.inject.Singleton
@@ -18,6 +21,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+    private const val BASE_URL = "https://api.ilicitan-airlines.com/"
 
     @Provides
     @Singleton
@@ -29,7 +33,30 @@ object NetworkModule {
     @Singleton
     fun provideRetrofit(json: Json): Retrofit {
         return Retrofit.Builder()
-            .baseUrl("https://api.ilicitan-airlines.com/")
+            .baseUrl(BASE_URL)
+            .client(OkHttpClient.Builder().build())
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    @Authenticated
+    fun provideAuthenticatedRetrofit(
+        json: Json,
+        authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator
+    ): Retrofit {
+        val client = OkHttpClient.Builder()
+            .addInterceptor(authInterceptor)
+            .authenticator(tokenAuthenticator)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
     }

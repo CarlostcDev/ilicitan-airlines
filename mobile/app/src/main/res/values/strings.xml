@@ -56,7 +56,7 @@
     <string name="list_loading">Cargando %1$s…</string>
     <string name="flight_error_found">No se pudieron cargar los vuelos.</string>
     <string name="retry_again">Prueba a</string>
-    <string name="retry">reintentar.</string>
+    <string name="retry">Reintentar</string>
     <string name="not_found">No se encontraron vuelos disponibles.</string>
     <string name="baggage_title">Equipaje</string>
     <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
@@ -103,4 +103,5 @@
     <string name="show_password">Mostrar contraseña</string>
     <string name="hide_password">Ocultar contraseña</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
+    <string name="auth_storage_error">No se ha podido guardar la sesión en el dispositivo.</string>
 </resources>
