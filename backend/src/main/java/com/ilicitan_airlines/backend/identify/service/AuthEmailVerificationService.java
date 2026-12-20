@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +47,7 @@ public class AuthEmailVerificationService {
     @Value("${auth.email-verification.max-per-email-per-day}")
     private int maxPerEmailPerDay;
 
-    @Value("${auth.email-verification.max-global-per-day}")
+    @Value("${auth.mail.max-global-per-day}")
     private int maxGlobalPerDay;
 
     @Transactional
@@ -57,7 +58,7 @@ public class AuthEmailVerificationService {
         AuthEmailVerification verification = authEmailVerificationRepository.findByEmailIgnoreCase(email).orElse(null);
         if (verification != null && verification.getUpdatedAt().plusSeconds(resendSeconds).isAfter(now)) return;
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
         String token = tokenService.generateOpaqueToken();
         byte[] tokenHash = tokenService.hashOpaqueToken(token);
         LocalDateTime expiresAt = now.plusMinutes(expirationMinutes);
@@ -69,6 +70,7 @@ public class AuthEmailVerificationService {
         eventPublisher.publishEvent(new EmailVerificationEvent(email, token));
     }
 
+    @Async("mailExecutor")
     @TransactionalEventListener
     public void sendVerificationEmail(EmailVerificationEvent event) {
         String body = """

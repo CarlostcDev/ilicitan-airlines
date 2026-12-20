@@ -23,6 +23,7 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, Long> 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<AuthSession> findAllByFamilyIdAndRevokedAtIsNull(UUID familyId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<AuthSession> findAllByUserAccount_IdAndRevokedAtIsNull(Long userId);
 
     @Query("""

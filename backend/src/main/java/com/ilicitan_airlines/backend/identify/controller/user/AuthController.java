@@ -5,6 +5,7 @@ import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
 import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
 import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
 import com.ilicitan_airlines.backend.identify.service.AuthEmailVerificationService;
+import com.ilicitan_airlines.backend.identify.service.AuthPasswordResetService;
 import com.ilicitan_airlines.backend.identify.service.AuthRateLimitService;
 import com.ilicitan_airlines.backend.identify.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,6 +30,7 @@ public class AuthController {
     private static final String REFRESH_COOKIE = "__Host-refresh-token";
     private final AuthService authService;
     private final AuthRateLimitService authRateLimitService;
+    private final AuthPasswordResetService authPasswordResetService;
 
     @Value("${auth.email-verification.max-requests-per-ip}")
     private int maxRequestsPerIp;
@@ -44,6 +46,15 @@ public class AuthController {
 
     @Value("${auth.login.window-minutes}")
     private long loginWindowMinutes;
+
+    @Value("${auth.password-reset.max-requests-per-ip}")
+    private int passwordResetMaxRequestsPerIp;
+
+    @Value("${auth.password-reset.max-confirmations-per-ip}")
+    private int passwordResetMaxConfirmationsPerIp;
+
+    @Value("${auth.password-reset.ip-window-minutes}")
+    private long passwordResetIpWindowMinutes;
 
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
@@ -102,36 +113,62 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/password-reset/request")
+    @Operation(summary = "Solicitar la recuperación de contraseña")
+    public ResponseEntity<Void> requestPasswordReset(
+            @Valid @RequestBody PasswordResetRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip
+    ) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_IP, ip, passwordResetMaxRequestsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        authPasswordResetService.requestReset(request);
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/password-reset/confirm")
+    @Operation(summary = "Restablecer la contraseña de una cuenta")
+    public ResponseEntity<Void> confirmPasswordReset(
+            @Valid @RequestBody PasswordResetConfirmRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip
+    ) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_CONFIRM_IP, ip, passwordResetMaxConfirmationsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        authPasswordResetService.confirmReset(request);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/csrf")
     @Operation(summary = "Obtener el token CSRF")
     public ResponseEntity<CsrfToken> csrf(CsrfToken csrfToken) {
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore())
-                .body(csrfToken);
+            .cacheControl(CacheControl.noStore())
+            .body(csrfToken);
     }
 
     private ResponseEntity<AuthResponse> tokenResponse(AuthResponse response, boolean webClient) {
         if (!webClient) return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response);
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.SET_COOKIE, refreshCookie(response.refreshToken(), response.refreshExpiresIn()).toString())
-                .body(new AuthResponse(
-                        response.accessToken(),
-                        null,
-                        response.tokenType(),
-                        response.expiresIn(),
-                        response.refreshExpiresIn()
-                ));
+            .cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.SET_COOKIE, refreshCookie(response.refreshToken(), response.refreshExpiresIn()).toString())
+            .body(new AuthResponse(
+                response.accessToken(),
+                null,
+                response.tokenType(),
+                response.expiresIn(),
+                response.refreshExpiresIn()
+            ));
     }
 
     private ResponseCookie refreshCookie(String token, long expiresIn) {
         return ResponseCookie.from(REFRESH_COOKIE, token)
-                .httpOnly(true)
-                .secure(true)
-                .sameSite("Strict")
-                .path("/")
-                .maxAge(expiresIn)
-                .build();
+            .httpOnly(true)
+            .secure(true)
+            .sameSite("Strict")
+            .path("/")
+            .maxAge(expiresIn)
+            .build();
     }
 
     private String resolveRefreshToken(String cookie, RefreshTokenRequest request) {
