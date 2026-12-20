@@ -71,7 +71,7 @@ fun FooterBar(
 private fun FooterBarPreview() {
     IlicitanAirlinesTheme {
         FooterBar(
-            items = footerItemList(),
+            items = footerItemList(true),
             selectedKey = Home,
             onSelect = {}
         )

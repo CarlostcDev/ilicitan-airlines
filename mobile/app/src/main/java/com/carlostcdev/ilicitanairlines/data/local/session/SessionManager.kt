@@ -76,20 +76,21 @@ class SessionManager @Inject constructor(
         clearStoredSession()
     }
 
-    suspend fun getValidAccessToken(): String? = mutex.withLock {
+    suspend fun getValidSession(): StoredSession.Authenticated? = mutex.withLock {
         val current = _session.value as? StoredSession.Authenticated ?: return@withLock null
         when {
             current.isRefreshTokenExpired -> {
                 clearStoredSession()
                 null
             }
-            current.isAccessTokenExpired -> renewSession(current)?.accessToken
-            else -> current.accessToken
+            current.isAccessTokenExpired -> renewSession(current)
+            else -> current
         }
     }
 
-    suspend fun refreshAccessToken(previousToken: String): String? = mutex.withLock {
+    suspend fun refreshAccessToken(previousToken: String, sessionId: String): String? = mutex.withLock {
         val current = _session.value as? StoredSession.Authenticated ?: return@withLock null
+        if (current.sessionId != sessionId) return@withLock null
         if (current.isRefreshTokenExpired) {
             clearStoredSession()
             return@withLock null

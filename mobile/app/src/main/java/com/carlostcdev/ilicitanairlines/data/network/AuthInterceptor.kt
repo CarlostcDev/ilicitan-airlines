@@ -21,8 +21,8 @@ class AuthInterceptor @Inject constructor(
             throw IOException("Destino de autenticación no permitido")
         }
 
-        val token = try {
-            runBlocking { sessionManager.getValidAccessToken() }
+        val session = try {
+            runBlocking { sessionManager.getValidSession() }
         } catch (e: HttpException) {
             throw IOException("No se ha podido renovar la sesión", e)
         } catch (e: GeneralSecurityException) {
@@ -31,7 +31,8 @@ class AuthInterceptor @Inject constructor(
 
         return chain.proceed(
             request.newBuilder()
-                .header("Authorization", "Bearer $token")
+                .header("Authorization", "Bearer ${session.accessToken}")
+                .tag(SessionTag::class.java, SessionTag(session.sessionId))
                 .build()
         )
     }

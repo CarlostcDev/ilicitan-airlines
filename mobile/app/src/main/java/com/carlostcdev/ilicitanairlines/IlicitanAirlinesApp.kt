@@ -29,6 +29,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
@@ -74,9 +75,14 @@ fun IlicitanAirlinesApp(
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val userState by authViewModel.userAccountState.collectAsStateWithLifecycle()
+
+    val user = (userState as? UserAccountState.Success)?.user
     val backStack = rememberNavBackStack(Home)
+
     val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = backStack.lastOrNull()?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
+
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
     fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
@@ -134,7 +140,7 @@ fun IlicitanAirlinesApp(
             bottomBar = {
                 if (!isScreenWithoutFooter) {
                     FooterBar(
-                        items = footerItemList(),
+                        items = footerItemList(authState.isLogged),
                         selectedKey = backStack.lastOrNull(),
                         onSelect = ::navigateToSection,
                         onScreen = isScreenWithoutHeader
