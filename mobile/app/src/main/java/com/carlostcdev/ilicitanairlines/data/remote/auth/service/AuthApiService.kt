@@ -1,0 +1,15 @@
+package com.carlostcdev.ilicitanairlines.data.remote.auth.service
+
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
+import retrofit2.http.Body
+import retrofit2.http.POST
+
+interface AuthApiService {
+    @POST("auth/google/challenge")
+    suspend fun requestGoogleChallenge(): OAuthChallengeResponse
+
+    @POST("auth/google/login")
+    suspend fun loginWithGoogle(@Body request: GoogleLoginRequest): AuthResponse
+}

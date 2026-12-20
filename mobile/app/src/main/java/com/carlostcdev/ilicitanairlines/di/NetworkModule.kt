@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.di
 
 import com.carlostcdev.ilicitanairlines.data.remote.airport.service.AirportApiService
+import com.carlostcdev.ilicitanairlines.data.remote.auth.service.AuthApiService
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
 import com.carlostcdev.ilicitanairlines.data.remote.flight.service.FlightApiService
 import com.carlostcdev.ilicitanairlines.data.remote.seat.service.SeatApiService
@@ -55,5 +56,11 @@ object NetworkModule {
     @Singleton
     fun provideSeatApiService(retrofit: Retrofit): SeatApiService {
         return retrofit.create(SeatApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAuthApiService(retrofit: Retrofit): AuthApiService {
+        return retrofit.create(AuthApiService::class.java)
     }
 }

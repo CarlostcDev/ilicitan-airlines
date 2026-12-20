@@ -1,0 +1,19 @@
+package com.carlostcdev.ilicitanairlines.data.remote.auth.repository
+
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
+import com.carlostcdev.ilicitanairlines.data.remote.auth.service.AuthApiService
+import javax.inject.Inject
+
+class NetworkAuthRepository @Inject constructor(
+    private val authApiService: AuthApiService
+) : AuthRepository {
+    override suspend fun requestGoogleChallenge(): OAuthChallengeResponse {
+        return authApiService.requestGoogleChallenge()
+    }
+
+    override suspend fun loginWithGoogle(idToken: String): AuthResponse {
+        return authApiService.loginWithGoogle(GoogleLoginRequest(idToken))
+    }
+}

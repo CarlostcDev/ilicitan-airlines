@@ -2,6 +2,8 @@ package com.carlostcdev.ilicitanairlines.di
 
 import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
 import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.NetworkAirportRepository
+import com.carlostcdev.ilicitanairlines.data.remote.auth.repository.AuthRepository
+import com.carlostcdev.ilicitanairlines.data.remote.auth.repository.NetworkAuthRepository
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.NetworkBaggageRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
@@ -32,4 +34,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSeatRepository(repository: NetworkSeatRepository): SeatRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(repository: NetworkAuthRepository): AuthRepository
 }

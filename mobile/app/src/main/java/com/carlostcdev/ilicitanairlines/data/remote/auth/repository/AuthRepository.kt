@@ -1,0 +1,9 @@
+package com.carlostcdev.ilicitanairlines.data.remote.auth.repository
+
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
+
+interface AuthRepository {
+    suspend fun requestGoogleChallenge(): OAuthChallengeResponse
+    suspend fun loginWithGoogle(idToken: String): AuthResponse
+}
