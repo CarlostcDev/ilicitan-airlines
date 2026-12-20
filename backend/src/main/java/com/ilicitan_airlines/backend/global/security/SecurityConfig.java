@@ -49,6 +49,7 @@ public class SecurityConfig {
                                 "/auth/password-reset/confirm",
                                 "/auth/google/challenge",
                                 "/auth/google/login",
+                                "/auth/google/link",
                                 "/auth/register",
                                 "/auth/login",
                                 "/auth/refresh",

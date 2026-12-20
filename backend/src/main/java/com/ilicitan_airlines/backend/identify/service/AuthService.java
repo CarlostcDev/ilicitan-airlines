@@ -1,15 +1,13 @@
 package com.ilicitan_airlines.backend.identify.service;
 
+import com.ilicitan_airlines.backend.identify.dto.user.request.GoogleLinkRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.request.LoginRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.request.RegisterRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
 import com.ilicitan_airlines.backend.identify.entity.AuthAccount;
 import com.ilicitan_airlines.backend.identify.entity.AuthSession;
 import com.ilicitan_airlines.backend.identify.entity.UserAccount;
-import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
-import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
-import com.ilicitan_airlines.backend.identify.enums.AuthSessionRevocationReason;
-import com.ilicitan_airlines.backend.identify.enums.UserAccountStatus;
+import com.ilicitan_airlines.backend.identify.enums.*;
 import com.ilicitan_airlines.backend.identify.repository.AuthAccountRepository;
 import com.ilicitan_airlines.backend.identify.repository.AuthSessionRepository;
 import com.ilicitan_airlines.backend.identify.repository.RoleRepository;
@@ -45,9 +43,16 @@ public class AuthService {
     private final AuthEmailVerificationService authEmailVerificationService;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final AuthOAuthChallengeService authOAuthChallengeService;
+    private final AuthRateLimitService authRateLimitService;
 
     @Value("${auth.refresh-token-expiration-days}")
     private long refreshTokenExpirationDays;
+
+    @Value("${auth.google-link.max-requests-per-account}")
+    private int googleLinkMaxRequestsPerAccount;
+
+    @Value("${auth.google-link.window-minutes}")
+    private long googleLinkWindowMinutes;
 
     private String dummyPasswordHash;
 
@@ -162,12 +167,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse loginWithGoogle(GoogleLoginRequest request) {
-        Jwt jwt = googleIdTokenVerifier.verify(request.idToken());
-        authOAuthChallengeService.consume(
-                jwt.getClaimAsString("nonce"),
-                AuthAccountProvider.GOOGLE,
-                AuthSessionClientType.MOBILE
-        );
+        Jwt jwt = verifyGoogleToken(request.idToken());
         UserAccount userAccount = authAccountRepository
                 .findByProviderAndProviderSubject(AuthAccountProvider.GOOGLE, jwt.getSubject())
                 .map(account -> userAccountRepository.findByIdForUpdate(account.getUserAccount().getId())
@@ -176,6 +176,57 @@ public class AuthService {
         if (userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
             throw invalidSession();
         }
+        return createSession(
+                userAccount,
+                UUID.randomUUID(),
+                AuthSessionClientType.MOBILE,
+                LocalDateTime.now(ZoneOffset.UTC).plusDays(refreshTokenExpirationDays)
+        );
+    }
+
+    @Transactional
+    public AuthResponse linkGoogleAccount(GoogleLinkRequest request) {
+        Jwt jwt = verifyGoogleToken(request.idToken());
+        String email = jwt.getClaimAsString("email");
+        String subject = jwt.getSubject();
+        if (!StringUtils.hasText(email) || !StringUtils.hasText(subject)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identidad de Google inválida");
+        }
+        email = email.trim().toLowerCase(Locale.ROOT);
+        if (!email.endsWith("@gmail.com") && !StringUtils.hasText(jwt.getClaimAsString("hd"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere una verificación adicional del correo electrónico");
+        }
+        if (!authRateLimitService.tryAcquireIndependent(
+                AuthRateLimitScope.GOOGLE_LINK_ACCOUNT,
+                email,
+                googleLinkMaxRequestsPerAccount,
+                Duration.ofMinutes(googleLinkWindowMinutes)
+        )) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Demasiados intentos de vinculación");
+        }
+
+        UserAccount userAccount = userAccountRepository.findByEmailIgnoreCase(email).orElseThrow(this::invalidSession);
+        if (userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
+            throw invalidSession();
+        }
+        AuthAccount authAccount = authAccountRepository
+                .findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "La cuenta no dispone de contraseña local"));
+        if (!passwordEncoder.matches(request.password(), authAccount.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Contraseña incorrecta");
+        }
+        if (authAccountRepository.findByProviderAndProviderSubject(AuthAccountProvider.GOOGLE, subject).isPresent()
+                || authAccountRepository.findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.GOOGLE).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La cuenta de Google ya está vinculada");
+        }
+        authAccountRepository.save(
+            AuthAccount.builder()
+                .userAccount(userAccount)
+                .provider(AuthAccountProvider.GOOGLE)
+                .providerSubject(subject)
+                .build()
+        );
+        userAccount.updateProfilePhotoIfDefault(jwt.getClaimAsString("picture"));
         return createSession(
                 userAccount,
                 UUID.randomUUID(),
@@ -223,6 +274,12 @@ public class AuthService {
                         .build()
         );
         return userAccount;
+    }
+
+    private Jwt verifyGoogleToken(String idToken) {
+        Jwt jwt = googleIdTokenVerifier.verify(idToken);
+        authOAuthChallengeService.consume(jwt.getClaimAsString("nonce"), AuthAccountProvider.GOOGLE, AuthSessionClientType.MOBILE);
+        return jwt;
     }
 
     private void revokeFamily(UUID familyId, LocalDateTime now, AuthSessionRevocationReason reason) {

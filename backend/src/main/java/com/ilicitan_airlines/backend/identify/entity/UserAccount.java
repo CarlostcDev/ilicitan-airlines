@@ -76,4 +76,12 @@ public class UserAccount {
         this.status = status != null ? status : UserAccountStatus.SUSPENDED;
         this.emailVerifiedAt = emailVerifiedAt;
     }
+
+    public void updateProfilePhotoIfDefault(String profilePhotoUrl) {
+        if ("https://ilicitan-airlines.com/assets/default-avatar.png".equals(this.profilePhotoUrl)
+                && profilePhotoUrl != null && profilePhotoUrl.startsWith("https://")
+                && profilePhotoUrl.length() <= 500) {
+            this.profilePhotoUrl = profilePhotoUrl;
+        }
+    }
 }

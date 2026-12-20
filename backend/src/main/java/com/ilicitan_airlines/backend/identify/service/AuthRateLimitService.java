@@ -4,6 +4,7 @@ import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
 import com.ilicitan_airlines.backend.identify.repository.AuthRateLimitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
@@ -32,5 +33,10 @@ public class AuthRateLimitService {
                 windowStart.plusSeconds(seconds),
                 limit
         ) <= limit;
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean tryAcquireIndependent(AuthRateLimitScope scope, String subject, int limit, Duration window) {
+        return tryAcquire(scope, subject, limit, window);
     }
 }

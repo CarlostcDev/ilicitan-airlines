@@ -12,5 +12,7 @@ public enum AuthRateLimitScope {
     LOGIN_IP,
     LOGIN_ACCOUNT,
     OAUTH_CHALLENGE_IP,
-    GOOGLE_LOGIN_IP
+    GOOGLE_LOGIN_IP,
+    GOOGLE_LINK_IP,
+    GOOGLE_LINK_ACCOUNT
 }

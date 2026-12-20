@@ -85,6 +85,12 @@ public class AuthController {
     @Value("${auth.google.window-minutes}")
     private long googleWindowMinutes;
 
+    @Value("${auth.google-link.max-requests-per-ip}")
+    private int googleLinkMaxRequestsPerIp;
+
+    @Value("${auth.google-link.window-minutes}")
+    private long googleLinkWindowMinutes;
+
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
     public ResponseEntity<Void> requestEmailVerification(
@@ -219,6 +225,22 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         return tokenResponse(authService.loginWithGoogle(request), false);
+    }
+
+    @PostMapping("/google/link")
+    @Operation(
+            summary = "Vincular una cuenta de Google",
+            description = "Vincula una identidad de Google con una cuenta existente mediante la verificación de su contraseña y genera una nueva sesión."
+    )
+    public ResponseEntity<AuthResponse> linkGoogleAccount(
+            @Valid @RequestBody GoogleLinkRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip
+    ) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.GOOGLE_LINK_IP, ip, googleLinkMaxRequestsPerIp, Duration.ofMinutes(googleLinkWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+
+        return tokenResponse(authService.linkGoogleAccount(request), false);
     }
 
     @GetMapping("/csrf")
