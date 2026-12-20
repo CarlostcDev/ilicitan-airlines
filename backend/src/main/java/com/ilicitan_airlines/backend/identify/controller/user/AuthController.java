@@ -2,17 +2,22 @@ package com.ilicitan_airlines.backend.identify.controller.user;
 
 import com.ilicitan_airlines.backend.identify.dto.user.request.*;
 import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
+import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
 import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
 import com.ilicitan_airlines.backend.identify.service.AuthEmailVerificationService;
+import com.ilicitan_airlines.backend.identify.service.AuthRateLimitService;
 import com.ilicitan_airlines.backend.identify.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,10 +27,23 @@ public class AuthController {
     private final AuthEmailVerificationService authEmailVerificationService;
     private static final String REFRESH_COOKIE = "__Host-refresh-token";
     private final AuthService authService;
+    private final AuthRateLimitService authRateLimitService;
+
+    @Value("${auth.email-verification.max-requests-per-ip}")
+    private int maxRequestsPerIp;
+
+    @Value("${auth.email-verification.ip-window-minutes}")
+    private long ipWindowMinutes;
 
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
-    public ResponseEntity<Void> requestEmailVerification(@Valid @RequestBody EmailVerificationRequest request) {
+    public ResponseEntity<Void> requestEmailVerification(
+            @Valid @RequestBody EmailVerificationRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip
+    ) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_IP, ip, maxRequestsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
         authEmailVerificationService.requestVerification(request);
         return ResponseEntity.accepted().build();
     }

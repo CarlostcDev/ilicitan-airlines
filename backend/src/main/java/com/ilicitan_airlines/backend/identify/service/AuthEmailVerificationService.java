@@ -3,6 +3,7 @@ package com.ilicitan_airlines.backend.identify.service;
 import com.ilicitan_airlines.backend.global.service.MailService;
 import com.ilicitan_airlines.backend.identify.dto.user.request.EmailVerificationRequest;
 import com.ilicitan_airlines.backend.identify.entity.AuthEmailVerification;
+import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
 import com.ilicitan_airlines.backend.identify.repository.AuthEmailVerificationRepository;
 import com.ilicitan_airlines.backend.identify.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Locale;
@@ -30,6 +32,7 @@ public class AuthEmailVerificationService {
     private final TokenService tokenService;
     private final MailService mailService;
     private final ApplicationEventPublisher eventPublisher;
+    private final AuthRateLimitService authRateLimitService;
 
     @Value("${auth.email-verification.expiration-minutes}")
     private long expirationMinutes;
@@ -40,6 +43,12 @@ public class AuthEmailVerificationService {
     @Value("${auth.email-verification.url}")
     private String verificationUrl;
 
+    @Value("${auth.email-verification.max-per-email-per-day}")
+    private int maxPerEmailPerDay;
+
+    @Value("${auth.email-verification.max-global-per-day}")
+    private int maxGlobalPerDay;
+
     @Transactional
     public void requestVerification(EmailVerificationRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
@@ -47,6 +56,8 @@ public class AuthEmailVerificationService {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         AuthEmailVerification verification = authEmailVerificationRepository.findByEmailIgnoreCase(email).orElse(null);
         if (verification != null && verification.getUpdatedAt().plusSeconds(resendSeconds).isAfter(now)) return;
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
         String token = tokenService.generateOpaqueToken();
         byte[] tokenHash = tokenService.hashOpaqueToken(token);
         LocalDateTime expiresAt = now.plusMinutes(expirationMinutes);
