@@ -26,4 +26,8 @@ public class AuthRateLimitRepository {
             FOR UPDATE
         """, Integer.class, scope.name(), subjectHash, windowStart));
     }
+
+    public int deleteExpired(LocalDateTime now) {
+        return jdbcTemplate.update("DELETE FROM auth_rate_limit WHERE expires_at <= ?", now);
+    }
 }

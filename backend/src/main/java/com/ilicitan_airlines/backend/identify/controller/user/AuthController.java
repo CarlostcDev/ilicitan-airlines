@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
+import java.util.Locale;
 
 @RestController
 @RequiredArgsConstructor
@@ -34,6 +35,15 @@ public class AuthController {
 
     @Value("${auth.email-verification.ip-window-minutes}")
     private long ipWindowMinutes;
+
+    @Value("${auth.login.max-requests-per-ip}")
+    private int loginMaxRequestsPerIp;
+
+    @Value("${auth.login.max-requests-per-account}")
+    private int loginMaxRequestsPerAccount;
+
+    @Value("${auth.login.window-minutes}")
+    private long loginWindowMinutes;
 
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
@@ -57,7 +67,14 @@ public class AuthController {
 
     @PostMapping("/login")
     @Operation(summary = "Iniciar sesión")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, @RequestHeader("CF-Connecting-IP") String ip) {
+        Duration window = Duration.ofMinutes(loginWindowMinutes);
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.LOGIN_IP, ip, loginMaxRequestsPerIp, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.LOGIN_ACCOUNT, request.email().trim().toLowerCase(Locale.ROOT), loginMaxRequestsPerAccount, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
         return tokenResponse(authService.login(request), request.clientType() == AuthSessionClientType.WEB);
     }
 
