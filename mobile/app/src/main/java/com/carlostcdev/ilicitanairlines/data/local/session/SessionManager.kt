@@ -103,7 +103,7 @@ class SessionManager @Inject constructor(
     private suspend fun renewSession(current: StoredSession.Authenticated): StoredSession.Authenticated? {
         return try {
             val response = authRepository.refreshToken(current.refreshToken)
-            val renewed = StoredSession.Authenticated.from(response)
+            val renewed = StoredSession.Authenticated.from(response, current.sessionId)
             persistSession(renewed)
             renewed
         } catch (e: HttpException) {

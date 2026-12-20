@@ -9,6 +9,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.auth.GoogleAuthManager
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
 import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
+import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountManager
 import com.carlostcdev.ilicitanairlines.data.remote.auth.repository.AuthRepository
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -27,10 +28,12 @@ import javax.inject.Inject
 class AuthViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val googleAuthManager: GoogleAuthManager,
-    private val sessionManager: SessionManager
+    private val sessionManager: SessionManager,
+    private val userAccountManager: UserAccountManager
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AuthUiState())
     val uiState = _uiState.asStateFlow()
+    val userAccountState = userAccountManager.state
 
     init {
         restoreSession()
@@ -166,5 +169,9 @@ class AuthViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    fun refreshUserAccount() {
+        userAccountManager.refresh()
     }
 }
