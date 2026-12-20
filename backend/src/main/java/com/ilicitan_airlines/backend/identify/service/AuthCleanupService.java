@@ -1,6 +1,7 @@
 package com.ilicitan_airlines.backend.identify.service;
 
 import com.ilicitan_airlines.backend.identify.repository.AuthEmailVerificationRepository;
+import com.ilicitan_airlines.backend.identify.repository.AuthPasswordResetRepository;
 import com.ilicitan_airlines.backend.identify.repository.AuthRateLimitRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -15,6 +16,7 @@ import java.time.ZoneOffset;
 public class AuthCleanupService {
     private final AuthEmailVerificationRepository authEmailVerificationRepository;
     private final AuthRateLimitRepository authRateLimitRepository;
+    private final AuthPasswordResetRepository authPasswordResetRepository;
 
     @Scheduled(cron = "0 0 * * * *", zone = "UTC")
     @Transactional
@@ -22,5 +24,6 @@ public class AuthCleanupService {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         authEmailVerificationRepository.deleteExpired(now);
         authRateLimitRepository.deleteExpired(now);
+        authPasswordResetRepository.deleteExpired(now);
     }
 }
