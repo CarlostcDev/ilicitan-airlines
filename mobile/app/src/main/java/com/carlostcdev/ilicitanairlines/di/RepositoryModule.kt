@@ -10,6 +10,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepo
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.NetworkFlightRepository
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.NetworkSeatRepository
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.SeatRepository
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.NetworkUserAccountRepository
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserAccountRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -38,4 +40,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAuthRepository(repository: NetworkAuthRepository): AuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindUserAccountRepository(repository: NetworkUserAccountRepository): UserAccountRepository
 }

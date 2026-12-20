@@ -7,6 +7,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.auth.service.AuthApiService
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
 import com.carlostcdev.ilicitanairlines.data.remote.flight.service.FlightApiService
 import com.carlostcdev.ilicitanairlines.data.remote.seat.service.SeatApiService
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.service.UserAccountApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -89,5 +90,11 @@ object NetworkModule {
     @Singleton
     fun provideAuthApiService(retrofit: Retrofit): AuthApiService {
         return retrofit.create(AuthApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideUserAccountApiService(@Authenticated retrofit: Retrofit): UserAccountApiService {
+        return retrofit.create(UserAccountApiService::class.java)
     }
 }
