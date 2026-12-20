@@ -26,8 +26,9 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, Long> 
     @Query("""
         SELECT CASE WHEN COUNT(s) > 0 THEN true ELSE false END FROM AuthSession s
         JOIN s.userAccount u JOIN u.role r WHERE s.familyId = :familyId
-        AND u.id = :userId AND u.status = :status AND r.code = :role AND s.revokedAt IS NULL AND s.expiresAt > :now
-        """)
+        AND u.id = :userId AND u.status = :status AND u.emailVerifiedAt IS NOT NULL
+        AND r.code = :role AND s.revokedAt IS NULL AND s.expiresAt > :now
+    """)
     boolean existsActiveSession(
             @Param("familyId") UUID familyId,
             @Param("userId") Long userId,

@@ -47,13 +47,13 @@ public class TokenService {
         return jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
     }
 
-    public String generateRefreshToken() {
+    public String generateOpaqueToken() {
         byte[] token = new byte[32];
         SECURE_RANDOM.nextBytes(token);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(token);
     }
 
-    public byte[] hashRefreshToken(String refreshToken) {
+    public byte[] hashOpaqueToken(String refreshToken) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(refreshToken.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {

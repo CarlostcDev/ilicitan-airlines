@@ -31,6 +31,7 @@ public class AuthService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final AuthEmailVerificationService authEmailVerificationService;
 
     @Value("${auth.refresh-token-expiration-days}")
     private long refreshTokenExpirationDays;
@@ -44,29 +45,31 @@ public class AuthService {
 
     @Transactional
     public void register(RegisterRequest request) {
-        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        String email = authEmailVerificationService.consume(request.verificationToken(), now);
+
         if (userAccountRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo electrónico ya está registrado");
         }
 
         UserAccount userAccount = userAccountRepository.save(
-                UserAccount.builder()
-                    .role(roleRepository.findByCode("USER").orElseThrow())
-                    .firstName(request.firstName().trim())
-                    .lastName(request.lastName().trim())
-                    .email(email)
-                    .phone(request.phone())
-                    .profilePhotoUrl("https://ilicitan-airlines.com/assets/default-avatar.png")
-                    .status(UserAccountStatus.ACTIVE)
-                    .build()
+            UserAccount.builder()
+                .role(roleRepository.findByCode("USER").orElseThrow())
+                .firstName(request.firstName().trim())
+                .lastName(request.lastName().trim())
+                .email(email)
+                .phone(request.phone())
+                .profilePhotoUrl("https://ilicitan-airlines.com/assets/default-avatar.png")
+                .emailVerifiedAt(now)
+                .status(UserAccountStatus.ACTIVE)
+                .build()
         );
-
         authAccountRepository.save(
-                AuthAccount.builder()
-                    .userAccount(userAccount)
-                    .provider(AuthAccountProvider.EMAIL)
-                    .passwordHash(passwordEncoder.encode(request.password()))
-                    .build()
+            AuthAccount.builder()
+                .userAccount(userAccount)
+                .provider(AuthAccountProvider.EMAIL)
+                .passwordHash(passwordEncoder.encode(request.password()))
+                .build()
         );
     }
 
@@ -76,19 +79,20 @@ public class AuthService {
         AuthAccount authAccount = userAccount == null ? null :
                 authAccountRepository.findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL).orElse(null);
         if (!passwordEncoder.matches(request.password(), authAccount == null ?
-                dummyPasswordHash : authAccount.getPasswordHash()) || authAccount == null || userAccount.getStatus() != UserAccountStatus.ACTIVE) {
+                dummyPasswordHash : authAccount.getPasswordHash()) || authAccount == null ||
+                userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales incorrectas");
         }
         return createSession(userAccount, UUID.randomUUID(), request.clientType(), LocalDateTime.now(ZoneOffset.UTC).plusDays(refreshTokenExpirationDays));
     }
 
     private AuthResponse createSession(UserAccount userAccount, UUID familyId, AuthSessionClientType clientType, LocalDateTime expiresAt) {
-        String refreshToken = tokenService.generateRefreshToken();
+        String refreshToken = tokenService.generateOpaqueToken();
         authSessionRepository.save(
                 AuthSession.builder()
                     .userAccount(userAccount)
                     .familyId(familyId)
-                    .refreshTokenHash(tokenService.hashRefreshToken(refreshToken))
+                    .refreshTokenHash(tokenService.hashOpaqueToken(refreshToken))
                     .clientType(clientType)
                     .expiresAt(expiresAt)
                     .build()
@@ -115,7 +119,7 @@ public class AuthService {
             }
             throw invalidSession();
         }
-        if (session.getUserAccount().getStatus() != UserAccountStatus.ACTIVE) {
+        if (session.getUserAccount().getStatus() != UserAccountStatus.ACTIVE || session.getUserAccount().getEmailVerifiedAt() == null) {
             revokeFamily(session.getFamilyId(), now, AuthSessionRevocationReason.ACCOUNT_DISABLED);
             throw invalidSession();
         }
@@ -137,7 +141,7 @@ public class AuthService {
 
     private Optional<AuthSession> lockSession(String refreshToken) {
         if (refreshToken == null || refreshToken.isBlank() || refreshToken.length() > 512) return Optional.empty();
-        byte[] hash = tokenService.hashRefreshToken(refreshToken);
+        byte[] hash = tokenService.hashOpaqueToken(refreshToken);
         return authSessionRepository.findUserIdByRefreshTokenHash(hash)
                 .flatMap(userAccountRepository::findByIdForUpdate)
                 .flatMap(_ -> authSessionRepository.findByRefreshTokenHash(hash));
