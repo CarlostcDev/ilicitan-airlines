@@ -83,9 +83,12 @@ fun IlicitanAirlinesApp(
     }
 
     LaunchedEffect(session != null, authState.accountType) {
-        if (session != null && authState.isGuest) navigateFrom(Home, Welcome)
+        if (session == null && !authState.isGuest) {
+            navigateFrom(Home, Welcome)
+        } else if (backStack.lastOrNull() in setOf(Welcome, Login, Register)) {
+            while (backStack.size > 1) backStack.removeLastOrNull()
+        }
     }
-
     IlicitanAirlinesTheme {
         Scaffold(
             topBar = {
@@ -130,9 +133,7 @@ fun IlicitanAirlinesApp(
                         WelcomeScreen(
                             onLogin = { navigateFrom(Welcome, Login) },
                             onRegister = { navigateFrom(Welcome, Register) },
-                            onContinueAsGuest = {
-                                navigateBack()
-                            }
+                            onContinueAsGuest = authViewModel::continueAsGuest
                         )
                     }
                     entry<Login> {

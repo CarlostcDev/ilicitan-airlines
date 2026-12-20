@@ -8,6 +8,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.auth.GoogleAuthManager
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
 import com.carlostcdev.ilicitanairlines.data.remote.auth.repository.AuthRepository
+import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -36,6 +37,7 @@ class AuthViewModel @Inject constructor(
             val challenge = authRepository.requestGoogleChallenge()
             val idToken = googleAuthManager.getIdToken(activity, challenge.nonce)
             sessionManager.saveSession(authRepository.loginWithGoogle(idToken))
+            _uiState.update { it.copy(accountType = AccountType.LOGGED) }
         } catch (_: GetCredentialCancellationException) {
             _uiState.value = AuthUiState()
         } catch (e: CancellationException) {
@@ -53,7 +55,7 @@ class AuthViewModel @Inject constructor(
             }
         } catch (_: IOException) {
             _uiState.update { it.copy(error = R.string.auth_network_error) }
-        } catch (_: GetCredentialException) {
+        } catch (e: GetCredentialException) {
             _uiState.update { it.copy(error = R.string.auth_google_error) }
         } catch (_: GoogleIdTokenParsingException) {
             _uiState.update { it.copy(error = R.string.auth_google_error) }
@@ -66,5 +68,9 @@ class AuthViewModel @Inject constructor(
 
     fun clearError() {
         _uiState.update { it.copy(error = null) }
+    }
+
+    fun continueAsGuest() {
+        _uiState.update { it.copy(accountType = AccountType.GUEST) }
     }
 }

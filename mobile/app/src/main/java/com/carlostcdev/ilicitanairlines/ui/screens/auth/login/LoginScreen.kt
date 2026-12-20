@@ -9,8 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import kotlinx.coroutines.launch
 
@@ -28,14 +27,13 @@ fun LoginScreen(
     Column(
         modifier = modifier
     ) {
-        AppButton(
-            label = stringResource(R.string.login_google),
-            enabled = !state.isLoading,
+        GoogleButton(
             onClick = {
                 scope.launch {
                     authViewModel.loginWithGoogle(activity)
                 }
-            }
+            },
+            enabled = !state.isLoading
         )
 
         state.error?.let {
