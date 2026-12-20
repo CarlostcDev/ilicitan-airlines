@@ -33,3 +33,12 @@ data object Profile: NavKey
 
 @Serializable
 data object Configuration: NavKey
+
+@Serializable
+data object Login: NavKey
+
+@Serializable
+data object Register: NavKey
+
+@Serializable
+data object Welcome: NavKey

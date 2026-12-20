@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -26,14 +27,20 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
+import com.carlostcdev.ilicitanairlines.ui.navigation.Login
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
+import com.carlostcdev.ilicitanairlines.ui.navigation.Register
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
+import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.registration.RegistrationScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.welcome.WelcomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
@@ -57,6 +64,7 @@ fun IlicitanAirlinesApp(
 ) {
     val backStack = rememberNavBackStack(Home)
     val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
+    val isScreenWithoutFooter = backStack.lastOrNull()?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
     fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
@@ -68,22 +76,30 @@ fun IlicitanAirlinesApp(
         if (key != Home) backStack.add(key)
     }
 
+    val login = false
+    val guest = false
+    LaunchedEffect(login, guest) {
+        if (!login && !guest) navigateFrom(Home, Welcome)
+    }
+
     IlicitanAirlinesTheme {
         Scaffold(
-            bottomBar = {
-                FooterBar(
-                    items = footerItemList(),
-                    selectedKey = backStack.lastOrNull(),
-                    onSelect = ::navigateToSection,
-                    onScreen = isScreenWithoutHeader
-                )
-            },
             topBar = {
                 ScreenHeaderBar(
                     currentKey = backStack.lastOrNull(),
                     bookingViewModel = bookingViewModel,
                     onBack = ::navigateBack
                 )
+            },
+            bottomBar = {
+                if (!isScreenWithoutFooter) {
+                    FooterBar(
+                        items = footerItemList(),
+                        selectedKey = backStack.lastOrNull(),
+                        onSelect = ::navigateToSection,
+                        onScreen = isScreenWithoutHeader
+                    )
+                }
             },
             contentWindowInsets = if (isScreenWithoutHeader) {
                 ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -106,6 +122,21 @@ fun IlicitanAirlinesApp(
                     rememberViewModelStoreNavEntryDecorator()
                 ),
                 entryProvider = entryProvider {
+                    entry<Welcome> {
+                        WelcomeScreen(
+                            onLogin = { navigateFrom(Welcome, Login) },
+                            onRegister = { navigateFrom(Welcome, Register) },
+                            onContinueAsGuest = {
+                                navigateBack()
+                            }
+                        )
+                    }
+                    entry<Login> {
+                        LoginScreen()
+                    }
+                    entry<Register> {
+                        RegistrationScreen()
+                    }
                     entry<Home> {
                         HomeScreen()
                     }
