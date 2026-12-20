@@ -7,4 +7,5 @@ interface AuthRepository {
     suspend fun requestGoogleChallenge(): OAuthChallengeResponse
     suspend fun loginWithGoogle(idToken: String): AuthResponse
     suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse
+    suspend fun refreshToken(refreshToken: String): AuthResponse
 }

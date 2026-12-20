@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.data.remote.auth.service
 
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RefreshTokenRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
 import retrofit2.http.Body
@@ -16,4 +17,7 @@ interface AuthApiService {
 
     @POST("auth/google/link")
     suspend fun linkGoogleAccount(@Body request: GoogleLinkRequest): AuthResponse
+
+    @POST("auth/refresh")
+    suspend fun refreshToken(@Body request: RefreshTokenRequest): AuthResponse
 }
