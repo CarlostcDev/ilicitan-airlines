@@ -9,6 +9,7 @@ SOURCE schema/identity/USER_ACCOUNT.sql;
 SOURCE schema/identity/AUTH_ACCOUNT.sql;
 SOURCE schema/identity/AUTH_SESSION.sql;
 SOURCE schema/identity/AUTH_EMAIL_VERIFICATION.sql;
+SOURCE schema/identity/AUTH_RATE_LIMIT.sql;
 SOURCE schema/location/COUNTRY.sql;
 SOURCE schema/location/CITY.sql;
 SOURCE schema/location/AIRPORT.sql;

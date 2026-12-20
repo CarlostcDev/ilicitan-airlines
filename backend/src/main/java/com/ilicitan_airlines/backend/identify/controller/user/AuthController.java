@@ -3,6 +3,7 @@ package com.ilicitan_airlines.backend.identify.controller.user;
 import com.ilicitan_airlines.backend.identify.dto.user.request.*;
 import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
 import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
+import com.ilicitan_airlines.backend.identify.service.AuthEmailVerificationService;
 import com.ilicitan_airlines.backend.identify.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -18,8 +19,16 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/auth")
 @Tag(name = "Authentication", description = "Account authentication and session management")
 public class AuthController {
+    private final AuthEmailVerificationService authEmailVerificationService;
     private static final String REFRESH_COOKIE = "__Host-refresh-token";
     private final AuthService authService;
+
+    @PostMapping("/email-verification/request")
+    @Operation(summary = "Solicitar la verificación del correo electrónico")
+    public ResponseEntity<Void> requestEmailVerification(@Valid @RequestBody EmailVerificationRequest request) {
+        authEmailVerificationService.requestVerification(request);
+        return ResponseEntity.accepted().build();
+    }
 
     @PostMapping("/register")
     @Operation(summary = "Registrar una cuenta")
