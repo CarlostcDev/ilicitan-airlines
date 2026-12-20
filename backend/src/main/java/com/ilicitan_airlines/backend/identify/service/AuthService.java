@@ -22,6 +22,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import com.ilicitan_airlines.backend.global.security.GoogleIdTokenVerifier;
+import com.ilicitan_airlines.backend.identify.dto.user.request.GoogleLoginRequest;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.util.StringUtils;
+import java.util.Locale;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -38,6 +43,8 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final AuthEmailVerificationService authEmailVerificationService;
+    private final GoogleIdTokenVerifier googleIdTokenVerifier;
+    private final AuthOAuthChallengeService authOAuthChallengeService;
 
     @Value("${auth.refresh-token-expiration-days}")
     private long refreshTokenExpirationDays;
@@ -151,6 +158,71 @@ public class AuthService {
         return authSessionRepository.findUserIdByRefreshTokenHash(hash)
                 .flatMap(userAccountRepository::findByIdForUpdate)
                 .flatMap(_ -> authSessionRepository.findByRefreshTokenHash(hash));
+    }
+
+    @Transactional
+    public AuthResponse loginWithGoogle(GoogleLoginRequest request) {
+        Jwt jwt = googleIdTokenVerifier.verify(request.idToken());
+        authOAuthChallengeService.consume(
+                jwt.getClaimAsString("nonce"),
+                AuthAccountProvider.GOOGLE,
+                AuthSessionClientType.MOBILE
+        );
+        UserAccount userAccount = authAccountRepository
+                .findByProviderAndProviderSubject(AuthAccountProvider.GOOGLE, jwt.getSubject())
+                .map(account -> userAccountRepository.findByIdForUpdate(account.getUserAccount().getId())
+                        .orElseThrow(this::invalidSession))
+                .orElseGet(() -> registerWithGoogle(jwt));
+        if (userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
+            throw invalidSession();
+        }
+        return createSession(
+                userAccount,
+                UUID.randomUUID(),
+                AuthSessionClientType.MOBILE,
+                LocalDateTime.now(ZoneOffset.UTC).plusDays(refreshTokenExpirationDays)
+        );
+    }
+
+    private UserAccount registerWithGoogle(Jwt jwt) {
+        String email = jwt.getClaimAsString("email");
+        if (!StringUtils.hasText(email)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Correo electrónico de Google inválido");
+        }
+        email = email.trim().toLowerCase(Locale.ROOT);
+        String firstName = jwt.getClaimAsString("given_name");
+        String lastName = jwt.getClaimAsString("family_name");
+        String picture = jwt.getClaimAsString("picture");
+        if (!email.endsWith("@gmail.com") && !StringUtils.hasText(jwt.getClaimAsString("hd"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere una verificación adicional del correo electrónico");
+        }
+        if (userAccountRepository.existsByEmailIgnoreCase(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo electrónico ya pertenece a otra cuenta");
+        }
+        if (!StringUtils.hasText(firstName) || firstName.trim().length() > 50 ||
+                !StringUtils.hasText(lastName) || lastName.trim().length() > 100 || email.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datos del perfil de Google incompletos o inválidos");
+        }
+        UserAccount userAccount = userAccountRepository.save(
+                UserAccount.builder()
+                        .role(roleRepository.findByCode("USER").orElseThrow())
+                        .firstName(firstName.trim())
+                        .lastName(lastName.trim())
+                        .email(email)
+                        .profilePhotoUrl(StringUtils.hasText(picture) && picture.startsWith("https://") && picture.length() <= 500
+                                ? picture : "https://ilicitan-airlines.com/assets/default-avatar.png")
+                        .emailVerifiedAt(LocalDateTime.now(ZoneOffset.UTC))
+                        .status(UserAccountStatus.ACTIVE)
+                        .build()
+        );
+        authAccountRepository.save(
+                AuthAccount.builder()
+                        .userAccount(userAccount)
+                        .provider(AuthAccountProvider.GOOGLE)
+                        .providerSubject(jwt.getSubject())
+                        .build()
+        );
+        return userAccount;
     }
 
     private void revokeFamily(UUID familyId, LocalDateTime now, AuthSessionRevocationReason reason) {

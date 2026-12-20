@@ -20,6 +20,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.ilicitan_airlines.backend.identify.service.AuthPasswordService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import com.ilicitan_airlines.backend.identify.dto.user.response.OAuthChallengeResponse;
+import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
+import com.ilicitan_airlines.backend.identify.service.AuthOAuthChallengeService;
 import java.util.UUID;
 import java.time.Duration;
 import java.util.Locale;
@@ -35,6 +38,7 @@ public class AuthController {
     private final AuthRateLimitService authRateLimitService;
     private final AuthPasswordResetService authPasswordResetService;
     private final AuthPasswordService authPasswordService;
+    private final AuthOAuthChallengeService authOAuthChallengeService;
 
     @Value("${auth.email-verification.max-requests-per-ip}")
     private int maxRequestsPerIp;
@@ -68,6 +72,18 @@ public class AuthController {
 
     @Value("${auth.password-change.window-minutes}")
     private long passwordChangeWindowMinutes;
+
+    @Value("${auth.oauth-challenge.max-requests-per-ip}")
+    private int oauthChallengeMaxRequestsPerIp;
+
+    @Value("${auth.oauth-challenge.window-minutes}")
+    private long oauthChallengeWindowMinutes;
+
+    @Value("${auth.google.max-requests-per-ip}")
+    private int googleMaxRequestsPerIp;
+
+    @Value("${auth.google.window-minutes}")
+    private long googleWindowMinutes;
 
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
@@ -180,6 +196,29 @@ public class AuthController {
                     .build();
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/google/challenge")
+    @Operation(summary = "Solicitar un desafío de autenticación con Google")
+    public ResponseEntity<OAuthChallengeResponse> requestGoogleChallenge(@RequestHeader("CF-Connecting-IP") String ip) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.OAUTH_CHALLENGE_IP, ip, oauthChallengeMaxRequestsPerIp, Duration.ofMinutes(oauthChallengeWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(authOAuthChallengeService.createChallenge(AuthAccountProvider.GOOGLE, AuthSessionClientType.MOBILE));
+    }
+
+    @PostMapping("/google/login")
+    @Operation(summary = "Iniciar sesión o registrar una cuenta mediante Google")
+    public ResponseEntity<AuthResponse> loginWithGoogle(
+            @Valid @RequestBody GoogleLoginRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip
+    ) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.GOOGLE_LOGIN_IP, ip, googleMaxRequestsPerIp, Duration.ofMinutes(googleWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        return tokenResponse(authService.loginWithGoogle(request), false);
     }
 
     @GetMapping("/csrf")
