@@ -3,19 +3,18 @@ package com.carlostcdev.ilicitanairlines.ui.screens.auth.login
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleLinkBottomSheet
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun LoginScreen(
     onRegister: () -> Unit,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
     onForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
     authViewModel: AuthViewModel,
@@ -54,14 +54,25 @@ fun LoginScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current ?: return
     val scope = rememberCoroutineScope()
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
 
     if (authState.isLoading && authState.pendingGoogleAccount == null) {
         LoadingOverlay(message = stringResource(R.string.logging_in))
         return
     }
 
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.CenterEnd
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = null,
+            modifier = Modifier.clickable(
+                enabled = true,
+                onClick = onClose
+            )
+        )
+    }
     Column(
         modifier = modifier
             .padding(AppSpacing.p20)
@@ -93,7 +104,7 @@ fun LoginScreen(
                     title = stringResource(R.string.email_adress),
                     placeholder = stringResource(R.string.enter_email_adress),
                     errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
-                    writable = !authState.isLoading,
+                    writable = !authState.isBusy,
                     action = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
@@ -104,19 +115,11 @@ fun LoginScreen(
                     title = stringResource(R.string.password),
                     placeholder = stringResource(R.string.enter_password),
                     errorMsg = state.passwordError?.let { stringResource(it) }.orEmpty(),
-                    writable = !authState.isLoading
+                    writable = !authState.isBusy
                 )
-                Text(
+                AppTextButton(
                     text = stringResource(R.string.forgot_password),
-                    color = if (isPressed) Palette.primary else Palette.black,
-                    modifier = Modifier.clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = onForgotPassword
-                    ),
-                    textDecoration = TextDecoration.Underline,
-                    fontSize = AppTextSizes.t12
+                    onClick = onForgotPassword
                 )
             }
             AppButton(
@@ -129,7 +132,7 @@ fun LoginScreen(
                         )
                     }
                 },
-                enabled = !authState.isLoading
+                enabled = !authState.isBusy
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4),
@@ -138,19 +141,10 @@ fun LoginScreen(
                 Text(
                     text = "¿No tienes una cuenta?",
                     fontSize = AppTextSizes.t12
-
                 )
-                Text(
+                AppTextButton(
                     text = stringResource(R.string.register),
-                    color = if (isPressed) Palette.primary else Palette.black,
-                    modifier = Modifier.clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = onForgotPassword
-                    ),
-                    textDecoration = TextDecoration.Underline,
-                    fontSize = AppTextSizes.t12
+                    onClick = onRegister
                 )
             }
             Separator {
@@ -165,7 +159,7 @@ fun LoginScreen(
                         authViewModel.loginWithGoogle(activity)
                     }
                 },
-                enabled = !authState.isLoading
+                enabled = !authState.isBusy
             )
             if (authState.pendingGoogleAccount == null) {
                 authState.error?.let {

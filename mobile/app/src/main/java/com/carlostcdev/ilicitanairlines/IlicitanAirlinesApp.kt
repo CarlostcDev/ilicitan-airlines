@@ -78,7 +78,7 @@ fun IlicitanAirlinesApp(
     val userState by authViewModel.userAccountState.collectAsStateWithLifecycle()
 
     val user = (userState as? UserAccountState.Success)?.user
-    val backStack = rememberNavBackStack(Home)
+    val backStack = rememberNavBackStack(if(authState.isUnauthenticated) Welcome else Home)
 
     val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = backStack.lastOrNull()?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
@@ -100,13 +100,13 @@ fun IlicitanAirlinesApp(
             AccountType.UNAUTHENTICATED -> {
                 if (backStack.lastOrNull() !in setOf(Welcome, Login, Register)) {
                     backStack.clear()
-                    backStack.add(Home)
                     backStack.add(Welcome)
                 }
             }
             AccountType.GUEST, AccountType.LOGGED -> {
                 if (backStack.lastOrNull() in setOf(Welcome, Login, Register)) {
-                    while (backStack.size > 1) backStack.removeLastOrNull()
+                    backStack.clear()
+                    backStack.add(Home)
                 }
             }
         }
@@ -178,8 +178,8 @@ fun IlicitanAirlinesApp(
                     entry<Login> {
                         LoginScreen(
                             onRegister = { navigateFrom(Login, Register) },
-                            onBack = ::navigateBack,
-                            onForgotPassword = {},
+                            onClose = ::navigateBack,
+                            onForgotPassword = { navigateToSection(Home) },
                             authViewModel = authViewModel
                         )
                     }
@@ -187,7 +187,10 @@ fun IlicitanAirlinesApp(
                         RegistrationScreen()
                     }
                     entry<Home> {
-                        HomeScreen()
+                        HomeScreen(
+                            user = user,
+                            isLogged = authState.isLogged
+                        )
                     }
                     entry<Search> {
                         SearchScreen(

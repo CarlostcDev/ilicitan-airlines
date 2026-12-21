@@ -7,10 +7,12 @@ data class AuthUiState(
     val accountType: AccountType = AccountType.INITIALIZING,
     val pendingGoogleAccount: String? = null,
     val isLoading: Boolean = false,
+    val isSelectingGoogleAccount: Boolean = false,
     @StringRes val error: Int? = null
 ) {
     val isInitializing: Boolean get() = accountType == AccountType.INITIALIZING
     val isGuest: Boolean get() = accountType == AccountType.GUEST
     val isLogged: Boolean get() = accountType == AccountType.LOGGED
     val isUnauthenticated: Boolean get() = accountType == AccountType.UNAUTHENTICATED
+    val isBusy: Boolean get() = isLoading || isSelectingGoogleAccount
 }

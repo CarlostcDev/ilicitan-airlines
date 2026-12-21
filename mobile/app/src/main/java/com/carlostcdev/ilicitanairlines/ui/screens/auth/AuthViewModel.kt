@@ -119,17 +119,17 @@ class AuthViewModel @Inject constructor(
     }
 
     private suspend fun authenticateWithGoogle(activity: Activity, password: String? = null) {
-        if (_uiState.value.isLoading) return
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        if (_uiState.value.isLoading || _uiState.value.isSelectingGoogleAccount) return
+        _uiState.update { it.copy(isSelectingGoogleAccount = true, error = null) }
 
         try {
             val challenge = authRepository.requestGoogleChallenge()
             val credential = googleAuthManager.getCredential(activity, challenge.nonce)
+            _uiState.update { it.copy(isSelectingGoogleAccount = false, isLoading = true) }
             val email = credential.email?.takeIf { it.isNotBlank() } ?: run {
                 _uiState.update { it.copy(error = R.string.auth_invalid_profile) }
                 return
             }
-
             val response = if (password == null) {
                 try {
                     authRepository.loginWithGoogle(credential.idToken)
@@ -145,7 +145,6 @@ class AuthViewModel @Inject constructor(
                 }
                 authRepository.linkGoogleAccount(credential.idToken, password)
             }
-
             sessionManager.saveSession(response)
         } catch (_: GetCredentialCancellationException) {
             _uiState.update { it.copy(error = null) }
@@ -173,7 +172,7 @@ class AuthViewModel @Inject constructor(
         } catch (_: GeneralSecurityException) {
             _uiState.update { it.copy(error = R.string.auth_storage_error) }
         } finally {
-            _uiState.update { it.copy(isLoading = false) }
+            _uiState.update { it.copy(isLoading = false, isSelectingGoogleAccount = false) }
         }
     }
 
