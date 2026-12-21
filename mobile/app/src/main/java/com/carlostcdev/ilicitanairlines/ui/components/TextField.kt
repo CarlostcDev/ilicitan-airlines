@@ -14,11 +14,13 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
+import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +33,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +42,7 @@ import com.carlostcdev.ilicitanairlines.ui.enums.TextFieldIconPosition
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
@@ -97,8 +101,12 @@ fun TextField(
                 .fillMaxWidth()
                 .focusRequester(focusRequester),
             interactionSource = interactionSource,
+            labelPosition = TextFieldLabelPosition.Inside(),
             label = if (title.isNotBlank()) { {
-                Text(text = if (isActive) title else placeholder)
+                Text(
+                    text = if (isActive) title else placeholder,
+                    fontSize = AppTextSizes.t14
+                )
             } } else null,
             placeholder = { Text(text = placeholder) },
             leadingIcon = if (iconPosition == TextFieldIconPosition.LEFT) fieldIcon else null,
@@ -108,7 +116,11 @@ fun TextField(
             isError = isError,
             shape = AppShapes.b5,
             keyboardOptions = action,
-            colors = textFieldColors(isActive)
+            colors = textFieldColors(isActive),
+            textStyle = LocalTextStyle.current.copy(
+                fontSize = AppTextSizes.t16,
+                fontWeight = FontWeight.Normal
+            ),
         )
 
         if (isError) {
@@ -176,8 +188,12 @@ fun TextField(
                 .fillMaxWidth()
                 .focusRequester(focusRequester),
             interactionSource = interactionSource,
+            labelPosition = TextFieldLabelPosition.Inside(),
             label = if (title.isNotBlank()) { {
-                Text(text = if (isActive) title else placeholder)
+                Text(
+                    text = if (isActive) title else placeholder,
+                    fontSize = AppTextSizes.t14
+                )
             } } else null,
             placeholder = { Text(text = placeholder) },
             leadingIcon = if (iconPosition == TextFieldIconPosition.LEFT) fieldIcon else null,
@@ -195,7 +211,11 @@ fun TextField(
                 if (imeAction == ImeAction.Done && onDone != null) onDone()
                 else performDefaultAction()
             },
-            colors = textFieldColors(isActive)
+            colors = textFieldColors(isActive),
+            textStyle = LocalTextStyle.current.copy(
+                fontSize = AppTextSizes.t16,
+                fontWeight = FontWeight.Normal
+            ),
         )
 
         if (isError) {

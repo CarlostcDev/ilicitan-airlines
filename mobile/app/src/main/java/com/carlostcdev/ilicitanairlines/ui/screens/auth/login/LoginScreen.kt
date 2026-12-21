@@ -59,66 +59,70 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(
-            painter = painterResource(R.drawable.logo_ilicitan_airlines_banner_color),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxWidth(0.6f)
-                .padding(bottom = AppSpacing.p48)
-        )
-        Text(
-            text = stringResource(R.string.login),
-            fontSize = AppTextSizes.t28,
-            fontWeight = FontWeight.SemiBold
-        )
         Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
-            modifier = Modifier.padding(top = AppSpacing.p8)
         ) {
-            TextField(
-                state = state.email,
-                title = "Correo electrónico",
-                placeholder = "Introduce tu correo electrónico",
-                errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
-                writable = !authState.isLoading,
-                action = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
+            Image(
+                painter = painterResource(R.drawable.logo_ilicitan_airlines_banner_color),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth(0.8f)
+                    .padding(bottom = AppSpacing.p96)
+            )
+            Text(
+                text = stringResource(R.string.login),
+                fontSize = AppTextSizes.t28,
+                fontWeight = FontWeight.SemiBold
+            )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+            ) {
+                TextField(
+                    state = state.email,
+                    title = stringResource(R.string.email_adress),
+                    placeholder = stringResource(R.string.enter_email_adress),
+                    errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
+                    writable = !authState.isLoading,
+                    action = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
                 )
-            )
-            TextField(
-                password = state.password,
-                title = "Contraseña",
-                placeholder = "Introduce tu contraseña",
-                errorMsg = state.passwordError?.let { stringResource(it) }.orEmpty(),
-                writable = !authState.isLoading
-            )
-            AppButton(
-                label = stringResource(R.string.login),
+                TextField(
+                    password = state.password,
+                    title = stringResource(R.string.password),
+                    placeholder = stringResource(R.string.enter_password),
+                    errorMsg = state.passwordError?.let { stringResource(it) }.orEmpty(),
+                    writable = !authState.isLoading
+                )
+                AppButton(
+                    label = stringResource(R.string.login),
+                    onClick = {
+                        if (viewModel.validate()) {
+                            authViewModel.login(
+                                email = state.email.text.toString(),
+                                password = state.password.text.toString()
+                            )
+                        }
+                    },
+                    enabled = !authState.isLoading
+                )
+            }
+            Separator()
+            GoogleButton(
                 onClick = {
-                    if (viewModel.validate()) {
-                        authViewModel.login(
-                            email = state.email.text.toString(),
-                            password = state.password.text.toString()
-                        )
+                    scope.launch {
+                        authViewModel.loginWithGoogle(activity)
                     }
                 },
-                enabled = !authState.isLoading
+                enabled = !authState.isLoading,
+                modifier = Modifier.fillMaxWidth()
             )
-        }
-        Separator()
-        GoogleButton(
-            onClick = {
-                scope.launch {
-                    authViewModel.loginWithGoogle(activity)
+            if (authState.pendingGoogleAccount == null) {
+                authState.error?.let {
+                    Text(text = stringResource(it))
                 }
-            },
-            enabled = !authState.isLoading,
-            modifier = Modifier.fillMaxWidth()
-        )
-        if (authState.pendingGoogleAccount == null) {
-            authState.error?.let {
-                Text(text = stringResource(it))
             }
         }
     }
