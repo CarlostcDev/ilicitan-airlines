@@ -21,6 +21,7 @@ class SessionStorage @Inject constructor(
     private val sessionCrypto: SessionCrypto
 ) {
     private companion object {
+        const val PERSIST_SESSION = false
         val SESSION_KEY = stringPreferencesKey("session")
     }
 
@@ -30,6 +31,7 @@ class SessionStorage @Inject constructor(
     )
 
     suspend fun saveSession(session: StoredSession) {
+        if (!PERSIST_SESSION) return
         val encrypted = withContext(Dispatchers.IO) {
             sessionCrypto.encrypt(Json.encodeToString<StoredSession>(session))
         }
@@ -37,6 +39,7 @@ class SessionStorage @Inject constructor(
     }
 
     suspend fun getSession(): StoredSession? {
+        if (!PERSIST_SESSION) return null
         val encrypted = dataStore.data.first()[SESSION_KEY] ?: return null
         return withContext(Dispatchers.IO) {
             Json.decodeFromString<StoredSession>(sessionCrypto.decrypt(encrypted))

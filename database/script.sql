@@ -45,3 +45,4 @@ SOURCE data/identity/identity-data.sql;
 SOURCE data/reservation/reservation-data.sql;
 SOURCE data/information/information-data.sql;
 SOURCE data/payment/payment-data.sql;
+SOURCE data/logging/logging-data.sql;
