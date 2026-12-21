@@ -189,7 +189,11 @@ fun IlicitanAirlinesApp(
                     entry<Home> {
                         HomeScreen(
                             user = user,
-                            isLogged = authState.isLogged
+                            isLogged = authState.isLogged,
+                            onNavigateToRegister = { navigateFrom(Home, Login) },
+                            onNavigateToLogin = {},
+                            onProfile = {},
+                            onLogout = {}
                         )
                     }
                     entry<Search> {

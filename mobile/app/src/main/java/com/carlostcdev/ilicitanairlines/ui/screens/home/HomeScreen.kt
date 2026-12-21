@@ -2,24 +2,47 @@ package com.carlostcdev.ilicitanairlines.ui.screens.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
@@ -27,8 +50,14 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun HomeScreen(
     user: UserAccountResponse?,
     isLogged: Boolean,
+    onNavigateToRegister: () -> Unit,
+    onNavigateToLogin: () -> Unit,
+    onProfile: () -> Unit,
+    onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     Column(
         modifier = modifier.fillMaxSize()
     ) {
@@ -43,23 +72,117 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .aspectRatio(1489f / 1056f)
             )
-            Column(
+            Row(
                 modifier = Modifier
                     .statusBarsPadding()
                     .padding(AppSpacing.p20)
                     .align(Alignment.TopEnd)
             ) {
-                if (isLogged) {
-                    Text(
-                        text = "Hola, ${user?.firstName.orEmpty()}",
-                        color = Palette.white
+                Box {
+                    AsyncImage(
+                        contentScale = ContentScale.Crop,
+                        model = if (isLogged) user?.profilePhotoUrl else "https://assets.ilicitan-airlines.com/avatars/default.webp",
+                        contentDescription = stringResource(R.string.user_profile, user?.lastName.orEmpty(), user?.firstName.orEmpty()),
+                        modifier = Modifier
+                            .size(AppDimensions.ic40)
+                            .clip(CircleShape)
+                            .border(AppDimensions.bw2, Palette.white, CircleShape)
+                            .clickable {
+                                if (isLogged) expanded = true
+                                else onNavigateToRegister()
+                            }
                     )
-
-                } else {
-                    Text(
-                        text = "Hola, invitado",
-                        color = Palette.white
-                    )
+                    DropdownMenu(
+                        expanded = expanded && isLogged,
+                        onDismissRequest = { expanded = false },
+                        containerColor = Palette.white,
+                        shape = AppShapes.b5
+                    ) {
+                        user?.let {
+                            Column(
+                                modifier = Modifier.padding(horizontal = AppSpacing.p8)
+                            ) {
+                                Text(
+                                    text = "${it.firstName} ${it.lastName}",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = AppTextSizes.t16,
+                                    color = Palette.black
+                                )
+                                Text(
+                                    text = it.email,
+                                    fontSize = AppTextSizes.t12,
+                                    color = Palette.darkGray,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Separator()
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Mi perfil") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_user),
+                                    contentDescription = null,
+                                    tint = Palette.primary,
+                                    modifier = Modifier.size(AppDimensions.ic24)
+                                )
+                            },
+                            onClick = {
+                                expanded = false
+                                onProfile()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Mis reservas") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_aircraft),
+                                    contentDescription = null,
+                                    tint = Palette.primary,
+                                    modifier = Modifier.size(AppDimensions.ic24)
+                                )
+                            },
+                            onClick = {
+                                expanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Configuración") },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_settings),
+                                    contentDescription = null,
+                                    tint = Palette.primary,
+                                    modifier = Modifier.size(AppDimensions.ic24)
+                                )
+                            },
+                            onClick = {
+                                expanded = false
+                            }
+                        )
+                        Separator()
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = "Cerrar sesión",
+                                    color = Palette.error
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_logout),
+                                    contentDescription = null,
+                                    tint = Palette.error
+                                )
+                            },
+                            onClick = {
+                                expanded = false
+                                onLogout()
+                            },
+                            modifier = Modifier.height(AppDimensions.s30)
+                        )
+                    }
                 }
             }
         }
@@ -67,7 +190,14 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(Brush.verticalGradient(colors = listOf(Palette.secondaryBlack, Palette.darkBlack)))
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Palette.secondaryBlack,
+                            Palette.darkBlack
+                        )
+                    )
+                )
         )
     }
 }
@@ -78,7 +208,11 @@ private fun HomeScreenPreview() {
     IlicitanAirlinesTheme {
         HomeScreen(
             user = null,
-            isLogged = false
+            isLogged = false,
+            onNavigateToRegister = {},
+            onNavigateToLogin = {},
+            onProfile = {},
+            onLogout = {}
         )
     }
 }
