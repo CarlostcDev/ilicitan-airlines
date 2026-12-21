@@ -35,9 +35,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -153,5 +155,21 @@ fun GoogleLinkBottomSheet(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun GoogleLinkBottomSheetPreview() {
+    IlicitanAirlinesTheme {
+        GoogleLinkBottomSheet(
+            email = "user@mail.com",
+            isLoading = false,
+            error = null,
+            onConfirm = {},
+            onDismiss = {},
+            onForgotPassword = {},
+            onClearError = {}
+        )
     }
 }
