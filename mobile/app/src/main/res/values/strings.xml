@@ -124,4 +124,5 @@
     <string name="email_adress">Correo electrónico</string>
     <string name="enter_email_adress">Indica tu correo electrónico</string>
     <string name="enter_password">Indica la contraseña</string>
+    <string name="or_continue_with">o continúa con</string>
 </resources>
