@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Icon
@@ -43,8 +44,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun TextField(
-    value: String,
-    onValueChange: (String) -> Unit,
+    state: TextFieldState,
     placeholder: String,
     modifier: Modifier = Modifier,
     title: String = "",
@@ -63,7 +63,7 @@ fun TextField(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val isError = errorMsg.isNotBlank()
-    val isActive = isFocused || value.isNotEmpty()
+    val isActive = isFocused || state.text.isNotEmpty()
 
     LaunchedEffect(autoFocus) {
         if (autoFocus) {
@@ -92,8 +92,7 @@ fun TextField(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester),
@@ -105,7 +104,7 @@ fun TextField(
             leadingIcon = if (iconPosition == TextFieldIconPosition.LEFT) fieldIcon else null,
             trailingIcon = if (iconPosition == TextFieldIconPosition.RIGHT) fieldIcon else null,
             readOnly = !writable,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             isError = isError,
             shape = AppShapes.b5,
             keyboardOptions = action,
@@ -243,39 +242,34 @@ private fun TextFieldPreview() {
         ) {
             TextField(
                 title = "Correo electrónico",
-                value = "",
-                onValueChange = {},
+                state = remember { TextFieldState() },
                 placeholder = "Introduce tu correo electrónico"
             )
 
             TextField(
                 title = "Nombre",
-                value = "Ilicitan",
-                onValueChange = {},
+                state = remember { TextFieldState("Ilicitan") },
                 placeholder = "Introduce tu nombre",
                 icon = R.drawable.ic_user
             )
 
             TextField(
                 title = "Nombre",
-                value = "123",
-                onValueChange = {},
+                state = remember { TextFieldState("123") },
                 placeholder = "Introduce tu nombre",
                 errorMsg = "Indica un nombre válido",
                 icon = R.drawable.ic_user
             )
 
             TextField(
-                value = "",
-                onValueChange = {},
+                state = remember { TextFieldState() },
                 placeholder = "Indica una búsqueda",
                 icon = R.drawable.ic_search,
                 iconPosition = TextFieldIconPosition.LEFT
             )
 
             TextField(
-                value = "",
-                onValueChange = {},
+                state = remember { TextFieldState() },
                 placeholder = "Indica una búsqueda",
                 icon = R.drawable.ic_search
             )

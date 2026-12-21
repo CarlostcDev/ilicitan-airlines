@@ -115,4 +115,8 @@
         <item>Gestiona tus reservas fácilmente.</item>
         <item>Reserva más rápido con tus datos guardados.</item>
     </string-array>
+
+    <string name="error_email_required">Introduce tu correo electrónico.</string>
+    <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
+    <string name="error_password_required">Introduce tu contraseña.</string>
 </resources>

@@ -52,7 +52,7 @@ fun GoogleLinkBottomSheet(
     @StringRes error: Int?,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
-    onForgotPassword: (() -> Unit)?,
+    onForgotPassword: () -> Unit,
     onClearError: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -142,17 +142,15 @@ fun GoogleLinkBottomSheet(
                 enabled = password.text.isNotBlank() && !isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
-            onForgotPassword?.let {
-                TextButton(
-                    onClick = it,
-                    enabled = !isLoading,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    Text(
-                        text = stringResource(R.string.forgot_password),
-                        color = Palette.primary
-                    )
-                }
+            TextButton(
+                onClick = onForgotPassword,
+                enabled = !isLoading,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(
+                    text = stringResource(R.string.forgot_password),
+                    color = Palette.primary
+                )
             }
         }
     }

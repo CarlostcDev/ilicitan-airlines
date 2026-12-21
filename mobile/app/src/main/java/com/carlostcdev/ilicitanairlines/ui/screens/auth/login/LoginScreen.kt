@@ -8,14 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -24,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
@@ -39,16 +36,15 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     onRegister: () -> Unit,
     onBack: () -> Unit,
-    onLogin: (String, String) -> Unit,
-    onForgotPassword: (() -> Unit)?,
+    onForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel
+    authViewModel: AuthViewModel,
+    viewModel: LoginViewModel = viewModel()
 ) {
-    val state by authViewModel.uiState.collectAsStateWithLifecycle()
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current ?: return
     val scope = rememberCoroutineScope()
-    var email by remember { mutableStateOf("") }
-    val password = remember { TextFieldState() }
 
     Column(
         modifier = modifier
@@ -62,37 +58,48 @@ fun LoginScreen(
             contentDescription = null,
             modifier = Modifier
                 .fillMaxWidth(0.6f)
-                .padding(bottom = AppSpacing.p12)
+                .padding(bottom = AppSpacing.p48)
         )
         Text(
             text = stringResource(R.string.login),
-            fontSize = AppTextSizes.t32,
+            fontSize = AppTextSizes.t28,
             fontWeight = FontWeight.SemiBold
         )
-        TextField(
-            value = email,
-            onValueChange = { email = it },
-            title = "Correo electrónico",
-            placeholder = "Introduce tu correo electrónico",
-            writable = !state.isLoading,
-            action = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+            modifier = Modifier.padding(top = AppSpacing.p8)
+        ) {
+            TextField(
+                state = state.email,
+                title = "Correo electrónico",
+                placeholder = "Introduce tu correo electrónico",
+                errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
+                writable = !authState.isLoading,
+                action = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                )
             )
-        )
-
-        TextField(
-            password = password,
-            title = "Contraseña",
-            placeholder = "Introduce tu contraseña",
-            writable = !state.isLoading
-        )
-        AppButton(
-            label = "Iniciar sesión",
-            onClick = { onLogin(email.trim(), password.text.toString()) },
-            enabled = email.isNotBlank() && password.text.isNotEmpty() && !state.isLoading,
-            modifier = Modifier.fillMaxWidth()
-        )
+            TextField(
+                password = state.password,
+                title = "Contraseña",
+                placeholder = "Introduce tu contraseña",
+                errorMsg = state.passwordError?.let { stringResource(it) }.orEmpty(),
+                writable = !authState.isLoading
+            )
+            AppButton(
+                label = "Iniciar sesión",
+                onClick = {
+                    if (viewModel.validate()) {
+                        authViewModel.login(
+                            email = state.email.text.toString().trim(),
+                            password = state.password.text.toString()
+                        )
+                    }
+                },
+                enabled = !authState.isLoading
+            )
+        }
         Separator()
         GoogleButton(
             onClick = {
@@ -100,21 +107,21 @@ fun LoginScreen(
                     authViewModel.loginWithGoogle(activity)
                 }
             },
-            enabled = !state.isLoading,
+            enabled = !authState.isLoading,
             modifier = Modifier.fillMaxWidth()
         )
-        if (state.pendingGoogleAccount == null) {
-            state.error?.let {
+        if (authState.pendingGoogleAccount == null) {
+            authState.error?.let {
                 Text(text = stringResource(it))
             }
         }
     }
 
-    state.pendingGoogleAccount?.let { email ->
+    authState.pendingGoogleAccount?.let { email ->
         GoogleLinkBottomSheet(
             email = email,
-            isLoading = state.isLoading,
-            error = state.error,
+            isLoading = authState.isLoading,
+            error = authState.error,
             onConfirm = { password ->
                 scope.launch {
                     authViewModel.linkGoogleAccount(activity, password)

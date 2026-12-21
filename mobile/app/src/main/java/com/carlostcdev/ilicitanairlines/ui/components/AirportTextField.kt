@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -249,7 +250,8 @@ private fun AirportSearchDialog(
     onDismiss: () -> Unit,
     onAirportSelected: (AirportResponse) -> Unit
 ) {
-    var query by remember { mutableStateOf("") }
+    val searchState = rememberTextFieldState()
+    val query = searchState.text.toString()
     val filteredAirports = remember(airportResponses, query) {
         airportResponses.filter {
             it.iataCode.contains(query, ignoreCase = true) ||
@@ -321,8 +323,7 @@ private fun AirportSearchDialog(
                         )
                     }
                     TextField(
-                        value = query,
-                        onValueChange = { query = it },
+                        state = searchState,
                         placeholder = placeholder,
                         icon = R.drawable.ic_search,
                         autoFocus = true,
