@@ -1,130 +1,24 @@
 <resources>
-    <string name="app_name">Ilicitan Airlines</string>
+    <string name="app_name" translatable="false">Ilicitan Airlines</string>
     <string name="coming_soon">🚀 Coming soon…</string>
 
-    <string name="on_time">En hora</string>
-    <string name="delayed">Con retraso</string>
-    <string name="canceled">Cancelado</string>
+    <string name="back">Volver</string>
+    <string name="next">Continuar</string>
+    <string name="confirm">Confirmar</string>
+    <string name="reset">Reiniciar</string>
+    <string name="retry">Reintentar</string>
+    <string name="retry_again">Prueba a</string>
+    <string name="see_all">Ver todos</string>
 
-    <string name="economy_class">ECONOMY</string>
-    <string name="economy_premium_class">ECONOMY PREMIUM</string>
-    <string name="business_class">BUSINESS</string>
+    <string name="free">Gratis</string>
+    <string name="included">(Incluido)</string>
+    <string name="random">Aleatorio</string>
 
-    <string name="flight_time">%1$dh %2$dm</string>
+    <string name="list_empty">No se encontraron %1$s disponibles</string>
+    <string name="list_loading">Cargando %1$s…</string>
 
     <string name="price">%,.2f€</string>
     <string name="price_added">+%,.2f€</string>
-    <string name="reservation_flight">Viaje a %1$s</string>
-    <string name="reservation_flight_description">Reserva de vuelo a %1$s el día %2$s</string>
-
-    <string name="back">Volver</string>
-    <string name="baggage_dimensions_weight">%1$dcm x %2$dcm x %3$dcm · %4$.0fkg</string>
-    <string name="section_title">De %1$s a %2$s</string>
-    <string name="free">Gratis</string>
-
-    <string name="seat_selected_description">Asiento seleccionado</string>
-    <string name="class_selected_description">Clase seleccionada</string>
-    <string name="select_random_seat">Asiento aleatorio</string>
-    <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
-
-    <string name="seat">Asiento</string>
-    <string name="seats">Asientos</string>
-    <string name="random">Aleatorio</string>
-    <string name="departure">Ida</string>
-    <string name="checkin">Realizar check-in</string>
-    <string name="home">Inicio</string>
-    <string name="search">Buscar</string>
-    <string name="reservations">Reservas</string>
-    <string name="profile">Perfil</string>
-    <string name="more">Más</string>
-
-    <string name="origin_input_title">Origen</string>
-    <string name="origin_input_placeholder">Ej. MAD</string>
-    <string name="destination_input_title">Destino</string>
-    <string name="destination_input_placeholder">Ej. HND</string>
-    <string name="search_flights">Buscar vuelos</string>
-
-    <string name="input_error_empty">El campo no puede estar vacío</string>
-    <string name="input_error_length">El valor debe tener %1$d letras</string>
-    <string name="input_error_same">El valor no puede ser igual al anterior</string>
-
-    <string name="departure_date_placeholder">Salida</string>
-    <string name="arrival_date_placeholder">Llegada</string>
-
-    <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
-    <string name="list_empty">No se encontraron %1$s disponibles</string>
-    <string name="list_loading">Cargando %1$s…</string>
-    <string name="flight_error_found">No se pudieron cargar los vuelos.</string>
-    <string name="retry_again">Prueba a</string>
-    <string name="retry">Reintentar</string>
-    <string name="not_found">No se encontraron vuelos disponibles.</string>
-    <string name="baggage_title">Equipaje</string>
-    <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
-
-    <string name="next">Continuar</string>
-    <string name="included">(Incluido)</string>
-    <string name="reset">Reiniciar</string>
-    <string name="confirm">Confirmar</string>
-    <string name="see_all">Ver todos</string>
-    <string name="flight_fare">Vuelo %1$s - %2$s</string>
-    <string name="seat_selected">Asiento %1$s</string>
-    <string name="seat_selected_click">Asiento seleccionado:</string>
     <string name="quantity">%1$dx</string>
     <string name="comparation">%1$s - %2$s</string>
-    <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
-    <string name="departure_date_title">Fecha de salida</string>
-    <string name="return_date_title">Fecha de regreso</string>
-    <string name="passengers">Pasajeros</string>
-    <string name="adult">Adulto</string>
-    <string name="minor">Menor de %1$d años</string>
-    <string name="cabin_class">Clase de cabina</string>
-    <string name="seat_select">Seleccionar asiento</string>
-    <string name="travel_resume">Resumen</string>
-
-    <string name="google_server_client_id" translatable="false">368788710794-cp7ktiha3r2um6utosiksdfbfbirb2n6.apps.googleusercontent.com</string>
-    <string name="login_google">Iniciar sesión con Google</string>
-    <string name="register_google">Registrarse con Google</string>
-    <string name="continue_google">Continuar con Google</string>
-    <string name="auth_invalid_profile">El perfil de Google está incompleto o contiene datos inválidos.</string>
-    <string name="auth_invalid_credentials">Las credenciales no son válidas.</string>
-    <string name="auth_verification_required">Se requiere una verificación adicional del correo electrónico.</string>
-    <string name="auth_email_exists">Este correo ya está asociado a otra cuenta.</string>
-    <string name="auth_rate_limit">Demasiados intentos. Inténtalo más tarde.</string>
-    <string name="auth_network_error">No se ha podido conectar con el servidor.</string>
-    <string name="auth_google_error">No se ha podido iniciar sesión con Google.</string>
-    <string name="auth_error">Se ha producido un error. Inténtalo de nuevo.</string>
-    <string name="auth_google_account_mismatch">Selecciona la misma cuenta de Google que elegiste anteriormente.</string>
-    <string name="auth_google_link_denied">No se ha podido vincular la cuenta. Comprueba tu contraseña.</string>
-    <string name="auth_google_link_conflict">Esta cuenta no se puede vincular con Google.</string>
-    <string name="google_link_title">Vincular cuenta de Google</string>
-    <string name="google_link_description">Ya existe una cuenta asociada a este correo electrónico. Introduce tu contraseña de Ilicitan Airlines para vincularla con Google.</string>
-    <string name="google_link_confirm">Vincular cuenta</string>
-    <string name="password">Contraseña</string>
-    <string name="show_password">Mostrar contraseña</string>
-    <string name="hide_password">Ocultar contraseña</string>
-    <string name="forgot_password">¿Has olvidado tu contraseña?</string>
-    <string name="auth_storage_error">No se ha podido guardar la sesión en el dispositivo.</string>
-
-    <string name="discover_the_advantages">Descubre las ventajas de viajar con nosotros.</string>
-    <string name="register">Registrarse</string>
-    <string name="login">Iniciar sesión</string>
-    <string name="continue_guest">Continuar como invitado</string>
-    <string-array name="welcome_advantages">
-        <item>Todos tus viajes en un solo lugar.</item>
-        <item>Tus tarjetas de embarque siempre disponibles.</item>
-        <item>Gestiona tus reservas fácilmente.</item>
-        <item>Reserva más rápido con tus datos guardados.</item>
-    </string-array>
-
-    <string name="error_email_required">Introduce tu correo electrónico.</string>
-    <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
-    <string name="error_password_required">Introduce tu contraseña.</string>
-    <string name="logging_in">Iniciando sesión…</string>
-
-    <string name="email_adress">Correo electrónico</string>
-    <string name="enter_email_adress">Indica tu correo electrónico</string>
-    <string name="enter_password">Indica la contraseña</string>
-    <string name="or_continue_with">o continúa con</string>
-
-    <string name="user_profile">Perfil de %1$s, %2$s</string>
 </resources>

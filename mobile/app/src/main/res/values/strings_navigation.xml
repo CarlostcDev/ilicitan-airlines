@@ -1,0 +1,10 @@
+<resources>
+    <string name="home">Inicio</string>
+    <string name="search">Buscar</string>
+    <string name="reservations">Reservas</string>
+    <string name="profile">Perfil</string>
+    <string name="more">Más</string>
+
+    <string name="section_title">De %1$s a %2$s</string>
+    <string name="travel_resume">Resumen</string>
+</resources>

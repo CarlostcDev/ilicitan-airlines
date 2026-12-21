@@ -1,0 +1,5 @@
+<resources>
+    <string name="baggage_title">Equipaje</string>
+    <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
+    <string name="baggage_dimensions_weight">%1$dcm x %2$dcm x %3$dcm · %4$.0fkg</string>
+</resources>

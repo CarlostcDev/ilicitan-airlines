@@ -1,0 +1,24 @@
+<resources>
+    <string name="search_flights">Buscar vuelos</string>
+
+    <string name="origin_input_title">Origen</string>
+    <string name="origin_input_placeholder">Ej. MAD</string>
+    <string name="destination_input_title">Destino</string>
+    <string name="destination_input_placeholder">Ej. HND</string>
+
+    <string name="departure_date_title">Fecha de salida</string>
+    <string name="return_date_title">Fecha de regreso</string>
+    <string name="departure_date_placeholder">Salida</string>
+    <string name="arrival_date_placeholder">Llegada</string>
+
+    <string name="passengers">Pasajeros</string>
+    <string name="adult">Adulto</string>
+    <string name="minor">Menor de %1$d años</string>
+    <string name="cabin_class">Clase de cabina</string>
+
+    <string-array name="search_tabs">
+        <item>Ida y vuelta</item>
+        <item>Solo ida</item>
+        <item>Vista global</item>
+    </string-array>
+</resources>

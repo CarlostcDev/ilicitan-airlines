@@ -81,7 +81,7 @@ fun HomeScreen(
                 Box {
                     AsyncImage(
                         contentScale = ContentScale.Crop,
-                        model = if (isLogged) user?.profilePhotoUrl else "https://assets.ilicitan-airlines.com/avatars/default.webp",
+                        model = if (isLogged) user?.profilePhotoUrl else stringResource(R.string.default_avatar_url),
                         contentDescription = stringResource(R.string.user_profile, user?.lastName.orEmpty(), user?.firstName.orEmpty()),
                         modifier = Modifier
                             .size(AppDimensions.ic40)

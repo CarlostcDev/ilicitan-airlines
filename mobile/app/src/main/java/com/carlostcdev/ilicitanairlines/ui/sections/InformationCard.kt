@@ -126,9 +126,11 @@ fun InformationCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = AppTextSizes.t18
                 )
-                Text(
-                    text = (seat?.cabinClass ?: stringResource(R.string.economy_class)).lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) }
-                )
+                seat?.cabinClass?.let {
+                    Text(
+                        text = it
+                    )
+                }
             }
             if (seat != null) {
                 Text(

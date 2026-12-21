@@ -1,0 +1,9 @@
+<resources>
+    <string name="input_error_empty">El campo no puede estar vacío</string>
+    <string name="input_error_same">El valor no puede ser igual al anterior</string>
+    <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
+
+    <string name="error_email_required">Introduce tu correo electrónico.</string>
+    <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
+    <string name="error_password_required">Introduce tu contraseña.</string>
+</resources>

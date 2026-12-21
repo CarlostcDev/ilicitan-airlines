@@ -1,0 +1,13 @@
+<resources>
+    <string name="seat">Asiento</string>
+    <string name="seats">Asientos</string>
+    <string name="seat_select">Seleccionar asiento</string>
+    <string name="seat_selected">Asiento %1$s</string>
+    <string name="seat_selected_click">Asiento seleccionado:</string>
+
+    <string name="select_random_seat">Asiento aleatorio</string>
+    <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
+
+    <string name="seat_selected_description">Asiento seleccionado</string>
+    <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
+</resources>
