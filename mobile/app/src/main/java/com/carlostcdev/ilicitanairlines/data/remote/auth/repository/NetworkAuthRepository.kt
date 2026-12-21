@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.data.remote.auth.repository
 
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.LoginRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RefreshTokenRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.OAuthChallengeResponse
@@ -25,5 +26,9 @@ class NetworkAuthRepository @Inject constructor(
 
     override suspend fun refreshToken(refreshToken: String): AuthResponse {
         return authApiService.refreshToken(RefreshTokenRequest(refreshToken))
+    }
+
+    override suspend fun login(email: String, password: String): AuthResponse {
+        return authApiService.login(LoginRequest(email, password, "MOBILE"))
     }
 }

@@ -86,6 +86,38 @@ class AuthViewModel @Inject constructor(
         authenticateWithGoogle(activity, password)
     }
 
+    fun login(email: String, password: String) {
+        if (_uiState.value.isLoading) return
+        _uiState.update { it.copy(isLoading = true, error = null) }
+
+        viewModelScope.launch {
+            try {
+                val response = authRepository.login(email.trim(), password)
+                try {
+                    sessionManager.saveSession(response)
+                } catch (_: IOException) {
+                    _uiState.update { it.copy(error = R.string.auth_storage_error) }
+                } catch (_: GeneralSecurityException) {
+                    _uiState.update { it.copy(error = R.string.auth_storage_error) }
+                }
+            } catch (e: HttpException) {
+                _uiState.update {
+                    it.copy(error = when (e.code()) {
+                        400 -> R.string.auth_invalid_credentials
+                        401 -> R.string.auth_invalid_credentials
+                        403 -> R.string.auth_verification_required
+                        429 -> R.string.auth_rate_limit
+                        else -> R.string.auth_error
+                    })
+                }
+            } catch (_: IOException) {
+                _uiState.update { it.copy(error = R.string.auth_network_error) }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
     private suspend fun authenticateWithGoogle(activity: Activity, password: String? = null) {
         if (_uiState.value.isLoading) return
         _uiState.update { it.copy(isLoading = true, error = null) }

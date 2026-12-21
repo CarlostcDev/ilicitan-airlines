@@ -119,4 +119,5 @@
     <string name="error_email_required">Introduce tu correo electrónico.</string>
     <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
     <string name="error_password_required">Introduce tu contraseña.</string>
+    <string name="logging_in">Iniciando sesión…</string>
 </resources>

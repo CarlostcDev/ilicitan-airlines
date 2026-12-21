@@ -8,4 +8,5 @@ interface AuthRepository {
     suspend fun loginWithGoogle(idToken: String): AuthResponse
     suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse
     suspend fun refreshToken(refreshToken: String): AuthResponse
+    suspend fun login(email: String, password: String): AuthResponse
 }

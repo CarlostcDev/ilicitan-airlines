@@ -25,6 +25,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleLinkBottomSheet
+import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
@@ -45,6 +46,11 @@ fun LoginScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current ?: return
     val scope = rememberCoroutineScope()
+
+    if (authState.isLoading && authState.pendingGoogleAccount == null) {
+        LoadingOverlay(message = stringResource(R.string.logging_in))
+        return
+    }
 
     Column(
         modifier = modifier
@@ -88,11 +94,11 @@ fun LoginScreen(
                 writable = !authState.isLoading
             )
             AppButton(
-                label = "Iniciar sesión",
+                label = stringResource(R.string.login),
                 onClick = {
                     if (viewModel.validate()) {
                         authViewModel.login(
-                            email = state.email.text.toString().trim(),
+                            email = state.email.text.toString(),
                             password = state.password.text.toString()
                         )
                     }
