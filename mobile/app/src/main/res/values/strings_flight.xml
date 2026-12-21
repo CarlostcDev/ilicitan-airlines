@@ -3,7 +3,6 @@
     <string name="delayed">Con retraso</string>
     <string name="canceled">Cancelado</string>
 
-    <string name="departure">Ida</string>
     <string name="flight_time">%1$dh %2$dm</string>
     <string name="flight_fare">Vuelo %1$s - %2$s</string>
     <string name="class_selected_description">Clase seleccionada</string>

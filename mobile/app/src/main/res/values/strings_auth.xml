@@ -2,7 +2,7 @@
     <string name="login">Iniciar sesión</string>
     <string name="register">Registrarse</string>
     <string name="logging_in">Iniciando sesión…</string>
-    <string name="or_continue_with">o continúa con</string>
+    <string name="or">o</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
 
     <string name="email_adress">Correo electrónico</string>
