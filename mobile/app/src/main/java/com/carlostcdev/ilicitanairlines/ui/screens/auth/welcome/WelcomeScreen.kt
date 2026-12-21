@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
@@ -50,7 +52,7 @@ fun WelcomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "Descubre las ventajas de viajar con nosotros.",
+                text = stringResource(R.string.discover_the_advantages),
                 fontWeight = FontWeight.SemiBold,
                 fontSize = AppTextSizes.t18
             )
@@ -58,57 +60,20 @@ fun WelcomeScreen(
                 modifier = Modifier.padding(start = AppSpacing.p8),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = Palette.primary
-                    )
-                    Text(
-                        text = "Todos tus viajes en un solo lugar."
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = Palette.primary
-                    )
-                    Text(
-                        text = "Tus tarjetas de embarque siempre disponibles."
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = Palette.primary
-                    )
-                    Text(
-                        text = "Gestiona tus reservas fácilmente."
-                    )
-                }
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = null,
-                        tint = Palette.primary
-                    )
-                    Text(
-                        text = "Reserva más rápido con tus datos guardados."
-                    )
+                stringArrayResource(R.array.welcome_advantages).forEach { advantage ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = Palette.primary
+                        )
+                        Text(
+                            text = advantage
+                        )
+                    }
                 }
             }
         }
@@ -117,17 +82,17 @@ fun WelcomeScreen(
             modifier = Modifier.padding(top = AppSpacing.p24)
         ) {
             AppButton(
-                label = "Registrarse",
+                label = stringResource(R.string.register),
                 onClick = onRegister
             )
             AppButton(
-                label = "Iniciar sesión",
+                label = stringResource(R.string.login),
                 onClick = onLogin,
                 buttonBackground = Palette.dark
             )
             Separator()
             AppButton(
-                label = "Continuar como invitado",
+                label = stringResource(R.string.continue_guest),
                 onClick = onContinueAsGuest,
                 buttonType = AppButtonType.SECONDARY
             )

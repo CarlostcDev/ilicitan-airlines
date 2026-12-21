@@ -104,4 +104,15 @@
     <string name="hide_password">Ocultar contraseña</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
     <string name="auth_storage_error">No se ha podido guardar la sesión en el dispositivo.</string>
+
+    <string name="discover_the_advantages">Descubre las ventajas de viajar con nosotros.</string>
+    <string name="register">Registrarse</string>
+    <string name="login">Iniciar sesión</string>
+    <string name="continue_guest">Continuar como invitado</string>
+    <string-array name="welcome_advantages">
+        <item>Todos tus viajes en un solo lugar.</item>
+        <item>Tus tarjetas de embarque siempre disponibles.</item>
+        <item>Gestiona tus reservas fácilmente.</item>
+        <item>Reserva más rápido con tus datos guardados.</item>
+    </string-array>
 </resources>
