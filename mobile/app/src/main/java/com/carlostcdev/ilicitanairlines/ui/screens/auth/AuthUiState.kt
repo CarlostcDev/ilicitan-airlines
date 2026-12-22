@@ -6,6 +6,9 @@ import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 data class AuthUiState(
     val accountType: AccountType = AccountType.INITIALIZING,
     val pendingGoogleAccount: String? = null,
+    val pendingRegistrationEmail: String? = null,
+    val isRegistrationCompleted: Boolean = false,
+    val verificationResendAvailableAt: Long = 0L,
     val isLoading: Boolean = false,
     val isSelectingGoogleAccount: Boolean = false,
     @StringRes val error: Int? = null

@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.auth.registration
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -32,7 +34,9 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
@@ -44,6 +48,8 @@ import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -65,6 +71,43 @@ fun RegistrationScreen(
     if (authState.isLoading && authState.pendingGoogleAccount == null) {
         LoadingOverlay(message = stringResource(R.string.sign_in))
         return
+    }
+
+    if(authState.pendingRegistrationEmail != null) {
+        authState.pendingRegistrationEmail?.let { email ->
+            Dialog(
+                onDismissRequest = {
+                    if (!authState.isBusy) authViewModel.resetRegistration()
+                }
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Palette.white, AppShapes.b20)
+                        .padding(AppSpacing.p20),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_mail),
+                        contentDescription = null,
+                        tint = Palette.primary,
+                        modifier = Modifier.size(AppDimensions.ic40)
+                    )
+                    Text(
+                        text = "Verifica tu correo electrónico",
+                        fontSize = AppTextSizes.t20,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Introduce el código de 6 dígitos que hemos enviado a $email",
+                        textAlign = TextAlign.Center,
+                        fontSize = AppTextSizes.t14
+                    )
+                }
+            }
+        }
     }
 
     Box(
@@ -190,9 +233,8 @@ fun RegistrationScreen(
                 label = stringResource(R.string.register),
                 onClick = {
                     if (viewModel.validate()) {
-                        authViewModel.login(
-                            email = state.email.text.toString(),
-                            password = state.password.text.toString()
+                        authViewModel.requestEmailVerification(
+                            email = state.email.text.toString()
                         )
                     }
                 },

@@ -35,6 +35,8 @@
     <string name="auth_google_account_mismatch">Selecciona la misma cuenta de Google que elegiste anteriormente.</string>
     <string name="auth_google_link_denied">No se ha podido vincular la cuenta. Comprueba tu contraseña.</string>
     <string name="auth_google_link_conflict">Esta cuenta no se puede vincular con Google.</string>
+    <string name="auth_invalid_verification_code">El código de verificación no es válido o ha caducado.</string>
+    <string name="auth_email_exists">Este correo electrónico ya está asociado a una cuenta.</string>
 
     <string name="user_profile">Perfil de %1$s, %2$s</string>
     <string name="accept_terms">Acepto los &lt;a href=\"https://ilicitan-airlines.com/legal/terms\"&gt;términos y condiciones&lt;/a&gt;.</string>

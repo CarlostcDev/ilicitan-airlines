@@ -38,7 +38,7 @@ class NetworkAuthRepository @Inject constructor(
         authApiService.requestEmailVerification(EmailVerificationRequest(email))
     }
 
-    override suspend fun register(firstName: String, lastName: String, verificationToken: String, password: String, phone: String?) {
-        authApiService.register(RegisterRequest(firstName, lastName, verificationToken, password, phone))
+    override suspend fun register(firstName: String, lastName: String, email: String, verificationCode: String, password: String, phone: String?) {
+        authApiService.register(RegisterRequest(firstName, lastName, email, verificationCode, password, phone))
     }
 }

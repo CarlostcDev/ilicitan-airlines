@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 data class RegisterRequest(
     val firstName: String,
     val lastName: String,
-    val verificationToken: String,
+    val email: String,
+    val verificationCode: String,
     val password: String,
     val phone: String? = null
 )
