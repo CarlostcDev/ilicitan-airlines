@@ -240,7 +240,7 @@ fun RegistrationScreen(
                 modifier = Modifier.padding(top = AppSpacing.p12)
             ) {
                 Text(
-                    text = "¿Tienes una cuenta?",
+                    text = stringResource(R.string.already_have_account),
                     fontSize = AppTextSizes.t12
                 )
                 AppTextButton(
@@ -255,7 +255,7 @@ fun RegistrationScreen(
                 )
             }
             GoogleButton(
-                text = "Continuar con Google",
+                text = stringResource(R.string.continue_google),
                 onClick = {
                     scope.launch {
                         authViewModel.loginWithGoogle(activity)

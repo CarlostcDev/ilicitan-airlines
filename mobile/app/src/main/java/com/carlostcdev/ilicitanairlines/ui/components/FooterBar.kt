@@ -18,6 +18,7 @@ import com.carlostcdev.ilicitanairlines.model.FooterItem
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -32,8 +33,8 @@ fun FooterBar(
 ) {
     NavigationBar(
         modifier = if (onScreen) modifier else modifier.shadow(AppDimensions.shadow),
-        containerColor = if (onScreen) Palette.transparent else Palette.white,
-        tonalElevation = 0.dp
+        containerColor = if (onScreen) Palette.darkBlack else Palette.white,
+        tonalElevation = AppSpacing.p0
     ) {
         items.forEach { item ->
             val selected = item.key == selectedKey

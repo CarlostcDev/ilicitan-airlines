@@ -1,21 +1,13 @@
 package com.carlostcdev.ilicitanairlines
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -30,7 +22,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
@@ -62,6 +53,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.TravelResumeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
+import com.carlostcdev.ilicitanairlines.ui.sections.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -74,19 +66,22 @@ fun IlicitanAirlinesApp(
     seatsViewModel: SeatsViewModel = viewModel(),
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
+    val bookingState by bookingViewModel.uiState.collectAsStateWithLifecycle()
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val userState by authViewModel.userAccountState.collectAsStateWithLifecycle()
 
     val user = (userState as? UserAccountState.Success)?.user
     val backStack = rememberNavBackStack(if(authState.isUnauthenticated) Welcome else Home)
+    val currentKey = backStack.lastOrNull()
 
-    val isScreenWithoutHeader = backStack.lastOrNull()?.let { it::class in setOf(Home::class, Flights::class) } == true
-    val isScreenWithoutFooter = backStack.lastOrNull()?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
+    val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
+    val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
+    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
 
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
-    fun navigateFrom(from: NavKey, destination: NavKey) { if (backStack.lastOrNull() == from) backStack.add(destination) }
+    fun navigateFrom(from: NavKey, destination: NavKey) { if (currentKey == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
-        if (backStack.lastOrNull() == key) return
+        if (currentKey == key) return
         bookingViewModel.reset()
         flightsViewModel.reset()
         backStack.clear()
@@ -98,13 +93,13 @@ fun IlicitanAirlinesApp(
         when (authState.accountType) {
             AccountType.INITIALIZING -> Unit
             AccountType.UNAUTHENTICATED -> {
-                if (backStack.lastOrNull() !in setOf(Welcome, Login, Register)) {
+                if (currentKey !in setOf(Welcome, Login, Register)) {
                     backStack.clear()
                     backStack.add(Welcome)
                 }
             }
             AccountType.GUEST, AccountType.LOGGED -> {
-                if (backStack.lastOrNull() in setOf(Welcome, Login, Register)) {
+                if (currentKey in setOf(Welcome, Login, Register)) {
                     backStack.clear()
                     backStack.add(Home)
                 }
@@ -114,52 +109,40 @@ fun IlicitanAirlinesApp(
 
     IlicitanAirlinesTheme {
         if (authState.isInitializing) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                authState.error?.let {
-                    Text(text = stringResource(it))
-                    AppButton(
-                        label = stringResource(R.string.retry),
-                        onClick = authViewModel::restoreSession
-                    )
-                } ?: CircularProgressIndicator(color = Palette.primary)
-            }
+            SessionInitialization(error = authState.error, onRetry = authViewModel::restoreSession)
             return@IlicitanAirlinesTheme
         }
         Scaffold(
             topBar = {
                 ScreenHeaderBar(
-                    currentKey = backStack.lastOrNull(),
-                    bookingViewModel = bookingViewModel,
-                    onBack = ::navigateBack
+                    currentKey = currentKey,
+                    booking = bookingState,
+                    onBack = ::navigateBack,
+                    user = user,
+                    isLogged = authState.isLogged,
+                    onNavigateToLogin = { navigateFrom(Home, Login) },
+                    onProfile = { navigateToSection(Profile) },
+                    onLogout = {}
                 )
             },
             bottomBar = {
                 if (!isScreenWithoutFooter) {
                     FooterBar(
                         items = footerItemList(authState.isLogged),
-                        selectedKey = backStack.lastOrNull(),
+                        selectedKey = currentKey,
                         onSelect = ::navigateToSection,
-                        onScreen = isScreenWithoutHeader
+                        onScreen = isScreenWithSecondaryFooter
                     )
                 }
             },
-            contentWindowInsets = if (isScreenWithoutHeader) {
-                ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-            } else {
-                ScaffoldDefaults.contentWindowInsets
-            },
-            containerColor = if (isScreenWithoutHeader) Palette.darkBlack else Palette.white
+            containerColor = if (isScreenWithBackgroundBlack) Palette.darkBlack else Palette.white
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
                 onBack = ::navigateBack,
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                    top = if (backStack.lastOrNull() is Flights) AppSpacing.p0 else innerPadding.calculateTopPadding(),
+                    top = if (isScreenWithSecondaryFooter) AppSpacing.p0 else innerPadding.calculateTopPadding(),
                     end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
                     bottom = innerPadding.calculateBottomPadding()
                 ),
@@ -191,13 +174,7 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Home> {
-                        HomeScreen(
-                            user = user,
-                            isLogged = authState.isLogged,
-                            onNavigateToLogin = { navigateFrom(Home, Login) },
-                            onProfile = {},
-                            onLogout = {}
-                        )
+                        HomeScreen()
                     }
                     entry<Search> {
                         SearchScreen(

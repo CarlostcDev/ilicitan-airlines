@@ -1,20 +1,37 @@
 package com.carlostcdev.ilicitanairlines.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
+import com.carlostcdev.ilicitanairlines.ui.sections.HeaderHome
 
 @Composable
-fun ScreenHeaderBar(currentKey: NavKey?, bookingViewModel: BookingViewModel, onBack: () -> Unit) = when (currentKey) {
+fun ScreenHeaderBar(
+    currentKey: NavKey?,
+    booking: BookingUiState,
+    onBack: () -> Unit,
+    user: UserAccountResponse?,
+    isLogged: Boolean,
+    onNavigateToLogin: () -> Unit,
+    onProfile: () -> Unit,
+    onLogout: () -> Unit,
+) = when (currentKey) {
+    is Home -> {
+        HeaderHome(
+            user = user,
+            isLogged = isLogged,
+            onNavigateToLogin = onNavigateToLogin,
+            onProfile = onProfile,
+            onLogout = onLogout
+        )
+    }
     is Reservations -> HeaderBar(onBack = onBack, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
     is Profile -> HeaderBar(onBack = onBack, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
     is Flights -> {
-        val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
         val origin = if (currentKey.isReturn) booking.destinationAirport else booking.originAirport
         val destination = if (currentKey.isReturn) booking.originAirport else booking.destinationAirport
         HeaderBar(

@@ -7,6 +7,9 @@
     <string name="or">o</string>
     <string name="login_google">Iniciar sesión con Google</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
+    <string name="already_have_account">¿Tienes una cuenta?</string>
+    <string name="dont_have_account">¿No tienes una cuenta?</string>
+    <string name="continue_google">Continuar con Google</string>
 
     <string name="first_name">Nombre</string>
     <string name="last_name">Apellidos</string>

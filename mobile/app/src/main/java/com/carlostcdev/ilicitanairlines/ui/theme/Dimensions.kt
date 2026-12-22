@@ -12,6 +12,7 @@ object AppDimensions {
     val ic40 = 40.dp
     val ic48 = 48.dp
     val ic100 = 100.dp
+    val ic200 = 200.dp
 
     val bw1 = 1.dp
     val bw2 = 2.dp
