@@ -78,7 +78,7 @@ fun PassengerDocumentForm(
             AppSelector(
                 title = stringResource(R.string.select_saved_document),
                 options = state.savedDocuments,
-                selectedOption = null,
+                selectedOption = state.selectedSavedDocument,
                 optionLabel = {
                     "${documentLabel(it.documentType)} · ${it.maskedDocumentNumber}"
                 },
@@ -115,24 +115,14 @@ fun PassengerDocumentForm(
                 errorMsg = errors.documentNumber?.let { stringResource(it) }.orEmpty()
             )
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
-            ) {
-                CountryPicker(
-                    countryCode = document.issuingCountry,
-                    title = stringResource(R.string.issuing_country),
-                    onCountrySelected = {
-                        onChangeDocument(document.copy(issuingCountry = it))
-                    }
-                )
-                errors.issuingCountry?.let {
-                    Text(
-                        text = stringResource(it),
-                        color = Palette.error,
-                        fontSize = AppTextSizes.t12
-                    )
-                }
-            }
+            CountryPicker(
+                countryCode = document.issuingCountry,
+                title = stringResource(R.string.issuing_country),
+                onCountrySelected = {
+                    onChangeDocument(document.copy(issuingCountry = it))
+                },
+                errorMsg = errors.issuingCountry?.let { stringResource(it) }.orEmpty()
+            )
 
             DocumentExpiryDatePicker(
                 date = document.documentExpiryDate,

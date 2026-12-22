@@ -1,6 +1,5 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +20,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -56,7 +54,8 @@ fun CountryPicker(
     countryCode: String?,
     onCountrySelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    title: String = stringResource(R.string.nationality)
+    title: String = stringResource(R.string.nationality),
+    errorMsg: String = ""
 ) {
     var expanded by remember { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
@@ -73,47 +72,18 @@ fun CountryPicker(
         }
     }
 
-    val selectedCountry = countries.firstOrNull { it.first == countryCode }?.second
-    val isActive = expanded || selectedCountry != null
+    val selectedCountry = countries.firstOrNull { it.first == countryCode }?.second.orEmpty()
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
+    SelectionInputBox(
+        title = title,
+        text = selectedCountry,
+        placeholder = title,
+        errorMsg = errorMsg,
+        isActive = expanded,
         onClick = { expanded = true },
-        shape = AppShapes.b5,
-        color = if (isActive) Palette.white else Palette.lightGray,
-        border = if (isActive) BorderStroke(
-            if (expanded) AppDimensions.bw2 else AppDimensions.bw1,
-            Palette.primary
-        ) else null
-    ) {
-        Row(
-            modifier = Modifier
-                .heightIn(min = AppDimensions.s56)
-                .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p8),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    color = if (isActive) Palette.primary else Palette.darkGray,
-                    fontSize = if (selectedCountry != null) AppTextSizes.t14 else AppTextSizes.t16
-                )
-                selectedCountry?.let {
-                    Text(
-                        text = it,
-                        color = Palette.black,
-                        fontSize = AppTextSizes.t16
-                    )
-                }
-            }
-            Icon(
-                painter = painterResource(R.drawable.ic_drop_down),
-                contentDescription = null,
-                tint = if (isActive) Palette.primary else Palette.darkGray,
-                modifier = Modifier.size(AppDimensions.ic24)
-            )
-        }
-    }
+        icon = R.drawable.ic_drop_down,
+        modifier = modifier
+    )
 
     if (expanded) {
         val searchState = rememberTextFieldState()

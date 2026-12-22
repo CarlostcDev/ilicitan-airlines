@@ -89,15 +89,9 @@ fun PassengerForm(
 
         CountryPicker(
             countryCode = state.nationalityCountry,
-            onCountrySelected = onChangeNationality
+            onCountrySelected = onChangeNationality,
+            errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
         )
-
-        state.errors.nationalityCountry?.let {
-            Text(
-                text = stringResource(it),
-                color = Palette.error
-            )
-        }
 
         AppSelector(
             title = stringResource(R.string.gender),

@@ -192,6 +192,7 @@ class PassengersViewModel @Inject constructor(
                 else if (result is RequestStatus.Success) {
                     it.copy(
                         document = result.data,
+                        savedDocumentId = documentId,
                         documentDetailsStatus = RequestStatus.Success(Unit)
                     )
                 } else {

@@ -14,10 +14,11 @@ data class PassengerFormState(
     val gender: Gender = Gender.UNSPECIFIED,
     val nationalityCountry: String? = null,
     val document: PassengerDocumentFormState = PassengerDocumentFormState(),
+    val savedDocumentId: Long? = null,
     val savedDocumentsStatus: RequestStatus<List<UserPassengerDocumentResponse>> = RequestStatus.Idle,
     val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle,
     val errors: PassengerFormErrors = PassengerFormErrors()
 ) {
-    val savedDocuments: List<UserPassengerDocumentResponse>
-        get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val savedDocuments: List<UserPassengerDocumentResponse> get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val selectedSavedDocument: UserPassengerDocumentResponse? get() = savedDocuments.firstOrNull { it.id == savedDocumentId }
 }
