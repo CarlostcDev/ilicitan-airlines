@@ -174,7 +174,18 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Home> {
-                        HomeScreen()
+                        HomeScreen(
+                            user = user,
+                            accountType = authState.accountType,
+                            onRegister = {},
+                            onAddFlight = {},
+                            onSearch = {},
+                            onReservations = {},
+                            onCheckin = {},
+                            onBoardingPasses = {},
+                            onFlightStatus = {},
+                            onHelp = {}
+                        )
                     }
                     entry<Search> {
                         SearchScreen(

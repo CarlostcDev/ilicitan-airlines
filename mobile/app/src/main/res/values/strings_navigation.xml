@@ -10,4 +10,13 @@
 
     <string name="section_title">De %1$s a %2$s</string>
     <string name="travel_resume">Resumen</string>
+
+    <string name="create_account">Crear cuenta</string>
+    <string name="add_flight">Añadir vuelo</string>
+    <string name="book_flight">Reservar un vuelo</string>
+    <string name="flight_checkin">Hacer check-in</string>
+    <string name="flight_status">Estado del vuelo</string>
+    <string name="help_contact">Ayuda y contacto</string>
+    <string name="boarding_passes">Tarjetas de embarque</string>
+
 </resources>

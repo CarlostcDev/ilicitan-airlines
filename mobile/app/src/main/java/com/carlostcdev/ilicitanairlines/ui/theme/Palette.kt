@@ -11,6 +11,7 @@ object Palette {
     val gray = Color(0xFFACACAC)
     val primary = Color(0xFF00803E)
     val secondary = Color(0xFF026634)
+    val primaryLight = Color(0xFF00954B)
     val secondaryBlack = Color(0xFF012A15)
     val black = Color(0xFF1A1A1A)
     val dark = Color(0xFF232323)

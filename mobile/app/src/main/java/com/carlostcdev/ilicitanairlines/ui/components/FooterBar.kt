@@ -56,8 +56,8 @@ fun FooterBar(
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = Palette.primary,
-                    selectedTextColor = Palette.primary,
+                    selectedIconColor = Palette.primaryLight,
+                    selectedTextColor = Palette.primaryLight,
                     indicatorColor = if (onScreen) Palette.transparent else Palette.lightGray,
                     unselectedIconColor = if (onScreen) Palette.white else Palette.black,
                     unselectedTextColor = if (onScreen) Palette.white else Palette.black

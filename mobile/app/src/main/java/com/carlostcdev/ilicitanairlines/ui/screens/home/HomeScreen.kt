@@ -1,28 +1,75 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.AnimatedWallpaper
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
+import com.carlostcdev.ilicitanairlines.ui.components.ScreenButton
+import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun HomeScreen(
+    user: UserAccountResponse?,
+    accountType: AccountType,
+    onRegister: () -> Unit,
+    onAddFlight: () -> Unit,
+    onSearch: () -> Unit,
+    onReservations: () -> Unit,
+    onCheckin: () -> Unit,
+    onBoardingPasses: () -> Unit,
+    onFlightStatus: () -> Unit,
+    onHelp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val buttons = when (accountType) {
+        AccountType.GUEST -> listOf(
+            Triple(R.drawable.ic_user, stringResource(R.string.create_account), onRegister),
+            Triple(R.drawable.ic_aircraft, stringResource(R.string.add_flight), onAddFlight),
+            Triple(R.drawable.ic_search, stringResource(R.string.book_flight), onSearch),
+            Triple(R.drawable.ic_check, stringResource(R.string.flight_checkin), onCheckin),
+            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), onFlightStatus),
+            Triple(R.drawable.ic_help, stringResource(R.string.help_contact), onHelp)
+        )
+        AccountType.LOGGED -> listOf(
+            Triple(R.drawable.ic_search, stringResource(R.string.book_flight), onSearch),
+            Triple(R.drawable.ic_aircraft, stringResource(R.string.my_reservations), onReservations),
+            Triple(R.drawable.ic_check, stringResource(R.string.flight_checkin), onCheckin),
+            Triple(R.drawable.ic_flight_ticket, stringResource(R.string.boarding_passes), onBoardingPasses),
+            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), onFlightStatus),
+            Triple(R.drawable.ic_help, stringResource(R.string.help_contact), onHelp)
+        )
+        AccountType.INITIALIZING, AccountType.UNAUTHENTICATED -> emptyList()
+    }
     var isLoading by remember { mutableStateOf(true) }
+    val firstName = user?.firstName.orEmpty()
+    val greeting = stringResource(R.string.home_greeting, firstName)
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -42,12 +89,76 @@ fun HomeScreen(
             )
         }
     }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(AppSpacing.p24),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.Bottom)
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+        ) {
+            Text(
+                text = buildAnnotatedString {
+                    append(greeting)
+                    if (firstName.isNotBlank()) {
+                        val start = greeting.lastIndexOf(firstName)
+                        addStyle(
+                            style = SpanStyle(color = Palette.primaryLight),
+                            start = start,
+                            end = start + firstName.length
+                        )
+                    }
+                },
+                color = Palette.white,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = AppTextSizes.t20
+            )
+            Text(
+                text = stringResource(R.string.home_question),
+                color = Palette.white,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = AppTextSizes.t20
+            )
+        }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            maxItemsInEachRow = 3,
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
+        ) {
+            buttons.forEach { [icon, title, action] ->
+                ScreenButton(
+                    icon = icon,
+                    title = title,
+                    onClick = action,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            repeat((3 - buttons.size % 3) % 3) {
+                Spacer(modifier = Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun HomeScreenPreview() {
     IlicitanAirlinesTheme {
-        HomeScreen()
+        HomeScreen(
+            user = null,
+            accountType = AccountType.GUEST,
+            onRegister = {},
+            onAddFlight = {},
+            onSearch = {},
+            onReservations = {},
+            onCheckin = {},
+            onBoardingPasses = {},
+            onFlightStatus = {},
+            onHelp = {}
+        )
     }
 }
