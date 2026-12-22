@@ -44,6 +44,10 @@ fun PassengersScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
+    val showSavedPassengersStatus = isLogged &&
+            (state.savedPassengersStatus == RequestStatus.Loading ||
+                    state.savedPassengersStatus == RequestStatus.Error)
+
     LaunchedEffect(isLogged, user?.id) {
         viewModel.loadPassengers(isLogged)
     }
@@ -55,13 +59,17 @@ fun PassengersScreen(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(AppSpacing.p12),
+        contentPadding = PaddingValues(
+            start = AppSpacing.p12,
+            top = AppSpacing.p0,
+            end = AppSpacing.p12,
+            bottom = AppSpacing.p12
+        ),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p20)
     ) {
-        if (isLogged) {
+        if (showSavedPassengersStatus) {
             item {
                 when (state.savedPassengersStatus) {
-                    RequestStatus.Idle -> Unit
                     RequestStatus.Loading -> CircularProgressIndicator(color = Palette.primary)
                     RequestStatus.Error -> {
                         Column {
@@ -72,7 +80,7 @@ fun PassengersScreen(
                             )
                         }
                     }
-                    is RequestStatus.Success -> Unit
+                    else -> Unit
                 }
             }
         }
@@ -117,7 +125,7 @@ fun PassengersScreen(
 
                             if (invalidIndex >= 0) {
                                 scope.launch {
-                                    listState.animateScrollToItem(invalidIndex + if (isLogged) 1 else 0)
+                                    listState.animateScrollToItem(invalidIndex + if (showSavedPassengersStatus) 1 else 0)
                                 }
                             }
                         }
