@@ -67,4 +67,14 @@ public class UserPassenger {
         this.nationalityCountry = nationalityCountry;
         this.self = self;
     }
+
+    public void update(String firstName, String lastName, LocalDate birthDate,
+                       Gender gender, String nationalityCountry, boolean self) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.birthDate = birthDate;
+        this.gender = gender != null ? gender : Gender.UNSPECIFIED;
+        this.nationalityCountry = nationalityCountry;
+        this.self = self;
+    }
 }

@@ -58,4 +58,12 @@ public class UserPassengerDocument {
         this.issuingCountry = issuingCountry;
         this.documentExpiryDate = documentExpiryDate;
     }
+
+    public void update(DocumentType documentType, byte[] documentNumberEncrypted,
+                       String issuingCountry, LocalDate documentExpiryDate) {
+        this.documentType = documentType;
+        this.documentNumberEncrypted = documentNumberEncrypted;
+        this.issuingCountry = issuingCountry;
+        this.documentExpiryDate = documentExpiryDate;
+    }
 }
