@@ -8,8 +8,6 @@ import java.util.Locale
 
 object PassengerValidator {
     private val countries = Locale.getISOCountries().toSet()
-    private val documentTypes = setOf("PASSPORT", "ID_CARD", "OTHER")
-    private val genders = setOf("MALE", "FEMALE", "UNSPECIFIED")
 
     fun validate(form: PassengerFormState, travelEndDate: LocalDate): PassengerFormErrors {
         val firstName = form.firstName.text.toString().trim()
@@ -25,9 +23,8 @@ object PassengerValidator {
                 form.birthDate.isAfter(LocalDate.now()) -> R.string.error_birth_date_invalid
                 else -> null
             },
-            gender = if (form.gender !in genders) R.string.error_gender_invalid else null,
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
-            documentType = if (document.documentType !in documentTypes) R.string.error_document_type_required else null,
+            documentType = if (document.documentType == null) R.string.error_document_type_required else null,
             documentNumber = when {
                 documentNumber.isBlank() -> R.string.error_document_number_required
                 documentNumber.length > 50 -> R.string.error_document_number_invalid

@@ -8,6 +8,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserAccountRepository
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
+import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.validation.PassengerValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -57,13 +58,33 @@ class PassengersViewModel @Inject constructor(
         }
     }
 
-    fun initializePassengers(count: Int) {
+    fun initializePassengers(count: Int, confirmedPassengers: List<BookingPassenger> = emptyList()) {
         if (_uiState.value.forms.size == count) return
+
         documentJobs.values.forEach { it.cancel() }
         documentJobs.clear()
-        _uiState.update {
-            it.copy(forms = List(count) { PassengerFormState() })
+
+        val forms = if (confirmedPassengers.size == count) {
+            confirmedPassengers.map { passenger ->
+                PassengerFormState(
+                    firstName = TextFieldState(passenger.firstName),
+                    lastName = TextFieldState(passenger.lastName),
+                    birthDate = passenger.birthDate,
+                    gender = passenger.gender,
+                    nationalityCountry = passenger.nationalityCountry,
+                    document = PassengerDocumentFormState(
+                        documentType = passenger.documentType,
+                        documentNumber = TextFieldState(passenger.documentNumber),
+                        issuingCountry = passenger.issuingCountry,
+                        documentExpiryDate = passenger.documentExpiryDate
+                    )
+                )
+            }
+        } else {
+            List(count) { PassengerFormState() }
         }
+
+        _uiState.update { it.copy(forms = forms) }
     }
 
     fun selectSavedPassenger(index: Int, passenger: UserPassengerResponse) {
@@ -81,7 +102,7 @@ class PassengersViewModel @Inject constructor(
         loadSavedDocuments(index)
     }
 
-    fun onChangeGender(index: Int, gender: String) {
+    fun onChangeGender(index: Int, gender: Gender) {
         updateForm(index) { it.copy(gender = gender) }
     }
 
@@ -191,6 +212,7 @@ class PassengersViewModel @Inject constructor(
         val forms = _uiState.value.forms
         if (forms.size != expectedCount || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
+
         val documentKeys = forms.map {
             Triple(
                 it.document.issuingCountry,
@@ -198,17 +220,22 @@ class PassengersViewModel @Inject constructor(
                 it.document.documentNumber.text.toString().trim().uppercase(Locale.ROOT)
             )
         }
+
         val validatedForms = forms.mapIndexed { index, form ->
             val errors = PassengerValidator.validate(form, travelEndDate)
             val duplicated = documentKeys.count { it == documentKeys[index] } > 1
+
             form.copy(
                 errors = if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
                     errors.copy(documentNumber = R.string.error_document_duplicated)
                 } else errors
             )
         }
+
         _uiState.update { it.copy(forms = validatedForms) }
+
         if (validatedForms.any { !it.errors.isValid }) return null
+
         return validatedForms.mapIndexed { index, form ->
             BookingPassenger(
                 passengerNumber = index + 1,

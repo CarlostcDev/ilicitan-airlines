@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
@@ -47,33 +52,62 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T> AppSelector(
+fun <T : Any> AppSelector(
     options: List<T>,
-    selectedOption: T,
+    selectedOption: T?,
     onOptionSelected: (T) -> Unit,
     optionLabel: @Composable (T) -> String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    title: String = "",
+    errorMsg: String = "",
+    enabled: Boolean = true,
+    footer: (@Composable (onDismiss: () -> Unit) -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
+    )
     val scope = rememberCoroutineScope()
+    val selectedLabel = selectedOption?.let { optionLabel(it) }.orEmpty()
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier.clickable { expanded = true }
-    ) {
-        Text(
-            text = optionLabel(selectedOption),
-            fontSize = AppTextSizes.t14,
-            color = Palette.black
+    val dismiss: () -> Unit = {
+        scope.launch {
+            sheetState.hide()
+            expanded = false
+        }
+    }
+
+    if (title.isNotBlank()) {
+        SelectionInputBox(
+            title = title,
+            text = selectedLabel,
+            placeholder = title,
+            errorMsg = errorMsg,
+            isActive = expanded,
+            onClick = { expanded = true },
+            icon = R.drawable.ic_drop_down,
+            modifier = modifier,
+            enabled = enabled
         )
-        Icon(
-            painter = painterResource(R.drawable.ic_drop_down),
-            contentDescription = null,
-            tint = Palette.black,
-            modifier = Modifier.size(AppDimensions.ic18)
-        )
+    } else {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = modifier.clickable(enabled = enabled) { expanded = true }
+        ) {
+            Text(
+                text = selectedLabel,
+                fontSize = AppTextSizes.t14,
+                color = Palette.black
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_drop_down),
+                contentDescription = null,
+                tint = Palette.black,
+                modifier = Modifier.size(AppDimensions.ic18)
+            )
+        }
     }
 
     if (expanded) {
@@ -107,37 +141,55 @@ fun <T> AppSelector(
                     .padding(AppSpacing.p20),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {
-                options.forEach { option ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(AppShapes.b5)
-                            .clickable {
-                                onOptionSelected(option)
-                                scope.launch {
-                                    sheetState.hide()
-                                    expanded = false
-                                }
-                            }
-                            .padding(AppSpacing.p12),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = optionLabel(option),
-                            fontSize = AppTextSizes.t16,
-                            color = if (option == selectedOption) Palette.primary else Palette.black,
-                            modifier = Modifier.weight(1f)
-                        )
-                        RadioButton(
-                            selected = option == selectedOption,
-                            onClick = null,
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = Palette.primary,
-                                unselectedColor = Palette.gray
+                if (title.isNotBlank()) {
+                    Text(
+                        text = title,
+                        fontSize = AppTextSizes.t20,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                LazyColumn(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                ) {
+                    items(options) { option ->
+                        val selected = option == selectedOption
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(AppShapes.b5)
+                                .selectable(
+                                    selected = selected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        onOptionSelected(option)
+                                        dismiss()
+                                    }
+                                )
+                                .padding(AppSpacing.p12),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = optionLabel(option),
+                                fontSize = AppTextSizes.t16,
+                                color = if (selected) Palette.primary else Palette.black,
+                                modifier = Modifier.weight(1f)
                             )
-                        )
+                            RadioButton(
+                                selected = selected,
+                                onClick = null,
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = Palette.primary,
+                                    unselectedColor = Palette.gray
+                                )
+                            )
+                        }
                     }
                 }
+
+                footer?.invoke(dismiss)
             }
         }
     }
@@ -147,12 +199,24 @@ fun <T> AppSelector(
 @Composable
 private fun AppSelectorPreview() {
     IlicitanAirlinesTheme {
-        AppSelector(
-            options = TravelType.entries,
-            selectedOption = TravelType.ROUND_TRIP,
-            onOptionSelected = {},
-            optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] },
-            modifier = Modifier.padding(AppSpacing.p20)
-        )
+        Column(
+            modifier = Modifier.padding(AppSpacing.p20),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+        ) {
+            AppSelector(
+                options = TravelType.entries,
+                selectedOption = TravelType.ROUND_TRIP,
+                onOptionSelected = {},
+                optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+            )
+
+            AppSelector(
+                title = "Tipo de viaje",
+                options = TravelType.entries,
+                selectedOption = TravelType.ROUND_TRIP,
+                onOptionSelected = {},
+                optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+            )
+        }
     }
 }

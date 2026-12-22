@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 
 import androidx.compose.foundation.text.input.TextFieldState
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerDocumentResponse
+import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import java.time.LocalDate
 
@@ -10,12 +11,13 @@ data class PassengerFormState(
     val firstName: TextFieldState = TextFieldState(),
     val lastName: TextFieldState = TextFieldState(),
     val birthDate: LocalDate? = null,
-    val gender: String = "UNSPECIFIED",
+    val gender: Gender = Gender.UNSPECIFIED,
     val nationalityCountry: String? = null,
     val document: PassengerDocumentFormState = PassengerDocumentFormState(),
     val savedDocumentsStatus: RequestStatus<List<UserPassengerDocumentResponse>> = RequestStatus.Idle,
     val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle,
     val errors: PassengerFormErrors = PassengerFormErrors()
 ) {
-    val savedDocuments: List<UserPassengerDocumentResponse> get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val savedDocuments: List<UserPassengerDocumentResponse>
+        get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
 }

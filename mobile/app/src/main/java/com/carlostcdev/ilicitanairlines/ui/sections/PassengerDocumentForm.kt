@@ -1,27 +1,21 @@
 package com.carlostcdev.ilicitanairlines.ui.sections
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
-import com.carlostcdev.ilicitanairlines.ui.components.DropdownField
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
@@ -39,15 +33,18 @@ fun PassengerDocumentForm(
     onChangeDocument: (PassengerDocumentFormState) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
     val document = state.document
     val errors = state.errors
-    val types = mapOf(
-        "PASSPORT" to stringResource(R.string.passport),
-        "ID_CARD" to stringResource(R.string.id_card),
-        "OTHER" to stringResource(R.string.other_document)
-    )
+
+    val documentLabel: @Composable (DocumentType) -> String = {
+        stringResource(
+            when (it) {
+                DocumentType.PASSPORT -> R.string.passport
+                DocumentType.ID_CARD -> R.string.id_card
+                DocumentType.OTHER -> R.string.other_document
+            }
+        )
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -78,30 +75,16 @@ fun PassengerDocumentForm(
         }
 
         if (state.savedDocuments.isNotEmpty()) {
-            Box {
-                AppButton(
-                    label = stringResource(R.string.select_saved_document),
-                    buttonType = AppButtonType.SECONDARY,
-                    enabled = state.documentDetailsStatus != RequestStatus.Loading,
-                    onClick = { expanded = true }
-                )
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    state.savedDocuments.forEach { savedDocument ->
-                        DropdownMenuItem(
-                            text = {
-                                Text("${types[savedDocument.documentType]} · ${savedDocument.maskedDocumentNumber}")
-                            },
-                            onClick = {
-                                expanded = false
-                                onSelectDocument(savedDocument.id)
-                            }
-                        )
-                    }
-                }
-            }
+            AppSelector(
+                title = stringResource(R.string.select_saved_document),
+                options = state.savedDocuments,
+                selectedOption = null,
+                optionLabel = {
+                    "${documentLabel(it.documentType)} · ${it.maskedDocumentNumber}"
+                },
+                onOptionSelected = { onSelectDocument(it.id) },
+                enabled = state.documentDetailsStatus != RequestStatus.Loading
+            )
         }
 
         if (state.documentDetailsStatus == RequestStatus.Loading) {
@@ -114,10 +97,11 @@ fun PassengerDocumentForm(
                 )
             }
 
-            DropdownField(
+            AppSelector(
                 title = stringResource(R.string.select_document_type),
-                options = types,
+                options = DocumentType.entries,
                 selectedOption = document.documentType,
+                optionLabel = documentLabel,
                 onOptionSelected = {
                     onChangeDocument(document.copy(documentType = it))
                 },

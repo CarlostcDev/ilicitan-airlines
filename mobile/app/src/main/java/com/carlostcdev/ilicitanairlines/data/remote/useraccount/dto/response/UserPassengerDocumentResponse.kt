@@ -1,11 +1,12 @@
 package com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response
 
+import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
 import kotlinx.serialization.Serializable
 
 @Serializable
 data class UserPassengerDocumentResponse(
     val id: Long,
-    val documentType: String,
+    val documentType: DocumentType,
     val maskedDocumentNumber: String,
     val issuingCountry: String,
     val documentExpiryDate: String? = null

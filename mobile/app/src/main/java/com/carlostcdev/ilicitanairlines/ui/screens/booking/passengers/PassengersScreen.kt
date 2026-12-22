@@ -33,6 +33,7 @@ fun PassengersScreen(
     isLogged: Boolean,
     passengerCount: Int,
     travelEndDate: LocalDate?,
+    confirmedPassengers: List<BookingPassenger>,
     onConfirm: (List<BookingPassenger>) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PassengersViewModel = hiltViewModel()
@@ -44,7 +45,7 @@ fun PassengersScreen(
     }
 
     LaunchedEffect(passengerCount) {
-        viewModel.initializePassengers(passengerCount)
+        viewModel.initializePassengers(passengerCount, confirmedPassengers)
     }
 
     LazyColumn(

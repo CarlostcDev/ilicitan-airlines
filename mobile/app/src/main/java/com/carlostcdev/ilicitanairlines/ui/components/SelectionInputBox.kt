@@ -37,22 +37,24 @@ fun SelectionInputBox(
     isActive: Boolean,
     onClick: () -> Unit,
     @DrawableRes icon: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val hasValue = text.isNotBlank()
-    val isHighlighted = isActive || isPressed || hasValue
+    val isHighlighted = enabled && (isActive || isPressed || hasValue)
     val isError = errorMsg.isNotBlank()
 
     val contentColor = when {
+        !enabled -> Palette.darkGray
         isError -> Palette.error
         isHighlighted -> Palette.primary
         else -> Palette.darkGray
     }
 
     val border = when {
-        isError || isHighlighted -> BorderStroke(
+        enabled && (isError || isHighlighted) -> BorderStroke(
             width = if (isActive || isPressed) AppDimensions.bw2 else AppDimensions.bw1,
             color = contentColor
         )
@@ -65,9 +67,10 @@ fun SelectionInputBox(
     ) {
         Surface(
             onClick = onClick,
+            enabled = enabled,
             interactionSource = interactionSource,
             shape = AppShapes.b5,
-            color = if (isHighlighted || isError) Palette.white else Palette.lightGray,
+            color = if (enabled && (isHighlighted || isError)) Palette.white else Palette.lightGray,
             border = border,
             modifier = Modifier
                 .fillMaxWidth()
@@ -91,7 +94,7 @@ fun SelectionInputBox(
                     if (hasValue) {
                         Text(
                             text = text,
-                            color = Palette.black,
+                            color = if (enabled) Palette.black else Palette.darkGray,
                             fontSize = AppTextSizes.t16
                         )
                     }
