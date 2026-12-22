@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -41,6 +41,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -109,66 +110,70 @@ private fun SingleDateInputBox(
     val isPressed by interactionSource.collectIsPressedAsState()
     val hasValue = text.isNotBlank()
     val isHighlighted = isActive || isPressed || hasValue
+    val isError = errorMsg.isNotBlank()
 
-    val titleColor = when {
-        errorMsg.isNotBlank() -> Palette.error
-        hasValue -> Palette.primary
-        else -> Palette.dark
+    val contentColor = when {
+        isError -> Palette.error
+        isHighlighted -> Palette.primary
+        else -> Palette.darkGray
     }
 
     val border = when {
-        errorMsg.isNotBlank() -> BorderStroke(AppDimensions.bw2, Palette.error)
-        isHighlighted -> BorderStroke(AppDimensions.bw2, Palette.primary)
+        isError || isHighlighted -> BorderStroke(
+            width = if (isActive || isPressed) AppDimensions.bw2 else AppDimensions.bw1,
+            color = contentColor
+        )
         else -> null
-    }
-
-    val iconTint = when {
-        errorMsg.isNotBlank() -> Palette.error
-        isHighlighted -> Palette.primary
-        else -> Palette.darkGray
     }
 
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
-        if (title.isNotBlank()) {
-            Text(
-                text = title,
-                color = titleColor
-            )
-        }
         Surface(
             onClick = onClick,
             interactionSource = interactionSource,
             shape = AppShapes.b5,
-            color = Palette.lightGray,
+            color = if (isHighlighted || isError) Palette.white else Palette.lightGray,
             border = border,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(AppDimensions.s56)
+                .heightIn(min = AppDimensions.s56)
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = AppSpacing.p16),
+                    .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p8),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {
-                Text(
-                    text = text.ifBlank { placeholder },
-                    color = if (hasValue) Palette.black else Palette.darkGray,
-                    fontSize = AppTextSizes.t16
-                )
+                Column(
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = title.ifBlank { placeholder },
+                        color = contentColor,
+                        fontSize = if (hasValue) AppTextSizes.t14 else AppTextSizes.t16,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (hasValue) {
+                        Text(
+                            text = text,
+                            color = Palette.black,
+                            fontSize = AppTextSizes.t16
+                        )
+                    }
+                }
                 Icon(
                     painter = painterResource(R.drawable.ic_calendar),
-                    contentDescription = placeholder,
-                    tint = iconTint,
+                    contentDescription = null,
+                    tint = contentColor,
                     modifier = Modifier.size(AppDimensions.ic24)
                 )
             }
         }
-        if (errorMsg.isNotBlank()) {
+        if (isError) {
             Text(
                 text = errorMsg,
                 color = Palette.error,
