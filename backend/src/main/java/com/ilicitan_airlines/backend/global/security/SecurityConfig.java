@@ -84,6 +84,24 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user-accounts/me").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/password/change").authenticated()
+                        .requestMatchers(HttpMethod.GET,
+                                "/user-accounts/me/passengers",
+                                "/user-accounts/me/passengers/*",
+                                "/user-accounts/me/passengers/*/documents",
+                                "/user-accounts/me/passengers/*/documents/*"
+                        ).authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/user-accounts/me/passengers",
+                                "/user-accounts/me/passengers/*/documents"
+                        ).authenticated()
+                        .requestMatchers(HttpMethod.PUT,
+                                "/user-accounts/me/passengers/*",
+                                "/user-accounts/me/passengers/*/documents/*"
+                        ).authenticated()
+                        .requestMatchers(HttpMethod.DELETE,
+                                "/user-accounts/me/passengers/*",
+                                "/user-accounts/me/passengers/*/documents/*"
+                        ).authenticated()
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth -> oauth
