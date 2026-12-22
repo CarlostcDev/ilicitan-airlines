@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,74 +77,97 @@ fun HomeScreen(
         stringResource(R.string.home_greeting_guest)
     }
 
-    Box(
+    LazyColumn(
         modifier = modifier.fillMaxSize()
     ) {
-        AnimatedWallpaper(
-            wallpapers = stringArrayResource(R.array.home_wallpapers).toList(),
-            modifier = Modifier.matchParentSize(),
-            onLoadFinished = { isLoading = false },
-            gradient = Brush.verticalGradient(
-                0f to Palette.transparentGreen,
-                1f to Palette.darkBlack
-            )
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(AppSpacing.p24),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.Bottom)
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .fillParentMaxHeight()
             ) {
-                Text(
-                    text = buildAnnotatedString {
-                        append(greeting)
-                        if (firstName.isNotBlank()) {
-                            val start = greeting.lastIndexOf(firstName)
-                            addStyle(
-                                style = SpanStyle(color = Palette.primaryLight),
-                                start = start,
-                                end = start + firstName.length
+                AnimatedWallpaper(
+                    wallpapers = stringArrayResource(R.array.home_wallpapers).toList(),
+                    modifier = Modifier.matchParentSize(),
+                    onLoadFinished = { isLoading = false },
+                    gradient = Brush.verticalGradient(
+                        0f to Palette.transparentGreen,
+                        1f to Palette.darkBlack
+                    )
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(AppSpacing.p24),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.Bottom)
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                    ) {
+                        Text(
+                            text = buildAnnotatedString {
+                                append(greeting)
+                                if (firstName.isNotBlank()) {
+                                    val start = greeting.lastIndexOf(firstName)
+                                    addStyle(
+                                        style = SpanStyle(color = Palette.primaryLight),
+                                        start = start,
+                                        end = start + firstName.length
+                                    )
+                                }
+                            },
+                            color = Palette.white,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = AppTextSizes.t20
+                        )
+                        Text(
+                            text = stringResource(R.string.home_question),
+                            color = Palette.white,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = AppTextSizes.t20
+                        )
+                    }
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        maxItemsInEachRow = 3,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
+                    ) {
+                        buttons.forEach { [icon, title, action] ->
+                            ScreenButton(
+                                icon = icon,
+                                title = title,
+                                onClick = action,
+                                modifier = Modifier.weight(1f)
                             )
                         }
-                    },
-                    color = Palette.white,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = AppTextSizes.t20
-                )
-                Text(
-                    text = stringResource(R.string.home_question),
-                    color = Palette.white,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = AppTextSizes.t20
-                )
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                maxItemsInEachRow = 3,
-                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
-            ) {
-                buttons.forEach { [icon, title, action] ->
-                    ScreenButton(
-                        icon = icon,
-                        title = title,
-                        onClick = action,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
 
-                repeat((3 - buttons.size % 3) % 3) {
-                    Spacer(modifier = Modifier.weight(1f))
+                        repeat((3 - buttons.size % 3) % 3) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+                if (isLoading) {
+                    LoadingOverlay(
+                        message = stringResource(R.string.loading)
+                    )
                 }
             }
         }
-        if (isLoading) {
-            LoadingOverlay(
-                message = stringResource(R.string.loading)
-            )
+
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Palette.white)
+                    .padding(AppSpacing.p24)
+            ) {
+                Text(
+                    text = stringResource(R.string.coming_soon),
+                    fontSize = AppTextSizes.t20,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

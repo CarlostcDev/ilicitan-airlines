@@ -40,34 +40,10 @@ fun ScreenButton(
             .aspectRatio(1f)
             .clip(AppShapes.b10)
             .drawBehind {
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF009E70).copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(size.width * 0.5f, 0f),
-                        radius = size.width * 0.85f
-                    )
-                )
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF397D32).copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(0f, size.height * 0.5f),
-                        radius = size.width * 0.8f
-                    )
-                )
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF006B4F).copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(size.width, size.height * 0.4f),
-                        radius = size.width * 0.7f
-                    )
-                )
-                drawRect(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF003D29).copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(size.width * 0.5f, size.height),
-                        radius = size.width * 0.8f
-                    )
-                )
+                drawRect(brush = Brush.radialGradient(colors = listOf(Color(0xFF009E70).copy(alpha = 0.20f), Color.Transparent), center = Offset(size.width * 0.5f, 0f), radius = size.width * 0.85f))
+                drawRect(brush = Brush.radialGradient(colors = listOf(Color(0xFF397D32).copy(alpha = 0.20f), Color.Transparent), center = Offset(0f, size.height * 0.5f), radius = size.width * 0.8f))
+                drawRect(brush = Brush.radialGradient(colors = listOf(Color(0xFF006B4F).copy(alpha = 0.20f), Color.Transparent), center = Offset(size.width, size.height * 0.4f), radius = size.width * 0.7f))
+                drawRect(brush = Brush.radialGradient(colors = listOf(Color(0xFF003D29).copy(alpha = 0.20f), Color.Transparent), center = Offset(size.width * 0.5f, size.height), radius = size.width * 0.8f))
             }
             .border(AppDimensions.bw2, Palette.primary, AppShapes.b10)
             .clickable(onClick = onClick)
