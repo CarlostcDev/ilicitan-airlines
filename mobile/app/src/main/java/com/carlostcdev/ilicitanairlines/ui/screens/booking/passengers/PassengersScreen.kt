@@ -19,6 +19,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.sections.PassengerDocumentForm
 import com.carlostcdev.ilicitanairlines.ui.sections.PassengerForm
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -78,6 +79,14 @@ fun PassengersScreen(
                 onClear = { viewModel.clearPassenger(index) },
                 onChangeBirthDate = { viewModel.onChangeBirthDate(index, it) },
                 onChangeNationality = { viewModel.onChangeNationality(index, it) },
+                documentContent = {
+                    PassengerDocumentForm(
+                        state = form,
+                        onSelectDocument = { viewModel.selectSavedDocument(index, it) },
+                        onRetryDocuments = { viewModel.loadSavedDocuments(index) },
+                        onChangeDocument = { viewModel.onChangeDocument(index, it) }
+                    )
+                }
             )
 
             if (index != state.forms.lastIndex) {

@@ -20,6 +20,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
@@ -37,6 +38,7 @@ fun PassengerForm(
     onChangeBirthDate: (LocalDate) -> Unit,
     onChangeNationality: (String) -> Unit,
     onClear: () -> Unit,
+    documentContent: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -129,5 +131,7 @@ fun PassengerForm(
                 }
             }
         }
+        Separator()
+        documentContent()
     }
 }

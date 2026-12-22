@@ -1,6 +1,8 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 
 import androidx.compose.foundation.text.input.TextFieldState
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerDocumentResponse
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import java.time.LocalDate
 
 data class PassengerFormState(
@@ -9,5 +11,10 @@ data class PassengerFormState(
     val lastName: TextFieldState = TextFieldState(),
     val birthDate: LocalDate? = null,
     val gender: String = "UNSPECIFIED",
-    val nationalityCountry: String? = null
-)
+    val nationalityCountry: String? = null,
+    val document: PassengerDocumentFormState = PassengerDocumentFormState(),
+    val savedDocumentsStatus: RequestStatus<List<UserPassengerDocumentResponse>> = RequestStatus.Idle,
+    val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle
+) {
+    val savedDocuments: List<UserPassengerDocumentResponse> get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
+}
