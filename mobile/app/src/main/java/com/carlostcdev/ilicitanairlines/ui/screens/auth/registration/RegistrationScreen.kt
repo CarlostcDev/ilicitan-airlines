@@ -30,6 +30,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -124,6 +125,8 @@ fun RegistrationScreen(
                     writable = !authState.isBusy,
                     action = KeyboardOptions(
                         keyboardType = KeyboardType.PersonName,
+                        capitalization = KeyboardCapitalization.Words,
+                        autoCorrectEnabled = false,
                         imeAction = ImeAction.Next
                     )
                 )
@@ -135,6 +138,8 @@ fun RegistrationScreen(
                     writable = !authState.isBusy,
                     action = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
                         imeAction = ImeAction.Next
                     )
                 )
@@ -143,7 +148,8 @@ fun RegistrationScreen(
                     title = stringResource(R.string.password),
                     placeholder = stringResource(R.string.enter_password),
                     errorMsg = state.passwordError?.let { stringResource(it) }.orEmpty(),
-                    writable = !authState.isBusy
+                    writable = !authState.isBusy,
+                    imeAction = ImeAction.Done
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

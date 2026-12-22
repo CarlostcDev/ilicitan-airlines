@@ -62,33 +62,40 @@ public class AuthService {
     }
 
     @Transactional
-    public void register(RegisterRequest request) {
+    public boolean register(RegisterRequest request) {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        String email = authEmailVerificationService.consume(request.verificationToken(), now);
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+        if (!authEmailVerificationService.consume(email, request.verificationCode(), now)) {
+            return false;
+        }
 
         if (userAccountRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo electrónico ya está registrado");
         }
 
         UserAccount userAccount = userAccountRepository.save(
-            UserAccount.builder()
-                .role(roleRepository.findByCode("USER").orElseThrow())
-                .firstName(request.firstName().trim())
-                .lastName(request.lastName().trim())
-                .email(email)
-                .phone(request.phone())
-                .profilePhotoUrl("https://ilicitan-airlines.com/assets/default-avatar.png")
-                .emailVerifiedAt(now)
-                .status(UserAccountStatus.ACTIVE)
-                .build()
+                UserAccount.builder()
+                        .role(roleRepository.findByCode("USER").orElseThrow())
+                        .firstName(request.firstName().trim())
+                        .lastName(request.lastName().trim())
+                        .email(email)
+                        .phone(request.phone())
+                        .profilePhotoUrl("https://ilicitan-airlines.com/assets/default-avatar.png")
+                        .emailVerifiedAt(now)
+                        .status(UserAccountStatus.ACTIVE)
+                        .build()
         );
+
         authAccountRepository.save(
-            AuthAccount.builder()
-                .userAccount(userAccount)
-                .provider(AuthAccountProvider.EMAIL)
-                .passwordHash(passwordEncoder.encode(request.password()))
-                .build()
+                AuthAccount.builder()
+                        .userAccount(userAccount)
+                        .provider(AuthAccountProvider.EMAIL)
+                        .passwordHash(passwordEncoder.encode(request.password()))
+                        .build()
         );
+
+        return true;
     }
 
     @Transactional

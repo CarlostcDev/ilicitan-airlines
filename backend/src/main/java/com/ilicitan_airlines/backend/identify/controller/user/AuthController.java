@@ -9,6 +9,7 @@ import com.ilicitan_airlines.backend.identify.service.AuthPasswordResetService;
 import com.ilicitan_airlines.backend.identify.service.AuthRateLimitService;
 import com.ilicitan_airlines.backend.identify.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -91,11 +92,14 @@ public class AuthController {
     @Value("${auth.google-link.window-minutes}")
     private long googleLinkWindowMinutes;
 
+    @Value("${auth.email-verification.max-confirmations-per-ip}")
+    private int maxConfirmationsPerIp;
+
     @PostMapping("/email-verification/request")
     @Operation(summary = "Solicitar la verificación del correo electrónico")
     public ResponseEntity<Void> requestEmailVerification(
             @Valid @RequestBody EmailVerificationRequest request,
-            @RequestHeader("CF-Connecting-IP") String ip
+            @Parameter(hidden = true) @RequestHeader("CF-Connecting-IP") String ip
     ) {
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_IP, ip, maxRequestsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
@@ -106,8 +110,13 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Registrar una cuenta")
-    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
-        authService.register(request);
+    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request, @RequestHeader("CF-Connecting-IP") String ip) {
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_CONFIRM_IP, ip, maxConfirmationsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        if (!authService.register(request)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de verificación inválido o expirado");
+        }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

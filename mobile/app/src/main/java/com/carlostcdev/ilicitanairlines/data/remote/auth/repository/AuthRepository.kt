@@ -9,4 +9,6 @@ interface AuthRepository {
     suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse
     suspend fun refreshToken(refreshToken: String): AuthResponse
     suspend fun login(email: String, password: String): AuthResponse
+    suspend fun requestEmailVerification(email: String)
+    suspend fun register(firstName: String, lastName: String, verificationToken: String, password: String, phone: String? = null)
 }

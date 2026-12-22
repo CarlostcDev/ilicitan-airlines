@@ -126,10 +126,12 @@ class AuthViewModel @Inject constructor(
             val challenge = authRepository.requestGoogleChallenge()
             val credential = googleAuthManager.getCredential(activity, challenge.nonce)
             _uiState.update { it.copy(isSelectingGoogleAccount = false, isLoading = true) }
+
             val email = credential.email?.takeIf { it.isNotBlank() } ?: run {
                 _uiState.update { it.copy(error = R.string.auth_invalid_profile) }
                 return
             }
+
             val response = if (password == null) {
                 try {
                     authRepository.loginWithGoogle(credential.idToken)
@@ -145,6 +147,7 @@ class AuthViewModel @Inject constructor(
                 }
                 authRepository.linkGoogleAccount(credential.idToken, password)
             }
+
             sessionManager.saveSession(response)
         } catch (_: GetCredentialCancellationException) {
             _uiState.update { it.copy(error = null) }

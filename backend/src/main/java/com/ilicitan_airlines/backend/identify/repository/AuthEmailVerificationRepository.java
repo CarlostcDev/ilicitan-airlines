@@ -15,9 +15,6 @@ public interface AuthEmailVerificationRepository extends JpaRepository<AuthEmail
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AuthEmailVerification> findByEmailIgnoreCase(String email);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<AuthEmailVerification> findByTokenHash(byte[] tokenHash);
-
     @Modifying
     @Query("DELETE FROM AuthEmailVerification v WHERE v.expiresAt <= :now")
     int deleteExpired(@Param("now") LocalDateTime now);

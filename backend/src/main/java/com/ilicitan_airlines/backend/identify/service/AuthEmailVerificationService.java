@@ -10,15 +10,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -41,11 +40,11 @@ public class AuthEmailVerificationService {
     @Value("${auth.email-verification.resend-seconds}")
     private long resendSeconds;
 
-    @Value("${auth.email-verification.url}")
-    private String verificationUrl;
-
     @Value("${auth.email-verification.max-per-email-per-day}")
     private int maxPerEmailPerDay;
+
+    @Value("${auth.email-verification.max-attempts}")
+    private int maxAttempts;
 
     @Value("${auth.mail.max-global-per-day}")
     private int maxGlobalPerDay;
@@ -54,20 +53,38 @@ public class AuthEmailVerificationService {
     public void requestVerification(EmailVerificationRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (userAccountRepository.existsByEmailIgnoreCase(email)) return;
+
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         AuthEmailVerification verification = authEmailVerificationRepository.findByEmailIgnoreCase(email).orElse(null);
-        if (verification != null && verification.getUpdatedAt().plusSeconds(resendSeconds).isAfter(now)) return;
+
+        if (verification != null && verification.getSentAt().plusSeconds(resendSeconds).isAfter(now)) return;
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
-        String token = tokenService.generateOpaqueToken();
-        byte[] tokenHash = tokenService.hashOpaqueToken(token);
+
+        String code;
+        byte[] codeHash;
+
+        do {
+            code = tokenService.generateVerificationCode();
+            codeHash = tokenService.hashEmailVerificationCode(email, code);
+        } while (verification != null && MessageDigest.isEqual(verification.getCodeHash(), codeHash));
+
         LocalDateTime expiresAt = now.plusMinutes(expirationMinutes);
+
         if (verification == null) {
-            authEmailVerificationRepository.save(AuthEmailVerification.builder().email(email).tokenHash(tokenHash).expiresAt(expiresAt).build());
+            authEmailVerificationRepository.save(
+                    AuthEmailVerification.builder()
+                            .email(email)
+                            .codeHash(codeHash)
+                            .sentAt(now)
+                            .expiresAt(expiresAt)
+                            .build()
+            );
         } else {
-            verification.renew(tokenHash, expiresAt);
+            verification.renew(codeHash, now, expiresAt);
         }
-        eventPublisher.publishEvent(new EmailVerificationEvent(email, token));
+
+        eventPublisher.publishEvent(new EmailVerificationEvent(email, code));
     }
 
     @Async("mailExecutor")
@@ -76,16 +93,17 @@ public class AuthEmailVerificationService {
         String body = """
                 Bienvenido a Ilicitan Airlines.
 
-                Para completar el registro de tu cuenta, accede al siguiente enlace:
+                Tu código de verificación es:
 
-                %s#token=%s
+                %s
 
-                Este enlace caducará en %d minutos.
+                Este código caducará en %d minutos.
 
                 Si no has solicitado crear una cuenta, ignora este mensaje.
 
                 Ilicitan Airlines
-                """.formatted(verificationUrl, event.token(), expirationMinutes);
+                """.formatted(event.code(), expirationMinutes);
+
         try {
             mailService.send(event.email(), "Verifica tu correo electrónico", body);
         } catch (MailException e) {
@@ -94,14 +112,21 @@ public class AuthEmailVerificationService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public String consume(String token, LocalDateTime now) {
-        AuthEmailVerification verification = authEmailVerificationRepository
-                .findByTokenHash(tokenService.hashOpaqueToken(token))
-                .filter(value -> value.isActive(now))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token de verificación inválido o expirado"));
-        verification.consume(now);
-        return verification.getEmail();
+    public boolean consume(String email, String code, LocalDateTime now) {
+        AuthEmailVerification verification = authEmailVerificationRepository.findByEmailIgnoreCase(email).orElse(null);
+
+        if (verification == null || !verification.isActive(now, maxAttempts)) return false;
+
+        byte[] codeHash = tokenService.hashEmailVerificationCode(verification.getEmail(), code);
+
+        if (!MessageDigest.isEqual(verification.getCodeHash(), codeHash)) {
+            verification.registerFailure();
+            return false;
+        }
+
+        verification.consume(now, maxAttempts);
+        return true;
     }
 
-    public record EmailVerificationEvent(String email, String token) {}
+    public record EmailVerificationEvent(String email, String code) {}
 }

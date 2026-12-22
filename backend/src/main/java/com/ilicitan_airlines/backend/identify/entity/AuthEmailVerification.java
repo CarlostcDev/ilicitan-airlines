@@ -29,8 +29,16 @@ public class AuthEmailVerification {
     @NotNull
     @Size(min = 32, max = 32)
     @JdbcTypeCode(SqlTypes.BINARY)
-    @Column(name = "token_hash", nullable = false, length = 32, columnDefinition = "BINARY(32)")
-    private byte[] tokenHash;
+    @Column(name = "code_hash", nullable = false, length = 32, columnDefinition = "BINARY(32)")
+    private byte[] codeHash;
+
+    @PositiveOrZero
+    @Column(name = "failed_attempts", nullable = false)
+    private int failedAttempts;
+
+    @NotNull
+    @Column(name = "sent_at", nullable = false)
+    private LocalDateTime sentAt;
 
     @NotNull
     @Column(name = "expires_at", nullable = false)
@@ -46,24 +54,31 @@ public class AuthEmailVerification {
     private LocalDateTime updatedAt;
 
     @Builder
-    public AuthEmailVerification(String email, byte[] tokenHash, LocalDateTime expiresAt) {
+    public AuthEmailVerification(String email, byte[] codeHash, LocalDateTime sentAt, LocalDateTime expiresAt) {
         this.email = email;
-        this.tokenHash = tokenHash;
+        this.codeHash = codeHash;
+        this.sentAt = sentAt;
         this.expiresAt = expiresAt;
     }
 
-    public boolean isActive(LocalDateTime now) {
-        return consumedAt == null && expiresAt.isAfter(now);
+    public boolean isActive(LocalDateTime now, int maxAttempts) {
+        return consumedAt == null && expiresAt.isAfter(now) && failedAttempts < maxAttempts;
     }
 
-    public void renew(byte[] tokenHash, LocalDateTime expiresAt) {
-        this.tokenHash = tokenHash;
+    public void renew(byte[] codeHash, LocalDateTime sentAt, LocalDateTime expiresAt) {
+        this.codeHash = codeHash;
+        this.sentAt = sentAt;
         this.expiresAt = expiresAt;
         this.consumedAt = null;
+        this.failedAttempts = 0;
     }
 
-    public void consume(LocalDateTime now) {
-        if (!isActive(now)) throw new IllegalStateException("Token de verificación inválido");
+    public void registerFailure() {
+        this.failedAttempts++;
+    }
+
+    public void consume(LocalDateTime now, int maxAttempts) {
+        if (!isActive(now, maxAttempts)) throw new IllegalStateException("Código de verificación inválido");
         this.consumedAt = now;
     }
 }

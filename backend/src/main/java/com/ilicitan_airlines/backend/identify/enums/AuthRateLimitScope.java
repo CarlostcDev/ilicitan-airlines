@@ -3,6 +3,7 @@ package com.ilicitan_airlines.backend.identify.enums;
 public enum AuthRateLimitScope {
     EMAIL_VERIFICATION_IP,
     EMAIL_VERIFICATION_EMAIL,
+    EMAIL_VERIFICATION_CONFIRM_IP,
     AUTH_EMAIL_GLOBAL,
     PASSWORD_RESET_IP,
     PASSWORD_RESET_EMAIL,

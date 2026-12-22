@@ -11,11 +11,12 @@ class RegistrationViewModel : ViewModel() {
     val uiState = _uiState.asStateFlow()
 
     fun validate(): Boolean {
-        val firstNameError = AuthValidator.validateFirstName(_uiState.value.firstName.toString())
-        val lastNameError = AuthValidator.validateLastName(_uiState.value.lastName.toString())
-        val emailError = AuthValidator.validateEmail(_uiState.value.email.text.toString())
-        val passwordError = AuthValidator.validatePassword(_uiState.value.password.text.toString())
-        val acceptError = AuthValidator.validateAccept(_uiState.value.accepted)
+        val state = _uiState.value
+        val firstNameError = AuthValidator.validateFirstName(state.firstName.text.toString().trim())
+        val lastNameError = AuthValidator.validateLastName(state.lastName.text.toString().trim())
+        val emailError = AuthValidator.validateEmail(state.email.text.toString())
+        val passwordError = AuthValidator.validatePassword(state.password.text.toString())
+        val acceptError = AuthValidator.validateAccept(state.accepted)
 
         _uiState.update {
             it.copy(

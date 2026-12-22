@@ -1,19 +1,25 @@
 package com.ilicitan_airlines.backend.identify.service;
 
 import com.ilicitan_airlines.backend.identify.entity.UserAccount;
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -31,6 +37,18 @@ public class TokenService {
     @Getter
     @Value("${auth.jwt.access-token-expiration-seconds}")
     private long accessTokenExpiresIn;
+
+    @Value("${auth.email-verification.hmac-key}")
+    private String emailVerificationHmacKey;
+
+    private SecretKeySpec emailVerificationKey;
+
+    @PostConstruct
+    void init() {
+        byte[] key = Base64.getDecoder().decode(emailVerificationHmacKey);
+        if (key.length < 32) throw new IllegalStateException("Clave HMAC inválida");
+        emailVerificationKey = new SecretKeySpec(key, "HmacSHA256");
+    }
 
     public String generateAccessToken(UserAccount userAccount, UUID familyId) {
         Instant now = Instant.now();
@@ -58,6 +76,20 @@ public class TokenService {
             return MessageDigest.getInstance("SHA-256").digest(refreshToken.getBytes(StandardCharsets.UTF_8));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("No se pudo calcular el hash del refresh token", e);
+        }
+    }
+
+    public String generateVerificationCode() {
+        return String.format(Locale.ROOT, "%06d", SECURE_RANDOM.nextInt(1_000_000));
+    }
+
+    public byte[] hashEmailVerificationCode(String email, String code) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(emailVerificationKey);
+            return mac.doFinal((email + ":" + code).getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("No se pudo proteger el código de verificación", e);
         }
     }
 }

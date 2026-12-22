@@ -11,8 +11,11 @@ public record RegisterRequest(
         @Schema(description = "Apellidos del usuario", example = "Doe")
         @NotBlank @Size(max = 100) String lastName,
 
-        @Schema(description = "Token de verificación del correo electrónico", accessMode = Schema.AccessMode.WRITE_ONLY)
-        @NotBlank @Pattern(regexp = "^[A-Za-z0-9_-]{43}$") String verificationToken,
+        @Schema(description = "Correo electrónico del usuario", example = "john@example.com")
+        @NotBlank @Email @Size(max = 255) String email,
+
+        @Schema(description = "Código de verificación del correo electrónico", accessMode = Schema.AccessMode.WRITE_ONLY)
+        @NotBlank @Pattern(regexp = "^[0-9]{6}$") String verificationCode,
 
         @Schema(description = "Número de teléfono", example = "+34612345678")
         @Pattern(regexp = "^\\+?[0-9 ()-]{7,30}$") String phone,
