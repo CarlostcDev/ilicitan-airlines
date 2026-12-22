@@ -1,0 +1,5 @@
+<resources>
+    <string name="saved_passengers">Pasajeros guardados</string>
+    <string name="no_saved_passengers">No tienes pasajeros guardados.</string>
+    <string name="passengers_load_error">No se han podido cargar los pasajeros.</string>
+</resources>

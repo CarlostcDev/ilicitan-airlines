@@ -29,6 +29,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.Login
+import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Register
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
@@ -47,6 +48,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengersScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
@@ -248,7 +250,13 @@ fun IlicitanAirlinesApp(
                     entry<TravelResume> {
                         TravelResumeScreen(
                             bookingViewModel = bookingViewModel,
-                            onConfirm = {}
+                            onConfirm = { navigateFrom(TravelResume, Passengers) }
+                        )
+                    }
+                    entry<Passengers> {
+                        PassengersScreen(
+                            user = user,
+                            isLogged = authState.isLogged
                         )
                     }
                 }

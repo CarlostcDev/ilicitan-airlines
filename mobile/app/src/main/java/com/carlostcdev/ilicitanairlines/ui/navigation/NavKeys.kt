@@ -42,3 +42,6 @@ data object Register: NavKey
 
 @Serializable
 data object Welcome: NavKey
+
+@Serializable
+data object Passengers: NavKey

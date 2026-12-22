@@ -1,0 +1,10 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
+
+import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+
+data class PassengersUiState(
+    val savedPassengersStatus: RequestStatus<List<UserPassengerResponse>> = RequestStatus.Idle
+) {
+    val savedPassengers: List<UserPassengerResponse> get() = (savedPassengersStatus as? RequestStatus.Success)?.data.orEmpty()
+}

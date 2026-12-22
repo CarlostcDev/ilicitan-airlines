@@ -44,5 +44,6 @@ fun ScreenHeaderBar(
     is Seats -> HeaderBar(onBack = onBack, title = stringResource(R.string.seats), icon = R.drawable.ic_seat)
     is SeatMap -> HeaderBar(onBack = onBack, title = stringResource(R.string.seat_select), icon = R.drawable.ic_seat)
     is TravelResume -> HeaderBar(onBack = onBack, title = stringResource(R.string.travel_resume), icon = R.drawable.ic_resume)
+    is Passengers -> HeaderBar(onBack = onBack, title = stringResource(R.string.passengers), icon = R.drawable.ic_id_card)
     else -> {}
 }
