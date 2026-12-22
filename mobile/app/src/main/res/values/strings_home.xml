@@ -1,4 +1,5 @@
 <resources>
     <string name="home_greeting">Hola %1$s,</string>
+    <string name="home_greeting_guest">Hola,</string>
     <string name="home_question">¿Qué te apetece hacer hoy?</string>
 </resources>

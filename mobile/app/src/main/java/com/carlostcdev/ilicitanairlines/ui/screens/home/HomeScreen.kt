@@ -69,7 +69,11 @@ fun HomeScreen(
     }
     var isLoading by remember { mutableStateOf(true) }
     val firstName = user?.firstName.orEmpty()
-    val greeting = stringResource(R.string.home_greeting, firstName)
+    val greeting = if (firstName.isNotBlank()) {
+        stringResource(R.string.home_greeting, firstName)
+    } else {
+        stringResource(R.string.home_greeting_guest)
+    }
 
     Box(
         modifier = modifier.fillMaxSize()
@@ -83,63 +87,62 @@ fun HomeScreen(
                 1f to Palette.darkBlack
             )
         )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(AppSpacing.p24),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.Bottom)
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        append(greeting)
+                        if (firstName.isNotBlank()) {
+                            val start = greeting.lastIndexOf(firstName)
+                            addStyle(
+                                style = SpanStyle(color = Palette.primaryLight),
+                                start = start,
+                                end = start + firstName.length
+                            )
+                        }
+                    },
+                    color = Palette.white,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = AppTextSizes.t20
+                )
+                Text(
+                    text = stringResource(R.string.home_question),
+                    color = Palette.white,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = AppTextSizes.t20
+                )
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                maxItemsInEachRow = 3,
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
+            ) {
+                buttons.forEach { [icon, title, action] ->
+                    ScreenButton(
+                        icon = icon,
+                        title = title,
+                        onClick = action,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                repeat((3 - buttons.size % 3) % 3) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
         if (isLoading) {
             LoadingOverlay(
                 message = stringResource(R.string.loading)
             )
-        }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(AppSpacing.p24),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12, Alignment.Bottom)
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
-        ) {
-            Text(
-                text = buildAnnotatedString {
-                    append(greeting)
-                    if (firstName.isNotBlank()) {
-                        val start = greeting.lastIndexOf(firstName)
-                        addStyle(
-                            style = SpanStyle(color = Palette.primaryLight),
-                            start = start,
-                            end = start + firstName.length
-                        )
-                    }
-                },
-                color = Palette.white,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = AppTextSizes.t20
-            )
-            Text(
-                text = stringResource(R.string.home_question),
-                color = Palette.white,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = AppTextSizes.t20
-            )
-        }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            maxItemsInEachRow = 3,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
-            verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
-        ) {
-            buttons.forEach { [icon, title, action] ->
-                ScreenButton(
-                    icon = icon,
-                    title = title,
-                    onClick = action,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            repeat((3 - buttons.size % 3) % 3) {
-                Spacer(modifier = Modifier.weight(1f))
-            }
         }
     }
 }
