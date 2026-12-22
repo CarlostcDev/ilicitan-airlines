@@ -43,7 +43,7 @@
 
     <string name="email_verification_title">Verifica tu correo electrónico</string>
     <string name="email_verification_description">Introduce el código de 6 dígitos que hemos enviado a %1$s.</string>
-    <string name="verify_email">Verificar correo electrónico</string>
+    <string name="verify_email">Verificar</string>
     <string name="resend_verification_code">Reenviar código</string>
     <string name="resend_verification_code_in">Reenviar código en %1$ds</string>
     <string name="cancel_verification">Cancelar verificación</string>

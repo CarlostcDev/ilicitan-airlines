@@ -21,12 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
@@ -61,12 +64,14 @@ fun EmailVerificationDialog(
         },
         properties = DialogProperties(
             dismissOnBackPress = !isLoading,
-            dismissOnClickOutside = false
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false
         )
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(AppSpacing.p20)
                 .background(Palette.white, AppShapes.b20)
                 .verticalScroll(rememberScrollState())
                 .padding(AppSpacing.p20),
@@ -103,24 +108,40 @@ fun EmailVerificationDialog(
                 onClick = onConfirm,
                 enabled = !isLoading
             )
-            if (remainingSeconds > 0) {
-                Text(
-                    text = stringResource(R.string.resend_verification_code_in, remainingSeconds),
-                    fontSize = AppTextSizes.t12,
-                    color = Palette.darkGray
-                )
-            } else if (!isLoading) {
-                AppTextButton(
-                    text = stringResource(R.string.resend_verification_code),
-                    onClick = onResend
-                )
-            }
+            Separator()
+            AppButton(
+                label = if (remainingSeconds > 0) {
+                    stringResource(R.string.resend_verification_code_in, remainingSeconds)
+                } else {
+                    stringResource(R.string.resend_verification_code)
+                },
+                onClick = onResend,
+                buttonType = AppButtonType.SECONDARY,
+                enabled = remainingSeconds == 0L && !isLoading
+            )
             if (!isLoading) {
-                AppTextButton(
-                    text = stringResource(R.string.cancel_verification),
-                    onClick = onDismiss
+                AppButton(
+                    label = stringResource(R.string.cancel_verification),
+                    onClick = onDismiss,
+                    buttonBackground = Palette.error
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun EmailVerificationDialogPreview() {
+    IlicitanAirlinesTheme {
+        EmailVerificationDialog(
+            email = "user@example.com",
+            code = remember { TextFieldState("123") },
+            resendAvailableAt = SystemClock.elapsedRealtime() + 60_000L,
+            isLoading = false,
+            onConfirm = {},
+            onResend = {},
+            onDismiss = {}
+        )
     }
 }
