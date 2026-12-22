@@ -1,37 +1,33 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -40,9 +36,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
+import com.carlostcdev.ilicitanairlines.ui.components.AnimatedWallpaper
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -51,77 +49,31 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun HomeScreen(
     user: UserAccountResponse?,
     isLogged: Boolean,
-    onNavigateToRegister: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val wallpapers = stringArrayResource(R.array.home_wallpapers)
-    var wallpaperIndex by remember { mutableIntStateOf(wallpapers.indices.random()) }
     var isLoading by remember { mutableStateOf(true) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1.minutes)
-            wallpaperIndex = (wallpaperIndex + 1) % wallpapers.size
-        }
-    }
-
-    if (isLoading) {
-        LoadingOverlay(
-            message = stringResource(R.string.loading)
-        )
-    }
 
     Box(
         modifier = modifier.fillMaxSize()
     ) {
-        AnimatedContent(
-            targetState = wallpaperIndex,
-            modifier = Modifier
-                .matchParentSize()
-                .clipToBounds(),
-            transitionSpec = {
-                slideInHorizontally(
-                    animationSpec = tween(1000),
-                    initialOffsetX = { it }
-                ) togetherWith slideOutHorizontally(
-                    animationSpec = tween(1000),
-                    targetOffsetX = { -it }
-                )
-            },
-            label = "WallpaperTransition"
-        ) { index ->
-            AsyncImage(
-                model = wallpapers[index],
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-                onSuccess = { isLoading = false },
-                onError = { isLoading = false }
+        AnimatedWallpaper(
+            wallpapers = stringArrayResource(R.array.home_wallpapers).toList(),
+            modifier = Modifier.matchParentSize(),
+            onLoadFinished = { isLoading = false },
+            gradient = Brush.verticalGradient(
+                0f to Palette.transparentGreen,
+                1f to Palette.darkBlack
             )
-        }
-
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Palette.transparentGreen,
-                        1f to Palette.darkBlack
-                    )
-                )
         )
-
         Row(
             modifier = Modifier
                 .statusBarsPadding()
@@ -145,7 +97,6 @@ fun HomeScreen(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.matchParentSize()
                     )
-
                     if (isLogged && !user?.profilePhotoUrl.isNullOrBlank()) {
                         AsyncImage(
                             model = user.profilePhotoUrl,
@@ -158,18 +109,36 @@ fun HomeScreen(
                 DropdownMenu(
                     expanded = expanded && isLogged,
                     onDismissRequest = { expanded = false },
+                    modifier = Modifier.widthIn(min = 248.dp, max = 280.dp),
                     containerColor = Palette.white,
-                    shape = AppShapes.b5
+                    shape = AppShapes.b20,
+                    shadowElevation = AppDimensions.shadow,
+                    tonalElevation = AppSpacing.p0
                 ) {
                     user?.let {
                         Column(
-                            modifier = Modifier.padding(horizontal = AppSpacing.p8)
-                        ) {
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = AppSpacing.p8)
+                                .background(
+                                    color = Palette.lightGray,
+                                    shape = RoundedCornerShape(
+                                        topStart = 16.dp,
+                                        topEnd = 16.dp,
+                                        bottomStart = 5.dp,
+                                        bottomEnd = 5.dp
+                                    )
+                                )
+                                .padding(AppSpacing.p12),
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                        ){
                             Text(
                                 text = "${it.firstName} ${it.lastName}",
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = AppTextSizes.t16,
-                                color = Palette.black
+                                color = Palette.black,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             Text(
                                 text = it.email,
@@ -179,56 +148,44 @@ fun HomeScreen(
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Separator()
                     }
-                    DropdownMenuItem(
-                        text = { Text("Mi perfil") },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_user),
-                                contentDescription = null,
-                                tint = Palette.primary,
-                                modifier = Modifier.size(AppDimensions.ic24)
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                            onProfile()
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Mis reservas") },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_aircraft),
-                                contentDescription = null,
-                                tint = Palette.primary,
-                                modifier = Modifier.size(AppDimensions.ic24)
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                        }
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Configuración") },
-                        leadingIcon = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_settings),
-                                contentDescription = null,
-                                tint = Palette.primary,
-                                modifier = Modifier.size(AppDimensions.ic24)
-                            )
-                        },
-                        onClick = {
-                            expanded = false
-                        }
-                    )
+
+                    listOf(
+                        Triple(stringResource(R.string.my_profile), R.drawable.ic_user, onProfile),
+                        Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft) {},
+                        Triple(stringResource(R.string.settings), R.drawable.ic_settings) {}
+                    ).forEach { [label, icon, action] ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = label,
+                                    fontSize = AppTextSizes.t14,
+                                    fontWeight = FontWeight.Medium,
+                                    color = Palette.dark
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    painter = painterResource(icon),
+                                    contentDescription = null,
+                                    tint = Palette.primary,
+                                    modifier = Modifier.size(AppDimensions.ic24)
+                                )
+                            },
+                            contentPadding = PaddingValues(horizontal = AppSpacing.p16),
+                            onClick = {
+                                expanded = false
+                                action()
+                            }
+                        )
+                    }
                     Separator()
                     DropdownMenuItem(
                         text = {
                             Text(
-                                text = "Cerrar sesión",
+                                text = stringResource(R.string.logout),
+                                fontSize = AppTextSizes.t14,
+                                fontWeight = FontWeight.Medium,
                                 color = Palette.error
                             )
                         },
@@ -240,14 +197,19 @@ fun HomeScreen(
                                 modifier = Modifier.size(AppDimensions.ic24)
                             )
                         },
+                        contentPadding = PaddingValues(horizontal = AppSpacing.p16),
                         onClick = {
                             expanded = false
                             onLogout()
-                        },
-                        modifier = Modifier.height(AppDimensions.s30)
+                        }
                     )
                 }
             }
+        }
+        if (isLoading) {
+            LoadingOverlay(
+                message = stringResource(R.string.loading)
+            )
         }
     }
 }
@@ -259,7 +221,6 @@ private fun HomeScreenPreview() {
         HomeScreen(
             user = null,
             isLogged = false,
-            onNavigateToRegister = {},
             onNavigateToLogin = {},
             onProfile = {},
             onLogout = {}

@@ -2,7 +2,9 @@
     <string name="login">Iniciar sesión</string>
     <string name="register">Registrarse</string>
     <string name="logging_in">Iniciando sesión…</string>
+    <string name="logout">Cerrar sesión</string>
     <string name="or">o</string>
+    <string name="login_google">Iniciar sesión con Google</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
 
     <string name="email_adress">Correo electrónico</string>
@@ -11,8 +13,6 @@
     <string name="enter_password">Indica la contraseña</string>
     <string name="show_password">Mostrar contraseña</string>
     <string name="hide_password">Ocultar contraseña</string>
-
-    <string name="login_google">Iniciar sesión con Google</string>
 
     <string name="google_link_title">Vincular cuenta de Google</string>
     <string name="google_link_description">Ya existe una cuenta asociada a este correo electrónico. Introduce tu contraseña de Ilicitan Airlines para vincularla con Google.</string>

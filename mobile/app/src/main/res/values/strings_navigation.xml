@@ -4,6 +4,9 @@
     <string name="reservations">Reservas</string>
     <string name="profile">Perfil</string>
     <string name="more">Más</string>
+    <string name="settings">Configuración</string>
+    <string name="my_reservations">Mis reservas</string>
+    <string name="my_profile">Mi perfil</string>
 
     <string name="section_title">De %1$s a %2$s</string>
     <string name="travel_resume">Resumen</string>
