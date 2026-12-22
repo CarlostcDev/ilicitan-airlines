@@ -1,32 +1,46 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.enums.TextFieldIconPosition
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -60,13 +74,17 @@ fun CountryPicker(
     }
 
     val selectedCountry = countries.firstOrNull { it.first == countryCode }?.second
+    val isActive = expanded || selectedCountry != null
 
     Surface(
         modifier = modifier.fillMaxWidth(),
         onClick = { expanded = true },
         shape = AppShapes.b5,
-        color = if (selectedCountry != null) Palette.white else Palette.lightGray,
-        border = if (selectedCountry != null) BorderStroke(AppDimensions.bw1, Palette.primary) else null
+        color = if (isActive) Palette.white else Palette.lightGray,
+        border = if (isActive) BorderStroke(
+            if (expanded) AppDimensions.bw2 else AppDimensions.bw1,
+            Palette.primary
+        ) else null
     ) {
         Row(
             modifier = Modifier
@@ -77,69 +95,152 @@ fun CountryPicker(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    color = if (selectedCountry != null) Palette.primary else Palette.darkGray,
+                    color = if (isActive) Palette.primary else Palette.darkGray,
                     fontSize = if (selectedCountry != null) AppTextSizes.t14 else AppTextSizes.t16
                 )
                 selectedCountry?.let {
-                    Text(text = it, color = Palette.black)
+                    Text(
+                        text = it,
+                        color = Palette.black,
+                        fontSize = AppTextSizes.t16
+                    )
                 }
             }
             Icon(
                 painter = painterResource(R.drawable.ic_drop_down),
                 contentDescription = null,
-                tint = Palette.primary
+                tint = if (isActive) Palette.primary else Palette.darkGray,
+                modifier = Modifier.size(AppDimensions.ic24)
             )
         }
     }
 
     if (expanded) {
-        val query = remember { TextFieldState() }
-        val filteredCountries = countries.filter { [code, name] ->
-            name.contains(query.text.toString().trim(), ignoreCase = true) ||
-                    code.equals(query.text.toString().trim(), ignoreCase = true)
+        val searchState = rememberTextFieldState()
+        val query = searchState.text.toString().trim()
+
+        val filteredCountries = remember(countries, query) {
+            countries.filter { [code, name] ->
+                name.contains(query, ignoreCase = true) ||
+                        code.equals(query, ignoreCase = true)
+            }
         }
 
-        Dialog(onDismissRequest = { expanded = false }) {
-            Surface(
-                shape = AppShapes.b10,
-                color = Palette.white
+        Dialog(
+            onDismissRequest = { expanded = false },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+            SideEffect { window?.setDimAmount(0f) }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Palette.transparentBlack)
             ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.75f)
-                        .padding(AppSpacing.p16),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                        .fillMaxSize()
+                        .safeDrawingPadding()
+                        .clip(RoundedCornerShape(topStart = AppSpacing.p24, topEnd = AppSpacing.p24))
+                        .background(Palette.white)
+                        .padding(horizontal = AppSpacing.p12)
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p10),
+                        modifier = Modifier.padding(vertical = AppSpacing.p8)
+                    ) {
+                        IconButton(onClick = { expanded = false }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.close),
+                                tint = Palette.dark,
+                                modifier = Modifier.size(AppDimensions.ic24)
+                            )
+                        }
+                        Text(
+                            text = title,
+                            fontSize = AppTextSizes.t20,
+                            fontWeight = FontWeight.Medium,
+                            color = Palette.secondaryBlack
+                        )
+                    }
+
                     TextField(
-                        state = query,
-                        placeholder = stringResource(R.string.search_country),
+                        state = searchState,
+                        title = stringResource(R.string.search_country),
+                        placeholder = stringResource(R.string.search_country_placeholder),
                         icon = R.drawable.ic_search,
-                        iconPosition = TextFieldIconPosition.LEFT
+                        iconPosition = TextFieldIconPosition.LEFT,
+                        action = KeyboardOptions(imeAction = ImeAction.Search)
                     )
 
-                    LazyColumn(modifier = Modifier.weight(1f)) {
-                        items(filteredCountries) { [code, name] ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onCountrySelected(code)
-                                        expanded = false
-                                    }
-                                    .padding(AppSpacing.p12),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = name,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Text(
-                                    text = code,
-                                    color = Palette.primary,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                    if (filteredCountries.isEmpty()) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.list_empty,
+                                    stringResource(R.string.countries)
+                                ),
+                                color = Palette.darkGray
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            itemsIndexed(
+                                items = filteredCountries,
+                                key = { _, country -> country.first }
+                            ) { index, country ->
+                                val [code, name] = country
+                                val selected = code == countryCode
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = AppDimensions.s56)
+                                        .clip(AppShapes.b5)
+                                        .background(if (selected) Palette.lightGray else Palette.white)
+                                        .selectable(
+                                            selected = selected,
+                                            onClick = {
+                                                onCountrySelected(code)
+                                                expanded = false
+                                            }
+                                        )
+                                        .padding(AppSpacing.p12),
+                                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = name,
+                                        color = Palette.black,
+                                        fontSize = AppTextSizes.t16,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Text(
+                                        text = code,
+                                        color = Palette.primary,
+                                        fontSize = AppTextSizes.t16,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+
+                                if (index != filteredCountries.lastIndex) {
+                                    HorizontalDivider(
+                                        color = Palette.silverGray,
+                                        thickness = AppDimensions.bw1
+                                    )
+                                }
                             }
                         }
                     }

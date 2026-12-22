@@ -15,6 +15,8 @@
     <string name="gender_female">Femenino</string>
     <string name="gender_unspecified">Sin especificar</string>
     <string name="search_country">Busca un país</string>
+    <string name="search_country_placeholder">Ej. España o ES</string>
+    <string name="countries">países</string>
 
     <string name="identity_document">Documento de identidad</string>
     <string name="select_saved_document">Seleccionar documento guardado</string>

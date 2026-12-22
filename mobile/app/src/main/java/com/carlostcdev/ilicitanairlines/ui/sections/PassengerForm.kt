@@ -20,6 +20,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
+import com.carlostcdev.ilicitanairlines.ui.components.DropdownField
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
@@ -43,7 +44,6 @@ fun PassengerForm(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var genderExpanded by remember { mutableStateOf(false) }
 
     val genders = mapOf(
         "MALE" to stringResource(R.string.gender_male),
@@ -111,37 +111,27 @@ fun PassengerForm(
             onDateSelected = onChangeBirthDate,
             errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty()
         )
+
         CountryPicker(
             countryCode = state.nationalityCountry,
             onCountrySelected = onChangeNationality
         )
+
         state.errors.nationalityCountry?.let {
             Text(
                 text = stringResource(it),
                 color = Palette.error
             )
         }
-        Box {
-            AppButton(
-                label = "${stringResource(R.string.gender)}: ${genders[state.gender].orEmpty()}",
-                buttonType = AppButtonType.SECONDARY,
-                onClick = { genderExpanded = true }
-            )
-            DropdownMenu(
-                expanded = genderExpanded,
-                onDismissRequest = { genderExpanded = false }
-            ) {
-                genders.forEach { [gender, label] ->
-                    DropdownMenuItem(
-                        text = { Text(label) },
-                        onClick = {
-                            genderExpanded = false
-                            onChangeGender(gender)
-                        }
-                    )
-                }
-            }
-        }
+
+        DropdownField(
+            title = stringResource(R.string.gender),
+            options = genders,
+            selectedOption = state.gender,
+            onOptionSelected = onChangeGender,
+            errorMsg = state.errors.gender?.let { stringResource(it) }.orEmpty()
+        )
+
         Separator()
         documentContent()
     }

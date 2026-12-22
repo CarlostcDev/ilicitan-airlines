@@ -37,14 +37,11 @@ class PassengersViewModel @Inject constructor(
 
     fun loadPassengers(isLogged: Boolean) {
         loadPassengersJob?.cancel()
-
         if (!isLogged) {
             _uiState.update { it.copy(savedPassengersStatus = RequestStatus.Idle) }
             return
         }
-
         _uiState.update { it.copy(savedPassengersStatus = RequestStatus.Loading) }
-
         loadPassengersJob = viewModelScope.launch {
             val result: RequestStatus<List<UserPassengerResponse>> = try {
                 RequestStatus.Success(userAccountRepository.getPassengers())
@@ -55,7 +52,6 @@ class PassengersViewModel @Inject constructor(
             } catch (_: SerializationException) {
                 RequestStatus.Error
             }
-
             ensureActive()
             _uiState.update { it.copy(savedPassengersStatus = result) }
         }
@@ -86,14 +82,7 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun onChangeGender(index: Int, gender: String) {
-        _uiState.update { state ->
-            state.copy(
-                forms = state.forms.mapIndexed { position, form ->
-                    if (position == index) form.copy(gender = gender)
-                    else form
-                }
-            )
-        }
+        updateForm(index) { it.copy(gender = gender) }
     }
 
     fun clearPassenger(index: Int) {
@@ -102,33 +91,19 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun onChangeBirthDate(index: Int, date: LocalDate?) {
-        _uiState.update { state ->
-            state.copy(
-                forms = state.forms.mapIndexed { position, form ->
-                    if (position == index) form.copy(birthDate = date)
-                    else form
-                }
-            )
-        }
+        updateForm(index) { it.copy(birthDate = date) }
     }
 
     fun onChangeNationality(index: Int, countryCode: String) {
-        _uiState.update { state ->
-            state.copy(
-                forms = state.forms.mapIndexed { position, form ->
-                    if (position == index) form.copy(nationalityCountry = countryCode)
-                    else form
-                }
-            )
-        }
+        updateForm(index) { it.copy(nationalityCountry = countryCode) }
     }
 
     private fun updateForm(index: Int, transform: (PassengerFormState) -> PassengerFormState) {
         _uiState.update { state ->
+            val form = state.forms.getOrNull(index) ?: return@update state
             state.copy(
-                forms = state.forms.mapIndexed { position, form ->
-                    if (position == index) transform(form)
-                    else form
+                forms = state.forms.toMutableList().apply {
+                    this[index] = transform(form)
                 }
             )
         }
@@ -136,16 +111,13 @@ class PassengersViewModel @Inject constructor(
 
     fun loadSavedDocuments(index: Int) {
         val passengerId = _uiState.value.forms.getOrNull(index)?.savedPassengerId ?: return
-
         documentJobs.remove(index)?.cancel()
-
         updateForm(index) {
             it.copy(
                 savedDocumentsStatus = RequestStatus.Loading,
                 documentDetailsStatus = RequestStatus.Idle
             )
         }
-
         documentJobs[index] = viewModelScope.launch {
             val result: RequestStatus<List<UserPassengerDocumentResponse>> = try {
                 RequestStatus.Success(userAccountRepository.getDocuments(passengerId))
@@ -156,9 +128,7 @@ class PassengersViewModel @Inject constructor(
             } catch (_: SerializationException) {
                 RequestStatus.Error
             }
-
             ensureActive()
-
             updateForm(index) {
                 if (it.savedPassengerId == passengerId) {
                     it.copy(savedDocumentsStatus = result)
@@ -171,17 +141,13 @@ class PassengersViewModel @Inject constructor(
         val form = _uiState.value.forms.getOrNull(index) ?: return
         val passengerId = form.savedPassengerId ?: return
         if (form.savedDocuments.none { it.id == documentId }) return
-
         documentJobs.remove(index)?.cancel()
-
         updateForm(index) {
             it.copy(documentDetailsStatus = RequestStatus.Loading)
         }
-
         documentJobs[index] = viewModelScope.launch {
             val result: RequestStatus<PassengerDocumentFormState> = try {
                 val document = userAccountRepository.getDocument(passengerId, documentId)
-
                 RequestStatus.Success(
                     PassengerDocumentFormState(
                         documentType = document.documentType,
@@ -199,9 +165,7 @@ class PassengersViewModel @Inject constructor(
             } catch (_: DateTimeParseException) {
                 RequestStatus.Error
             }
-
             ensureActive()
-
             updateForm(index) {
                 if (it.savedPassengerId != passengerId) it
                 else if (result is RequestStatus.Success) {
@@ -225,10 +189,8 @@ class PassengersViewModel @Inject constructor(
 
     fun confirmPassengers(expectedCount: Int, travelEndDate: LocalDate): List<BookingPassenger>? {
         val forms = _uiState.value.forms
-
         if (forms.size != expectedCount || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
-
         val documentKeys = forms.map {
             Triple(
                 it.document.issuingCountry,
@@ -236,22 +198,17 @@ class PassengersViewModel @Inject constructor(
                 it.document.documentNumber.text.toString().trim().uppercase(Locale.ROOT)
             )
         }
-
         val validatedForms = forms.mapIndexed { index, form ->
             val errors = PassengerValidator.validate(form, travelEndDate)
             val duplicated = documentKeys.count { it == documentKeys[index] } > 1
-
             form.copy(
                 errors = if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
                     errors.copy(documentNumber = R.string.error_document_duplicated)
                 } else errors
             )
         }
-
         _uiState.update { it.copy(forms = validatedForms) }
-
         if (validatedForms.any { !it.errors.isValid }) return null
-
         return validatedForms.mapIndexed { index, form ->
             BookingPassenger(
                 passengerNumber = index + 1,

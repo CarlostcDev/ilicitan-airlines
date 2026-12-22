@@ -21,6 +21,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
+import com.carlostcdev.ilicitanairlines.ui.components.DropdownField
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
@@ -39,7 +40,6 @@ fun PassengerDocumentForm(
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var typeExpanded by remember { mutableStateOf(false) }
 
     val document = state.document
     val errors = state.errors
@@ -114,38 +114,15 @@ fun PassengerDocumentForm(
                 )
             }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
-            ) {
-                Box {
-                    AppButton(
-                        label = types[document.documentType] ?: stringResource(R.string.select_document_type),
-                        buttonType = AppButtonType.SECONDARY,
-                        onClick = { typeExpanded = true }
-                    )
-                    DropdownMenu(
-                        expanded = typeExpanded,
-                        onDismissRequest = { typeExpanded = false }
-                    ) {
-                        types.forEach { [type, label] ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    typeExpanded = false
-                                    onChangeDocument(document.copy(documentType = type))
-                                }
-                            )
-                        }
-                    }
-                }
-                errors.documentType?.let {
-                    Text(
-                        text = stringResource(it),
-                        color = Palette.error,
-                        fontSize = AppTextSizes.t12
-                    )
-                }
-            }
+            DropdownField(
+                title = stringResource(R.string.select_document_type),
+                options = types,
+                selectedOption = document.documentType,
+                onOptionSelected = {
+                    onChangeDocument(document.copy(documentType = it))
+                },
+                errorMsg = errors.documentType?.let { stringResource(it) }.orEmpty()
+            )
 
             TextField(
                 state = document.documentNumber,

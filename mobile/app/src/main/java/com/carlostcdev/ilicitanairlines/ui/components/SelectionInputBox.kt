@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -28,13 +29,14 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun SingleDateInputBox(
+fun SelectionInputBox(
     title: String,
     text: String,
     placeholder: String,
     errorMsg: String,
     isActive: Boolean,
     onClick: () -> Unit,
+    @DrawableRes icon: Int,
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -78,9 +80,7 @@ fun SingleDateInputBox(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f)
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title.ifBlank { placeholder },
                         color = contentColor,
@@ -97,7 +97,7 @@ fun SingleDateInputBox(
                     }
                 }
                 Icon(
-                    painter = painterResource(R.drawable.ic_calendar),
+                    painter = painterResource(icon),
                     contentDescription = null,
                     tint = contentColor,
                     modifier = Modifier.size(AppDimensions.ic24)
@@ -112,4 +112,26 @@ fun SingleDateInputBox(
             )
         }
     }
+}
+
+@Composable
+fun SingleDateInputBox(
+    title: String,
+    text: String,
+    placeholder: String,
+    errorMsg: String,
+    isActive: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SelectionInputBox(
+        title = title,
+        text = text,
+        placeholder = placeholder,
+        errorMsg = errorMsg,
+        isActive = isActive,
+        onClick = onClick,
+        icon = R.drawable.ic_calendar,
+        modifier = modifier
+    )
 }
