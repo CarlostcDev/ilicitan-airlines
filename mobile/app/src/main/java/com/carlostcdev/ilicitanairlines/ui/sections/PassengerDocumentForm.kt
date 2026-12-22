@@ -42,6 +42,7 @@ fun PassengerDocumentForm(
     var typeExpanded by remember { mutableStateOf(false) }
 
     val document = state.document
+    val errors = state.errors
     val types = mapOf(
         "PASSPORT" to stringResource(R.string.passport),
         "ID_CARD" to stringResource(R.string.id_card),
@@ -113,44 +114,68 @@ fun PassengerDocumentForm(
                 )
             }
 
-            Box {
-                AppButton(
-                    label = types[document.documentType] ?: stringResource(R.string.select_document_type),
-                    buttonType = AppButtonType.SECONDARY,
-                    onClick = { typeExpanded = true }
-                )
-                DropdownMenu(
-                    expanded = typeExpanded,
-                    onDismissRequest = { typeExpanded = false }
-                ) {
-                    types.forEach { [type, label] ->
-                        DropdownMenuItem(
-                            text = { Text(label) },
-                            onClick = {
-                                typeExpanded = false
-                                onChangeDocument(document.copy(documentType = type))
-                            }
-                        )
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+            ) {
+                Box {
+                    AppButton(
+                        label = types[document.documentType] ?: stringResource(R.string.select_document_type),
+                        buttonType = AppButtonType.SECONDARY,
+                        onClick = { typeExpanded = true }
+                    )
+                    DropdownMenu(
+                        expanded = typeExpanded,
+                        onDismissRequest = { typeExpanded = false }
+                    ) {
+                        types.forEach { [type, label] ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    typeExpanded = false
+                                    onChangeDocument(document.copy(documentType = type))
+                                }
+                            )
+                        }
                     }
+                }
+                errors.documentType?.let {
+                    Text(
+                        text = stringResource(it),
+                        color = Palette.error,
+                        fontSize = AppTextSizes.t12
+                    )
                 }
             }
 
             TextField(
                 state = document.documentNumber,
                 title = stringResource(R.string.document_number),
-                placeholder = stringResource(R.string.document_number)
+                placeholder = stringResource(R.string.document_number),
+                errorMsg = errors.documentNumber?.let { stringResource(it) }.orEmpty()
             )
 
-            CountryPicker(
-                countryCode = document.issuingCountry,
-                title = stringResource(R.string.issuing_country),
-                onCountrySelected = {
-                    onChangeDocument(document.copy(issuingCountry = it))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+            ) {
+                CountryPicker(
+                    countryCode = document.issuingCountry,
+                    title = stringResource(R.string.issuing_country),
+                    onCountrySelected = {
+                        onChangeDocument(document.copy(issuingCountry = it))
+                    }
+                )
+                errors.issuingCountry?.let {
+                    Text(
+                        text = stringResource(it),
+                        color = Palette.error,
+                        fontSize = AppTextSizes.t12
+                    )
                 }
-            )
+            }
 
             DocumentExpiryDatePicker(
                 date = document.documentExpiryDate,
+                errorMsg = errors.documentExpiryDate?.let { stringResource(it) }.orEmpty(),
                 onDateSelected = {
                     onChangeDocument(document.copy(documentExpiryDate = it))
                 }

@@ -1,20 +1,10 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.carlostcdev.ilicitanairlines.R
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import androidx.compose.material3.DatePicker as MaterialDatePicker
 
 @Composable
 fun DocumentExpiryDatePicker(
@@ -23,47 +13,12 @@ fun DocumentExpiryDatePicker(
     modifier: Modifier = Modifier,
     errorMsg: String = ""
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val formatter = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
-
-    SingleDateInputBox(
+    SingleDatePicker(
         title = stringResource(R.string.document_expiry_date),
-        text = date?.format(formatter).orEmpty(),
-        placeholder = stringResource(R.string.document_expiry_date),
-        errorMsg = errorMsg,
-        isActive = expanded,
-        onClick = { expanded = true },
-        modifier = modifier
+        date = date,
+        maxDate = LocalDate.of(2100, 12, 31),
+        onDateSelected = onDateSelected,
+        modifier = modifier,
+        errorMsg = errorMsg
     )
-
-    if (expanded) {
-        val state = rememberDatePickerState(
-            initialSelectedDateMillis = date?.toEpochDay()?.times(86400000L),
-            yearRange = 1900..2100
-        )
-
-        DatePickerDialog(
-            onDismissRequest = { expanded = false },
-            confirmButton = {
-                TextButton(
-                    enabled = state.selectedDateMillis != null,
-                    onClick = {
-                        state.selectedDateMillis?.let {
-                            onDateSelected(LocalDate.ofEpochDay(Math.floorDiv(it, 86400000L)))
-                            expanded = false
-                        }
-                    }
-                ) {
-                    Text(stringResource(R.string.confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { expanded = false }) {
-                    Text(stringResource(R.string.close))
-                }
-            }
-        ) {
-            MaterialDatePicker(state = state)
-        }
-    }
 }
