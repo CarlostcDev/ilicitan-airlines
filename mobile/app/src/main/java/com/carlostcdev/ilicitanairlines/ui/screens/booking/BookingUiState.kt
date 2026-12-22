@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking
 
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
@@ -25,10 +26,16 @@ data class BookingUiState(
     val outboundRandomSeat: Boolean = false,
     val inboundRandomSeat: Boolean = false,
     val baggagesConfirmed: Boolean = false,
+    val confirmedPassengers: List<BookingPassenger> = emptyList(),
 ) {
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
     val isBookingCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null && passengers in 1..8 &&
             outboundFlight != null && baggagesConfirmed && outboundBaggages.any { it.included } && (outboundSeat != null || outboundRandomSeat) &&
             (!isRoundTrip || (inboundDate != null && inboundFlight != null && inboundBaggages.any { it.included } && (inboundSeat != null || inboundRandomSeat)))
+    val arePassengersConfirmed: Boolean get() = passengers > 0 && confirmedPassengers.size == passengers
+    val travelEndDate: LocalDate? get() = listOfNotNull(outboundDate, inboundDate,
+            outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
+            inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }
+        ).maxOrNull()
 }

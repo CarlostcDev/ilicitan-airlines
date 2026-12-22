@@ -26,6 +26,7 @@ import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.time.LocalDate
 
 @Composable
@@ -94,22 +95,32 @@ fun PassengerForm(
         TextField(
             state = state.firstName,
             title = stringResource(R.string.first_name),
-            placeholder = stringResource(R.string.first_name)
+            placeholder = stringResource(R.string.first_name),
+            errorMsg = state.errors.firstName?.let { stringResource(it) }.orEmpty()
         )
 
         TextField(
             state = state.lastName,
             title = stringResource(R.string.last_name),
-            placeholder = stringResource(R.string.last_name)
+            placeholder = stringResource(R.string.last_name),
+            errorMsg = state.errors.lastName?.let { stringResource(it) }.orEmpty()
         )
+
         BirthDatePicker(
             date = state.birthDate,
-            onDateSelected = onChangeBirthDate
+            onDateSelected = onChangeBirthDate,
+            errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty()
         )
         CountryPicker(
             countryCode = state.nationalityCountry,
             onCountrySelected = onChangeNationality
         )
+        state.errors.nationalityCountry?.let {
+            Text(
+                text = stringResource(it),
+                color = Palette.error
+            )
+        }
         Box {
             AppButton(
                 label = "${stringResource(R.string.gender)}: ${genders[state.gender].orEmpty()}",

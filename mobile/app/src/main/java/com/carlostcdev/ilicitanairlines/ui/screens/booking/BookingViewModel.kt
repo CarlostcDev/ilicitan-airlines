@@ -3,6 +3,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking
 import androidx.lifecycle.ViewModel
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
@@ -47,7 +48,8 @@ class BookingViewModel: ViewModel() {
                 outboundSeat = null,
                 inboundSeat = null,
                 outboundRandomSeat = false,
-                inboundRandomSeat = false
+                inboundRandomSeat = false,
+                confirmedPassengers = emptyList()
             )
         }
     }
@@ -73,6 +75,15 @@ class BookingViewModel: ViewModel() {
                 inboundSeat = if (it.isRoundTrip && !randomInbound) inbound else null,
                 outboundRandomSeat = randomOutbound,
                 inboundRandomSeat = it.isRoundTrip && randomInbound
+            )
+        }
+    }
+
+    fun setPassengers(passengers: List<BookingPassenger>) {
+        _uiState.update { state ->
+            require(passengers.size == state.passengers)
+            state.copy(
+                confirmedPassengers = passengers.toList()
             )
         }
     }

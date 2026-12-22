@@ -3,10 +3,13 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerDocumentResponse
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserAccountRepository
+import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.validation.PassengerValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -19,6 +22,7 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -216,6 +220,51 @@ class PassengersViewModel @Inject constructor(
         updateForm(index) {
             if (it.documentDetailsStatus == RequestStatus.Loading) it
             else it.copy(document = document)
+        }
+    }
+
+    fun confirmPassengers(expectedCount: Int, travelEndDate: LocalDate): List<BookingPassenger>? {
+        val forms = _uiState.value.forms
+
+        if (forms.size != expectedCount || forms.isEmpty()) return null
+        if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
+
+        val documentKeys = forms.map {
+            Triple(
+                it.document.issuingCountry,
+                it.document.documentType,
+                it.document.documentNumber.text.toString().trim().uppercase(Locale.ROOT)
+            )
+        }
+
+        val validatedForms = forms.mapIndexed { index, form ->
+            val errors = PassengerValidator.validate(form, travelEndDate)
+            val duplicated = documentKeys.count { it == documentKeys[index] } > 1
+
+            form.copy(
+                errors = if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
+                    errors.copy(documentNumber = R.string.error_document_duplicated)
+                } else errors
+            )
+        }
+
+        _uiState.update { it.copy(forms = validatedForms) }
+
+        if (validatedForms.any { !it.errors.isValid }) return null
+
+        return validatedForms.mapIndexed { index, form ->
+            BookingPassenger(
+                passengerNumber = index + 1,
+                firstName = form.firstName.text.toString().trim(),
+                lastName = form.lastName.text.toString().trim(),
+                birthDate = requireNotNull(form.birthDate),
+                gender = form.gender,
+                nationalityCountry = requireNotNull(form.nationalityCountry),
+                documentType = requireNotNull(form.document.documentType),
+                documentNumber = form.document.documentNumber.text.toString().trim(),
+                issuingCountry = requireNotNull(form.document.issuingCountry),
+                documentExpiryDate = requireNotNull(form.document.documentExpiryDate)
+            )
         }
     }
 }

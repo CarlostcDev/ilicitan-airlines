@@ -14,7 +14,8 @@ data class PassengerFormState(
     val nationalityCountry: String? = null,
     val document: PassengerDocumentFormState = PassengerDocumentFormState(),
     val savedDocumentsStatus: RequestStatus<List<UserPassengerDocumentResponse>> = RequestStatus.Idle,
-    val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle
+    val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle,
+    val errors: PassengerFormErrors = PassengerFormErrors()
 ) {
     val savedDocuments: List<UserPassengerDocumentResponse> get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
 }

@@ -15,4 +15,16 @@
 
     <string name="error_verification_code_invalid">Introduce un código de 6 dígitos.</string>
     <string name="error_registration_password_length">La contraseña debe tener entre 15 y 128 caracteres.</string>
+
+    <string name="error_birth_date_required">Selecciona la fecha de nacimiento.</string>
+    <string name="error_birth_date_invalid">Introduce una fecha de nacimiento válida.</string>
+    <string name="error_gender_invalid">Selecciona un sexo válido.</string>
+    <string name="error_nationality_required">Selecciona la nacionalidad.</string>
+    <string name="error_document_type_required">Selecciona el tipo de documento.</string>
+    <string name="error_document_number_required">Introduce el número de documento.</string>
+    <string name="error_document_number_invalid">Introduce un número de documento válido.</string>
+    <string name="error_document_duplicated">Este documento ya está asociado a otro pasajero de la reserva.</string>
+    <string name="error_issuing_country_required">Selecciona el país emisor.</string>
+    <string name="error_document_expiry_required">Selecciona la fecha de caducidad.</string>
+    <string name="error_document_expired">El documento debe estar vigente durante todo el viaje.</string>
 </resources>
