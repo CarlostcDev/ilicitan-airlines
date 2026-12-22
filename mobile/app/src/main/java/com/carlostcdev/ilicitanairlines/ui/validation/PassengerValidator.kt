@@ -24,6 +24,7 @@ object PassengerValidator {
                 else -> null
             },
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
+            gender = if (form.gender == null) R.string.error_gender_invalid else null,
             documentType = if (document.documentType == null) R.string.error_document_type_required else null,
             documentNumber = when {
                 documentNumber.isBlank() -> R.string.error_document_number_required

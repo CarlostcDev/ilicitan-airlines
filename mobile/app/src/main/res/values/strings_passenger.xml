@@ -4,7 +4,8 @@
     <string name="passengers_load_error">No se han podido cargar los pasajeros.</string>
 
     <string name="passenger_number">Pasajero %1$d</string>
-    <string name="select_saved_passenger">Seleccionar pasajero guardado</string>
+    <string name="personal_data">Datos personales</string>
+    <string name="select_saved_passenger">Usar pasajero guardado</string>
     <string name="clear_passenger_form">Vaciar formulario</string>
     <string name="birth_date">Fecha de nacimiento</string>
     <string name="birth_date_placeholder">AAAA-MM-DD</string>
@@ -19,7 +20,7 @@
     <string name="countries">países</string>
 
     <string name="identity_document">Documento de identidad</string>
-    <string name="select_saved_document">Seleccionar documento guardado</string>
+    <string name="select_saved_document">Usar documento guardado</string>
     <string name="select_document_type">Tipo de documento</string>
     <string name="passport">Pasaporte</string>
     <string name="id_card">Documento nacional de identidad</string>

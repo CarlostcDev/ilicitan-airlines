@@ -1,11 +1,20 @@
 package com.carlostcdev.ilicitanairlines.ui.sections
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
@@ -18,6 +27,8 @@ import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -36,80 +47,114 @@ fun PassengerForm(
     documentContent: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+        shape = AppShapes.b10,
+        color = Palette.white,
+        border = BorderStroke(AppDimensions.bw1, Palette.silverGray)
     ) {
-        Text(
-            text = stringResource(R.string.passenger_number, index + 1),
-            fontSize = AppTextSizes.t20,
-            fontWeight = FontWeight.SemiBold
-        )
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Palette.primary)
+                    .padding(AppSpacing.p12),
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_user),
+                    contentDescription = null,
+                    tint = Palette.white,
+                    modifier = Modifier.size(AppDimensions.ic24)
+                )
 
-        if (savedPassengers.isNotEmpty() || state.savedPassengerId != null) {
-            AppSelector(
-                title = stringResource(R.string.select_saved_passenger),
-                options = savedPassengers,
-                selectedOption = savedPassengers.firstOrNull { it.id == state.savedPassengerId },
-                optionLabel = { "${it.firstName} ${it.lastName}" },
-                onOptionSelected = onSelectPassenger,
-                footer = { onDismiss ->
-                    AppTextButton(
-                        text = stringResource(R.string.clear_passenger_form),
-                        color = Palette.error,
-                        fontSize = AppTextSizes.t14,
-                        onClick = {
-                            onClear()
-                            onDismiss()
+                Text(
+                    text = stringResource(R.string.passenger_number, index + 1),
+                    fontSize = AppTextSizes.t20,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Palette.white
+                )
+            }
+
+            Column(
+                modifier = Modifier.padding(AppSpacing.p12),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+            ) {
+                if (savedPassengers.isNotEmpty() || state.savedPassengerId != null) {
+                    AppSelector(
+                        title = stringResource(R.string.select_saved_passenger),
+                        options = savedPassengers,
+                        selectedOption = savedPassengers.firstOrNull { it.id == state.savedPassengerId },
+                        optionLabel = { "${it.firstName} ${it.lastName}" },
+                        onOptionSelected = onSelectPassenger,
+                        actionIcon = R.drawable.ic_user,
+                        footer = { onDismiss ->
+                            AppTextButton(
+                                text = stringResource(R.string.clear_passenger_form),
+                                color = Palette.error,
+                                fontSize = AppTextSizes.t14,
+                                onClick = {
+                                    onClear()
+                                    onDismiss()
+                                }
+                            )
                         }
                     )
                 }
-            )
-        }
 
-        TextField(
-            state = state.firstName,
-            title = stringResource(R.string.first_name),
-            placeholder = stringResource(R.string.first_name),
-            errorMsg = state.errors.firstName?.let { stringResource(it) }.orEmpty()
-        )
-
-        TextField(
-            state = state.lastName,
-            title = stringResource(R.string.last_name),
-            placeholder = stringResource(R.string.last_name),
-            errorMsg = state.errors.lastName?.let { stringResource(it) }.orEmpty()
-        )
-
-        BirthDatePicker(
-            date = state.birthDate,
-            onDateSelected = onChangeBirthDate,
-            errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty()
-        )
-
-        CountryPicker(
-            countryCode = state.nationalityCountry,
-            onCountrySelected = onChangeNationality,
-            errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
-        )
-
-        AppSelector(
-            title = stringResource(R.string.gender),
-            options = Gender.entries,
-            selectedOption = state.gender,
-            optionLabel = {
-                stringResource(
-                    when (it) {
-                        Gender.MALE -> R.string.gender_male
-                        Gender.FEMALE -> R.string.gender_female
-                        Gender.UNSPECIFIED -> R.string.gender_unspecified
-                    }
+                Text(
+                    text = stringResource(R.string.personal_data),
+                    fontSize = AppTextSizes.t18,
+                    fontWeight = FontWeight.SemiBold
                 )
-            },
-            onOptionSelected = onChangeGender
-        )
 
-        Separator()
-        documentContent()
+                TextField(
+                    state = state.firstName,
+                    title = stringResource(R.string.first_name),
+                    placeholder = stringResource(R.string.first_name),
+                    errorMsg = state.errors.firstName?.let { stringResource(it) }.orEmpty()
+                )
+
+                TextField(
+                    state = state.lastName,
+                    title = stringResource(R.string.last_name),
+                    placeholder = stringResource(R.string.last_name),
+                    errorMsg = state.errors.lastName?.let { stringResource(it) }.orEmpty()
+                )
+
+                BirthDatePicker(
+                    date = state.birthDate,
+                    onDateSelected = onChangeBirthDate,
+                    errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty()
+                )
+
+                CountryPicker(
+                    countryCode = state.nationalityCountry,
+                    onCountrySelected = onChangeNationality,
+                    errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
+                )
+
+                AppSelector(
+                    title = stringResource(R.string.gender),
+                    options = Gender.entries,
+                    selectedOption = state.gender,
+                    optionLabel = {
+                        stringResource(
+                            when (it) {
+                                Gender.MALE -> R.string.gender_male
+                                Gender.FEMALE -> R.string.gender_female
+                                Gender.UNSPECIFIED -> R.string.gender_unspecified
+                            }
+                        )
+                    },
+                    onOptionSelected = onChangeGender,
+                    errorMsg = state.errors.gender?.let { stringResource(it) }.orEmpty()
+                )
+
+                Separator()
+                documentContent()
+            }
+        }
     }
 }

@@ -21,7 +21,6 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.sections.PassengerDocumentForm
 import com.carlostcdev.ilicitanairlines.ui.sections.PassengerForm
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
@@ -99,10 +98,6 @@ fun PassengersScreen(
                     )
                 }
             )
-
-            if (index != state.forms.lastIndex) {
-                Separator()
-            }
         }
 
         item {

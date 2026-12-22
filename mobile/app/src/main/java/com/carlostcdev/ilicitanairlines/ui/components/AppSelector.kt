@@ -1,10 +1,12 @@
 package com.carlostcdev.ilicitanairlines.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -61,6 +65,7 @@ fun <T : Any> AppSelector(
     title: String = "",
     errorMsg: String = "",
     enabled: Boolean = true,
+    @DrawableRes actionIcon: Int? = null,
     footer: (@Composable (onDismiss: () -> Unit) -> Unit)? = null
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -78,35 +83,101 @@ fun <T : Any> AppSelector(
         }
     }
 
-    if (title.isNotBlank()) {
-        SelectionInputBox(
-            title = title,
-            text = selectedLabel,
-            placeholder = title,
-            errorMsg = errorMsg,
-            isActive = expanded,
-            onClick = { expanded = true },
-            icon = R.drawable.ic_drop_down,
-            modifier = modifier,
-            enabled = enabled
-        )
-    } else {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = modifier.clickable(enabled = enabled) { expanded = true }
-        ) {
-            Text(
+    when {
+        actionIcon != null -> {
+            Column(
+                modifier = modifier,
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+            ) {
+                FilledTonalButton(
+                    onClick = { expanded = true },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = AppShapes.b5,
+                    contentPadding = PaddingValues(AppSpacing.p12),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = Palette.dark,
+                        contentColor = Palette.primary,
+                        disabledContainerColor = Palette.lightGray,
+                        disabledContentColor = Palette.darkGray
+                    )
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(actionIcon),
+                            contentDescription = null,
+                            modifier = Modifier.size(AppDimensions.ic24)
+                        )
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = title.ifBlank { selectedLabel },
+                                fontSize = AppTextSizes.t14,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            if (title.isNotBlank() && selectedLabel.isNotBlank()) {
+                                Text(
+                                    text = selectedLabel,
+                                    fontSize = AppTextSizes.t14,
+                                    color = if (enabled) Palette.white else Palette.darkGray
+                                )
+                            }
+                        }
+
+                        Icon(
+                            painter = painterResource(R.drawable.ic_drop_down),
+                            contentDescription = null,
+                            modifier = Modifier.size(AppDimensions.ic24)
+                        )
+                    }
+                }
+
+                if (errorMsg.isNotBlank()) {
+                    Text(
+                        text = errorMsg,
+                        color = Palette.error,
+                        fontSize = AppTextSizes.t12
+                    )
+                }
+            }
+        }
+
+        title.isNotBlank() -> {
+            SelectionInputBox(
+                title = title,
                 text = selectedLabel,
-                fontSize = AppTextSizes.t14,
-                color = Palette.black
+                placeholder = title,
+                errorMsg = errorMsg,
+                isActive = expanded,
+                onClick = { expanded = true },
+                icon = R.drawable.ic_drop_down,
+                modifier = modifier,
+                enabled = enabled
             )
-            Icon(
-                painter = painterResource(R.drawable.ic_drop_down),
-                contentDescription = null,
-                tint = Palette.black,
-                modifier = Modifier.size(AppDimensions.ic18)
-            )
+        }
+
+        else -> {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = modifier.clickable(enabled = enabled) { expanded = true }
+            ) {
+                Text(
+                    text = selectedLabel,
+                    fontSize = AppTextSizes.t14,
+                    color = Palette.black
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_drop_down),
+                    contentDescription = null,
+                    tint = Palette.black,
+                    modifier = Modifier.size(AppDimensions.ic18)
+                )
+            }
         }
     }
 
@@ -216,6 +287,15 @@ private fun AppSelectorPreview() {
                 selectedOption = TravelType.ROUND_TRIP,
                 onOptionSelected = {},
                 optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+            )
+
+            AppSelector(
+                title = "Usar pasajero guardado",
+                options = listOf("Carlos Tormo", "Ana Garcia"),
+                selectedOption = "Carlos Tormo",
+                onOptionSelected = {},
+                optionLabel = { it },
+                actionIcon = R.drawable.ic_user
             )
         }
     }

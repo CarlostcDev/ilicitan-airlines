@@ -83,7 +83,8 @@ fun PassengerDocumentForm(
                     "${documentLabel(it.documentType)} · ${it.maskedDocumentNumber}"
                 },
                 onOptionSelected = { onSelectDocument(it.id) },
-                enabled = state.documentDetailsStatus != RequestStatus.Loading
+                enabled = state.documentDetailsStatus != RequestStatus.Loading,
+                actionIcon = R.drawable.ic_id_card
             )
         }
 

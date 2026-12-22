@@ -11,7 +11,7 @@ data class PassengerFormState(
     val firstName: TextFieldState = TextFieldState(),
     val lastName: TextFieldState = TextFieldState(),
     val birthDate: LocalDate? = null,
-    val gender: Gender = Gender.UNSPECIFIED,
+    val gender: Gender? = null,
     val nationalityCountry: String? = null,
     val document: PassengerDocumentFormState = PassengerDocumentFormState(),
     val savedDocumentId: Long? = null,

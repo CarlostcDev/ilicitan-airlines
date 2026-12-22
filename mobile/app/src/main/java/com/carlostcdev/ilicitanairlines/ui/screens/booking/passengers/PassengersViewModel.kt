@@ -148,7 +148,12 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun onChangeGender(index: Int, gender: Gender) {
-        updateForm(index) { it.copy(gender = gender) }
+        updateForm(index) {
+            it.copy(
+                gender = gender,
+                errors = it.errors.copy(gender = null)
+            )
+        }
     }
 
     fun clearPassenger(index: Int) {
@@ -288,7 +293,7 @@ class PassengersViewModel @Inject constructor(
                 firstName = form.firstName.text.toString().trim(),
                 lastName = form.lastName.text.toString().trim(),
                 birthDate = requireNotNull(form.birthDate),
-                gender = form.gender,
+                gender = requireNotNull(form.gender),
                 nationalityCountry = requireNotNull(form.nationalityCountry),
                 documentType = requireNotNull(form.document.documentType),
                 documentNumber = form.document.documentNumber.text.toString().trim(),
