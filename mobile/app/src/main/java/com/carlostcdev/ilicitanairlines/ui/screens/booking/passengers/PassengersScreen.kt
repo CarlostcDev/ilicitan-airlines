@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -25,6 +27,7 @@ import com.carlostcdev.ilicitanairlines.ui.sections.PassengerForm
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
@@ -39,6 +42,8 @@ fun PassengersScreen(
     viewModel: PassengersViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(isLogged, user?.id) {
         viewModel.loadPassengers(isLogged)
@@ -49,6 +54,7 @@ fun PassengersScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(AppSpacing.p12),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p20)
@@ -107,7 +113,19 @@ fun PassengersScreen(
                         state.forms.none { it.documentDetailsStatus == RequestStatus.Loading },
                 onClick = {
                     travelEndDate?.let { date ->
-                        viewModel.confirmPassengers(passengerCount, date)?.let(onConfirm)
+                        val passengers = viewModel.confirmPassengers(passengerCount, date)
+
+                        if (passengers != null) {
+                            onConfirm(passengers)
+                        } else {
+                            val invalidIndex = viewModel.uiState.value.forms.indexOfFirst { !it.errors.isValid }
+
+                            if (invalidIndex >= 0) {
+                                scope.launch {
+                                    listState.animateScrollToItem(invalidIndex + if (isLogged) 1 else 0)
+                                }
+                            }
+                        }
                     }
                 }
             )
