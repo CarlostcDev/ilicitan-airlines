@@ -34,4 +34,17 @@ object AuthValidator {
 
     @StringRes
     fun validateAccept(accepted: Boolean): Int? = if (!accepted) R.string.error_accept_unchecked else null
+
+    @StringRes
+    fun validateVerificationCode(code: String): Int? = when {
+        !code.matches(Regex("[0-9]{6}")) -> R.string.error_verification_code_invalid
+        else -> null
+    }
+
+    @StringRes
+    fun validateRegistrationPassword(password: String): Int? = when {
+        password.isEmpty() -> R.string.error_password_required
+        password.length !in 15..128 -> R.string.error_registration_password_length
+        else -> null
+    }
 }

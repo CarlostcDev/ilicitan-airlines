@@ -8,10 +8,12 @@ data class RegistrationUiState(
     val lastName: TextFieldState = TextFieldState(),
     val email: TextFieldState = TextFieldState(),
     val password: TextFieldState = TextFieldState(),
+    val verificationCode: TextFieldState = TextFieldState(),
     val accepted: Boolean = false,
     @StringRes val firstNameError: Int? = null,
     @StringRes val lastNameError: Int? = null,
     @StringRes val emailError: Int? = null,
     @StringRes val passwordError: Int? = null,
-    @StringRes val acceptError: Int? = null
+    @StringRes val acceptError: Int? = null,
+    @StringRes val verificationCodeError: Int? = null
 )
