@@ -1,4 +1,10 @@
 <resources>
     <string name="google_server_client_id" translatable="false">368788710794-cp7ktiha3r2um6utosiksdfbfbirb2n6.apps.googleusercontent.com</string>
     <string name="default_avatar_url" translatable="false">https://assets.ilicitan-airlines.com/avatars/default.webp</string>
+
+    <string-array name="home_wallpapers">
+        <item>https://assets.ilicitan-airlines.com/backgrounds/wallpapers/home-wallpaper-1.webp</item>
+        <item>https://assets.ilicitan-airlines.com/backgrounds/wallpapers/home-wallpaper-2.webp</item>
+        <item>https://assets.ilicitan-airlines.com/backgrounds/wallpapers/home-wallpaper-3.webp</item>
+    </string-array>
 </resources>
