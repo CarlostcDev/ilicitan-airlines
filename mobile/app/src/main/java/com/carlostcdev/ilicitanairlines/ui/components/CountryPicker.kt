@@ -47,6 +47,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.text.Collator
+import java.text.Normalizer
 import java.util.Locale
 
 @Composable
@@ -63,10 +64,12 @@ fun CountryPicker(
     val countries = remember(locale) {
         val collator = Collator.getInstance(locale)
         Locale.getISOCountries().map { code ->
-            code to Locale.Builder()
+            val name = Locale.Builder()
                 .setRegion(code)
                 .build()
                 .getDisplayCountry(locale)
+
+            Triple(code, name, normalizeCountrySearch(name))
         }.sortedWith { first, second ->
             collator.compare(first.second, second.second)
         }
@@ -87,11 +90,11 @@ fun CountryPicker(
 
     if (expanded) {
         val searchState = rememberTextFieldState()
-        val query = searchState.text.toString().trim()
+        val query = normalizeCountrySearch(searchState.text.toString())
 
         val filteredCountries = remember(countries, query) {
-            countries.filter { [code, name] ->
-                name.contains(query, ignoreCase = true) ||
+            countries.filter { [code, _, normalizedName] ->
+                normalizedName.contains(query) ||
                         code.equals(query, ignoreCase = true)
             }
         }
@@ -219,3 +222,11 @@ fun CountryPicker(
         }
     }
 }
+
+private val countrySearchMarks = Regex("\\p{M}+")
+
+private fun normalizeCountrySearch(value: String): String =
+    Normalizer.normalize(value, Normalizer.Form.NFD)
+        .replace(countrySearchMarks, "")
+        .lowercase(Locale.ROOT)
+        .trim()

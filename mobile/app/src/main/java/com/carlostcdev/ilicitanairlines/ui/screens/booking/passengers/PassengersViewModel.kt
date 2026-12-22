@@ -4,7 +4,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerDocumentResponse
+import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
+import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserAccountRepository
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
@@ -13,22 +14,25 @@ import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.validation.PassengerValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 import java.time.LocalDate
-import java.time.format.DateTimeParseException
 import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
 class PassengersViewModel @Inject constructor(
-    private val userAccountRepository: UserAccountRepository
+    private val userAccountRepository: UserAccountRepository,
+    private val sessionManager: SessionManager
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PassengersUiState())
     val uiState = _uiState.asStateFlow()
@@ -36,33 +40,68 @@ class PassengersViewModel @Inject constructor(
 
     private var loadPassengersJob: Job? = null
 
-    fun loadPassengers(isLogged: Boolean) {
-        loadPassengersJob?.cancel()
-        if (!isLogged) {
-            _uiState.update { it.copy(savedPassengersStatus = RequestStatus.Idle) }
-            return
+    private val currentSessionId: String?
+        get() = (sessionManager.session.value as? StoredSession.Authenticated)?.sessionId
+
+    private var observedSessionId = currentSessionId
+
+    init {
+        viewModelScope.launch {
+            sessionManager.session
+                .map { (it as? StoredSession.Authenticated)?.sessionId }
+                .distinctUntilChanged()
+                .collect { sessionId ->
+                    if (observedSessionId != sessionId) {
+                        val clearForms = observedSessionId != null
+                        observedSessionId = sessionId
+
+                        loadPassengersJob?.cancel()
+                        cancelDocumentJobs()
+
+                        _uiState.update {
+                            it.copy(
+                                savedPassengersStatus = RequestStatus.Idle,
+                                forms = if (clearForms) {
+                                    List(it.forms.size) { PassengerFormState() }
+                                } else it.forms
+                            )
+                        }
+                    }
+
+                    if (sessionId != null) loadPassengers(true)
+                }
         }
+    }
+
+    private fun activeSessionId(): String? =
+        currentSessionId?.takeIf { it == observedSessionId }
+
+    fun loadPassengers(isLogged: Boolean) {
+        if (!isLogged) return
+        val sessionId = activeSessionId() ?: return
+
+        when (_uiState.value.savedPassengersStatus) {
+            RequestStatus.Loading, is RequestStatus.Success -> return
+            else -> Unit
+        }
+
+        loadPassengersJob?.cancel()
         _uiState.update { it.copy(savedPassengersStatus = RequestStatus.Loading) }
+
         loadPassengersJob = viewModelScope.launch {
-            val result: RequestStatus<List<UserPassengerResponse>> = try {
-                RequestStatus.Success(userAccountRepository.getPassengers())
-            } catch (_: IOException) {
-                RequestStatus.Error
-            } catch (_: HttpException) {
-                RequestStatus.Error
-            } catch (_: SerializationException) {
-                RequestStatus.Error
+            val result = request {
+                userAccountRepository.getPassengers()
             }
-            ensureActive()
-            _uiState.update { it.copy(savedPassengersStatus = result) }
+            if (sessionId == currentSessionId) {
+                _uiState.update { it.copy(savedPassengersStatus = result) }
+            }
         }
     }
 
     fun initializePassengers(count: Int, confirmedPassengers: List<BookingPassenger> = emptyList()) {
         if (_uiState.value.forms.size == count) return
 
-        documentJobs.values.forEach { it.cancel() }
-        documentJobs.clear()
+        cancelDocumentJobs()
 
         val forms = if (confirmedPassengers.size == count) {
             confirmedPassengers.map { passenger ->
@@ -88,15 +127,21 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun selectSavedPassenger(index: Int, passenger: UserPassengerResponse) {
+        if (activeSessionId() == null) return
+
+        val savedPassenger = _uiState.value.savedPassengers.firstOrNull {
+            it.id == passenger.id
+        } ?: return
+
         documentJobs.remove(index)?.cancel()
         updateForm(index) {
             PassengerFormState(
-                savedPassengerId = passenger.id,
-                firstName = TextFieldState(passenger.firstName),
-                lastName = TextFieldState(passenger.lastName),
-                gender = passenger.gender,
-                birthDate = passenger.birthDate?.let(LocalDate::parse),
-                nationalityCountry = passenger.nationalityCountry
+                savedPassengerId = savedPassenger.id,
+                firstName = TextFieldState(savedPassenger.firstName),
+                lastName = TextFieldState(savedPassenger.lastName),
+                gender = savedPassenger.gender,
+                birthDate = savedPassenger.birthDate,
+                nationalityCountry = savedPassenger.nationalityCountry
             )
         }
         loadSavedDocuments(index)
@@ -130,8 +175,15 @@ class PassengersViewModel @Inject constructor(
         }
     }
 
+    private fun cancelDocumentJobs() {
+        documentJobs.values.forEach { it.cancel() }
+        documentJobs.clear()
+    }
+
     fun loadSavedDocuments(index: Int) {
+        val sessionId = activeSessionId() ?: return
         val passengerId = _uiState.value.forms.getOrNull(index)?.savedPassengerId ?: return
+
         documentJobs.remove(index)?.cancel()
         updateForm(index) {
             it.copy(
@@ -139,17 +191,13 @@ class PassengersViewModel @Inject constructor(
                 documentDetailsStatus = RequestStatus.Idle
             )
         }
+
         documentJobs[index] = viewModelScope.launch {
-            val result: RequestStatus<List<UserPassengerDocumentResponse>> = try {
-                RequestStatus.Success(userAccountRepository.getDocuments(passengerId))
-            } catch (_: IOException) {
-                RequestStatus.Error
-            } catch (_: HttpException) {
-                RequestStatus.Error
-            } catch (_: SerializationException) {
-                RequestStatus.Error
+            val result = request {
+                userAccountRepository.getDocuments(passengerId)
             }
-            ensureActive()
+            if (sessionId != currentSessionId) return@launch
+
             updateForm(index) {
                 if (it.savedPassengerId == passengerId) {
                     it.copy(savedDocumentsStatus = result)
@@ -159,34 +207,29 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun selectSavedDocument(index: Int, documentId: Long) {
+        val sessionId = activeSessionId() ?: return
         val form = _uiState.value.forms.getOrNull(index) ?: return
         val passengerId = form.savedPassengerId ?: return
+
         if (form.savedDocuments.none { it.id == documentId }) return
+
         documentJobs.remove(index)?.cancel()
         updateForm(index) {
             it.copy(documentDetailsStatus = RequestStatus.Loading)
         }
+
         documentJobs[index] = viewModelScope.launch {
-            val result: RequestStatus<PassengerDocumentFormState> = try {
+            val result = request {
                 val document = userAccountRepository.getDocument(passengerId, documentId)
-                RequestStatus.Success(
-                    PassengerDocumentFormState(
-                        documentType = document.documentType,
-                        documentNumber = TextFieldState(document.documentNumber),
-                        issuingCountry = document.issuingCountry,
-                        documentExpiryDate = document.documentExpiryDate?.let(LocalDate::parse)
-                    )
+                PassengerDocumentFormState(
+                    documentType = document.documentType,
+                    documentNumber = TextFieldState(document.documentNumber),
+                    issuingCountry = document.issuingCountry,
+                    documentExpiryDate = document.documentExpiryDate
                 )
-            } catch (_: IOException) {
-                RequestStatus.Error
-            } catch (_: HttpException) {
-                RequestStatus.Error
-            } catch (_: SerializationException) {
-                RequestStatus.Error
-            } catch (_: DateTimeParseException) {
-                RequestStatus.Error
             }
-            ensureActive()
+            if (sessionId != currentSessionId) return@launch
+
             updateForm(index) {
                 if (it.savedPassengerId != passengerId) it
                 else if (result is RequestStatus.Success) {
@@ -210,6 +253,8 @@ class PassengersViewModel @Inject constructor(
     }
 
     fun confirmPassengers(expectedCount: Int, travelEndDate: LocalDate): List<BookingPassenger>? {
+        if (currentSessionId != observedSessionId) return null
+
         val forms = _uiState.value.forms
         if (forms.size != expectedCount || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
@@ -251,5 +296,19 @@ class PassengersViewModel @Inject constructor(
                 documentExpiryDate = requireNotNull(form.document.documentExpiryDate)
             )
         }
+    }
+
+    private suspend fun <T> request(block: suspend () -> T): RequestStatus<T> {
+        val result: RequestStatus<T> = try {
+            RequestStatus.Success(block())
+        } catch (_: IOException) {
+            RequestStatus.Error
+        } catch (_: HttpException) {
+            RequestStatus.Error
+        } catch (_: SerializationException) {
+            RequestStatus.Error
+        }
+        currentCoroutineContext().ensureActive()
+        return result
     }
 }

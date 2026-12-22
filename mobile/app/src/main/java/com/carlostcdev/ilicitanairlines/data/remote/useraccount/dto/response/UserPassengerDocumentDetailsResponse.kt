@@ -1,7 +1,9 @@
 package com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response
 
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
+import com.carlostcdev.ilicitanairlines.util.LocalDateSerializer
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 @Serializable
 data class UserPassengerDocumentDetailsResponse(
@@ -9,5 +11,6 @@ data class UserPassengerDocumentDetailsResponse(
     val documentType: DocumentType,
     val documentNumber: String,
     val issuingCountry: String,
-    val documentExpiryDate: String? = null
+    @Serializable(with = LocalDateSerializer::class)
+    val documentExpiryDate: LocalDate? = null
 )
