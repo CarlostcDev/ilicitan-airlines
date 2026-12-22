@@ -75,7 +75,9 @@ fun PassengersScreen(
                 },
                 onSelectPassenger = { viewModel.selectSavedPassenger(index, it) },
                 onChangeGender = { viewModel.onChangeGender(index, it) },
-                onClear = { viewModel.clearPassenger(index) }
+                onClear = { viewModel.clearPassenger(index) },
+                onChangeBirthDate = { viewModel.onChangeBirthDate(index, it) },
+                onChangeNationality = { viewModel.onChangeNationality(index, it) },
             )
 
             if (index != state.forms.lastIndex) {

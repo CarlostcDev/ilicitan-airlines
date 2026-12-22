@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -69,9 +70,9 @@ class PassengersViewModel @Inject constructor(
                             savedPassengerId = passenger.id,
                             firstName = TextFieldState(passenger.firstName),
                             lastName = TextFieldState(passenger.lastName),
-                            birthDate = TextFieldState(passenger.birthDate.orEmpty()),
                             gender = passenger.gender,
-                            nationalityCountry = TextFieldState(passenger.nationalityCountry.orEmpty())
+                            birthDate = passenger.birthDate?.let(LocalDate::parse),
+                            nationalityCountry = passenger.nationalityCountry
                         )
                     } else form
                 }
@@ -95,6 +96,28 @@ class PassengersViewModel @Inject constructor(
             state.copy(
                 forms = state.forms.mapIndexed { position, form ->
                     if (position == index) PassengerFormState()
+                    else form
+                }
+            )
+        }
+    }
+
+    fun onChangeBirthDate(index: Int, date: LocalDate?) {
+        _uiState.update { state ->
+            state.copy(
+                forms = state.forms.mapIndexed { position, form ->
+                    if (position == index) form.copy(birthDate = date)
+                    else form
+                }
+            )
+        }
+    }
+
+    fun onChangeNationality(index: Int, countryCode: String) {
+        _uiState.update { state ->
+            state.copy(
+                forms = state.forms.mapIndexed { position, form ->
+                    if (position == index) form.copy(nationalityCountry = countryCode)
                     else form
                 }
             )

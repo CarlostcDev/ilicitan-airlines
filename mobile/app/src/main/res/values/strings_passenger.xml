@@ -14,4 +14,5 @@
     <string name="gender_male">Masculino</string>
     <string name="gender_female">Femenino</string>
     <string name="gender_unspecified">Sin especificar</string>
+    <string name="search_country">Busca un país</string>
 </resources>

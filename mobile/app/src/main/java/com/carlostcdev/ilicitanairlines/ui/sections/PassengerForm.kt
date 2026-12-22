@@ -18,11 +18,14 @@ import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
+import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import java.time.LocalDate
 
 @Composable
 fun PassengerForm(
@@ -31,6 +34,8 @@ fun PassengerForm(
     savedPassengers: List<UserPassengerResponse>,
     onSelectPassenger: (UserPassengerResponse) -> Unit,
     onChangeGender: (String) -> Unit,
+    onChangeBirthDate: (LocalDate) -> Unit,
+    onChangeNationality: (String) -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -95,19 +100,14 @@ fun PassengerForm(
             title = stringResource(R.string.last_name),
             placeholder = stringResource(R.string.last_name)
         )
-
-        TextField(
-            state = state.birthDate,
-            title = stringResource(R.string.birth_date),
-            placeholder = stringResource(R.string.birth_date_placeholder)
+        BirthDatePicker(
+            date = state.birthDate,
+            onDateSelected = onChangeBirthDate
         )
-
-        TextField(
-            state = state.nationalityCountry,
-            title = stringResource(R.string.nationality),
-            placeholder = stringResource(R.string.nationality_placeholder)
+        CountryPicker(
+            countryCode = state.nationalityCountry,
+            onCountrySelected = onChangeNationality
         )
-
         Box {
             AppButton(
                 label = "${stringResource(R.string.gender)}: ${genders[state.gender].orEmpty()}",
