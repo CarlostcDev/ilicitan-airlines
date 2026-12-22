@@ -2,7 +2,6 @@ package com.carlostcdev.ilicitanairlines.ui.screens.auth.registration
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -20,6 +18,7 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -34,22 +33,19 @@ import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
+import com.carlostcdev.ilicitanairlines.ui.components.EmailVerificationDialog
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.components.GoogleLinkBottomSheet
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
-import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
-import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -68,46 +64,45 @@ fun RegistrationScreen(
     val activity = LocalActivity.current ?: return
     val scope = rememberCoroutineScope()
 
-    if (authState.isLoading && authState.pendingGoogleAccount == null) {
+    LaunchedEffect(authState.isRegistrationCompleted, authState.isBusy) {
+        if (authState.isRegistrationCompleted && !authState.isBusy && !authState.isLogged) {
+            viewModel.clearVerificationCode()
+            authViewModel.resetRegistration()
+            onLogin()
+        }
+    }
+
+    if (authState.isLoading && authState.pendingGoogleAccount == null && authState.pendingRegistrationEmail == null) {
         LoadingOverlay(message = stringResource(R.string.sign_in))
         return
     }
 
-    if(authState.pendingRegistrationEmail != null) {
-        authState.pendingRegistrationEmail?.let { email ->
-            Dialog(
-                onDismissRequest = {
-                    if (!authState.isBusy) authViewModel.resetRegistration()
-                }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Palette.white, AppShapes.b20)
-                        .padding(AppSpacing.p20),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mail),
-                        contentDescription = null,
-                        tint = Palette.primary,
-                        modifier = Modifier.size(AppDimensions.ic40)
-                    )
-                    Text(
-                        text = "Verifica tu correo electrónico",
-                        fontSize = AppTextSizes.t20,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center
-                    )
-                    Text(
-                        text = "Introduce el código de 6 dígitos que hemos enviado a $email",
-                        textAlign = TextAlign.Center,
-                        fontSize = AppTextSizes.t14
+    authState.pendingRegistrationEmail?.let { email ->
+        EmailVerificationDialog(
+            email = email,
+            code = state.verificationCode,
+            resendAvailableAt = authState.verificationResendAvailableAt,
+            isLoading = authState.isLoading,
+            errorMsg = (state.verificationCodeError ?: authState.error)?.let { stringResource(it) }.orEmpty(),
+            onConfirm = {
+                if (viewModel.validateVerificationCode()) {
+                    authViewModel.register(
+                        firstName = state.firstName.text.toString(),
+                        lastName = state.lastName.text.toString(),
+                        verificationCode = state.verificationCode.text.toString(),
+                        password = state.password.text.toString()
                     )
                 }
+            },
+            onResend = {
+                viewModel.clearVerificationCode()
+                authViewModel.resendEmailVerification()
+            },
+            onDismiss = {
+                viewModel.clearVerificationCode()
+                authViewModel.resetRegistration()
             }
-        }
+        )
     }
 
     Box(

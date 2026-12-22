@@ -40,4 +40,11 @@
 
     <string name="user_profile">Perfil de %1$s, %2$s</string>
     <string name="accept_terms">Acepto los &lt;a href=\"https://ilicitan-airlines.com/legal/terms\"&gt;términos y condiciones&lt;/a&gt;.</string>
+
+    <string name="email_verification_title">Verifica tu correo electrónico</string>
+    <string name="email_verification_description">Introduce el código de 6 dígitos que hemos enviado a %1$s.</string>
+    <string name="verify_email">Verificar correo electrónico</string>
+    <string name="resend_verification_code">Reenviar código</string>
+    <string name="resend_verification_code_in">Reenviar código en %1$ds</string>
+    <string name="cancel_verification">Cancelar verificación</string>
 </resources>

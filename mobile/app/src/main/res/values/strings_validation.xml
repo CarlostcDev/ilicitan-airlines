@@ -12,4 +12,7 @@
     <string name="error_last_name_required">Introduce tus apellidos.</string>
     <string name="error_last_name_invalid">Introduce unos apellidos válidos.</string>
     <string name="error_accept_unchecked">Debes aceptar los términos y condiciones.</string>
+
+    <string name="error_verification_code_invalid">Introduce un código de 6 dígitos.</string>
+    <string name="error_registration_password_length">La contraseña debe tener entre 15 y 128 caracteres.</string>
 </resources>
