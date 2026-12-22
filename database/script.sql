@@ -6,6 +6,8 @@ SET time_zone = '+00:00';
 -- DDL Scripts
 SOURCE schema/identity/ROLE.sql;
 SOURCE schema/identity/USER_ACCOUNT.sql;
+SOURCE schema/identity/USER_PASSENGER.sql;
+SOURCE schema/identity/USER_PASSENGER_DOCUMENT.sql;
 SOURCE schema/identity/AUTH_ACCOUNT.sql;
 SOURCE schema/identity/AUTH_SESSION.sql;
 SOURCE schema/identity/AUTH_EMAIL_VERIFICATION.sql;
