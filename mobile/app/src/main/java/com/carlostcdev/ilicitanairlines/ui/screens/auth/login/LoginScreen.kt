@@ -66,7 +66,7 @@ fun LoginScreen(
             painter = painterResource(R.drawable.ic_close),
             contentDescription = null,
             modifier = Modifier.clickable(
-                enabled = true,
+                enabled = !authState.isBusy,
                 onClick = onClose
             )
         )

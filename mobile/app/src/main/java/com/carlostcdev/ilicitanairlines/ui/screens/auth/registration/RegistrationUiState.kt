@@ -1,0 +1,17 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.auth.registration
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.text.input.TextFieldState
+
+data class RegistrationUiState(
+    val firstName: TextFieldState = TextFieldState(),
+    val lastName: TextFieldState = TextFieldState(),
+    val email: TextFieldState = TextFieldState(),
+    val password: TextFieldState = TextFieldState(),
+    val accepted: Boolean = false,
+    @StringRes val firstNameError: Int? = null,
+    @StringRes val lastNameError: Int? = null,
+    @StringRes val emailError: Int? = null,
+    @StringRes val passwordError: Int? = null,
+    @StringRes val acceptError: Int? = null
+)

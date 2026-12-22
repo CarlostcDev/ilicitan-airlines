@@ -6,4 +6,10 @@
     <string name="error_email_required">Introduce tu correo electrónico.</string>
     <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
     <string name="error_password_required">Introduce tu contraseña.</string>
+
+    <string name="error_first_name_required">Introduce tu nombre.</string>
+    <string name="error_first_name_invalid">Introduce un nombre válido.</string>
+    <string name="error_last_name_required">Introduce tus apellidos.</string>
+    <string name="error_last_name_invalid">Introduce unos apellidos válidos.</string>
+    <string name="error_accept_unchecked">Debes aceptar los términos y condiciones.</string>
 </resources>

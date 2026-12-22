@@ -184,7 +184,11 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Register> {
-                        RegistrationScreen()
+                        RegistrationScreen(
+                            onLogin = { navigateFrom(Register, Login) },
+                            onClose = ::navigateBack,
+                            authViewModel = authViewModel
+                        )
                     }
                     entry<Home> {
                         HomeScreen(

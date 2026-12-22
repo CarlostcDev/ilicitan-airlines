@@ -2,11 +2,16 @@
     <string name="login">Iniciar sesión</string>
     <string name="register">Registrarse</string>
     <string name="logging_in">Iniciando sesión…</string>
+    <string name="sign_in">Registrándose…</string>
     <string name="logout">Cerrar sesión</string>
     <string name="or">o</string>
     <string name="login_google">Iniciar sesión con Google</string>
     <string name="forgot_password">¿Has olvidado tu contraseña?</string>
 
+    <string name="first_name">Nombre</string>
+    <string name="last_name">Apellidos</string>
+    <string name="enter_first_name">Indica tu nombre</string>
+    <string name="enter_last_name">Indica tus apellidos</string>
     <string name="email_adress">Correo electrónico</string>
     <string name="enter_email_adress">Indica tu correo electrónico</string>
     <string name="password">Contraseña</string>
@@ -32,4 +37,5 @@
     <string name="auth_google_link_conflict">Esta cuenta no se puede vincular con Google.</string>
 
     <string name="user_profile">Perfil de %1$s, %2$s</string>
+    <string name="accept_terms">Acepto los &lt;a href=\"https://ilicitan-airlines.com/legal/terms\"&gt;términos y condiciones&lt;/a&gt;.</string>
 </resources>
