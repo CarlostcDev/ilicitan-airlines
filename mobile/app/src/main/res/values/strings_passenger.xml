@@ -2,4 +2,16 @@
     <string name="saved_passengers">Pasajeros guardados</string>
     <string name="no_saved_passengers">No tienes pasajeros guardados.</string>
     <string name="passengers_load_error">No se han podido cargar los pasajeros.</string>
+
+    <string name="passenger_number">Pasajero %1$d</string>
+    <string name="select_saved_passenger">Seleccionar pasajero guardado</string>
+    <string name="clear_passenger_form">Vaciar formulario</string>
+    <string name="birth_date">Fecha de nacimiento</string>
+    <string name="birth_date_placeholder">AAAA-MM-DD</string>
+    <string name="nationality">Nacionalidad</string>
+    <string name="nationality_placeholder">Código de país</string>
+    <string name="gender">Sexo</string>
+    <string name="gender_male">Masculino</string>
+    <string name="gender_female">Femenino</string>
+    <string name="gender_unspecified">Sin especificar</string>
 </resources>

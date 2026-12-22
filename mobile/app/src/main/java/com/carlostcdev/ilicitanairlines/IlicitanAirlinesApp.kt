@@ -256,7 +256,8 @@ fun IlicitanAirlinesApp(
                     entry<Passengers> {
                         PassengersScreen(
                             user = user,
-                            isLogged = authState.isLogged
+                            isLogged = authState.isLogged,
+                            passengerCount = bookingState.passengers
                         )
                     }
                 }

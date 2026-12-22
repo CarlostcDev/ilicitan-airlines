@@ -4,7 +4,9 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 
 data class PassengersUiState(
-    val savedPassengersStatus: RequestStatus<List<UserPassengerResponse>> = RequestStatus.Idle
+    val savedPassengersStatus: RequestStatus<List<UserPassengerResponse>> = RequestStatus.Idle,
+    val forms: List<PassengerFormState> = emptyList()
 ) {
-    val savedPassengers: List<UserPassengerResponse> get() = (savedPassengersStatus as? RequestStatus.Success)?.data.orEmpty()
+    val savedPassengers: List<UserPassengerResponse>
+        get() = (savedPassengersStatus as? RequestStatus.Success)?.data.orEmpty()
 }

@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
@@ -49,6 +50,54 @@ class PassengersViewModel @Inject constructor(
 
             ensureActive()
             _uiState.update { it.copy(savedPassengersStatus = result) }
+        }
+    }
+
+    fun initializePassengers(count: Int) {
+        _uiState.update { state ->
+            if (state.forms.size == count) state
+            else state.copy(forms = List(count) { PassengerFormState() })
+        }
+    }
+
+    fun selectSavedPassenger(index: Int, passenger: UserPassengerResponse) {
+        _uiState.update { state ->
+            state.copy(
+                forms = state.forms.mapIndexed { position, form ->
+                    if (position == index) {
+                        PassengerFormState(
+                            savedPassengerId = passenger.id,
+                            firstName = TextFieldState(passenger.firstName),
+                            lastName = TextFieldState(passenger.lastName),
+                            birthDate = TextFieldState(passenger.birthDate.orEmpty()),
+                            gender = passenger.gender,
+                            nationalityCountry = TextFieldState(passenger.nationalityCountry.orEmpty())
+                        )
+                    } else form
+                }
+            )
+        }
+    }
+
+    fun onChangeGender(index: Int, gender: String) {
+        _uiState.update { state ->
+            state.copy(
+                forms = state.forms.mapIndexed { position, form ->
+                    if (position == index) form.copy(gender = gender)
+                    else form
+                }
+            )
+        }
+    }
+
+    fun clearPassenger(index: Int) {
+        _uiState.update { state ->
+            state.copy(
+                forms = state.forms.mapIndexed { position, form ->
+                    if (position == index) PassengerFormState()
+                    else form
+                }
+            )
         }
     }
 }

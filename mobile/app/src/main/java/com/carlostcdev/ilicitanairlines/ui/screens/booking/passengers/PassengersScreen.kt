@@ -2,8 +2,10 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +18,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.sections.PassengerForm
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -24,6 +28,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun PassengersScreen(
     user: UserAccountResponse?,
     isLogged: Boolean,
+    passengerCount: Int,
     modifier: Modifier = Modifier,
     viewModel: PassengersViewModel = hiltViewModel()
 ) {
@@ -33,37 +38,48 @@ fun PassengersScreen(
         viewModel.loadPassengers(isLogged)
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(AppSpacing.p12),
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+    LaunchedEffect(passengerCount) {
+        viewModel.initializePassengers(passengerCount)
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(AppSpacing.p12),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p20)
     ) {
         if (isLogged) {
-            Text(text = stringResource(R.string.saved_passengers))
-
-            when (state.savedPassengersStatus) {
-                RequestStatus.Idle -> Unit
-
-                RequestStatus.Loading -> CircularProgressIndicator(color = Palette.primary)
-
-                RequestStatus.Error -> {
-                    Text(text = stringResource(R.string.passengers_load_error))
-                    AppButton(
-                        label = stringResource(R.string.retry),
-                        onClick = { viewModel.loadPassengers(isLogged) }
-                    )
-                }
-
-                is RequestStatus.Success -> {
-                    if (state.savedPassengers.isEmpty()) {
-                        Text(text = stringResource(R.string.no_saved_passengers))
-                    } else {
-                        state.savedPassengers.forEach { passenger ->
-                            Text(text = "${passenger.firstName} ${passenger.lastName}")
+            item {
+                when (state.savedPassengersStatus) {
+                    RequestStatus.Idle -> Unit
+                    RequestStatus.Loading -> CircularProgressIndicator(color = Palette.primary)
+                    RequestStatus.Error -> {
+                        Column {
+                            Text(stringResource(R.string.passengers_load_error))
+                            AppButton(
+                                label = stringResource(R.string.retry),
+                                onClick = { viewModel.loadPassengers(isLogged) }
+                            )
                         }
                     }
+                    is RequestStatus.Success -> Unit
                 }
+            }
+        }
+
+        itemsIndexed(state.forms) { index, form ->
+            PassengerForm(
+                index = index,
+                state = form,
+                savedPassengers = state.savedPassengers.filter { passenger ->
+                    state.forms.none { it != form && it.savedPassengerId == passenger.id }
+                },
+                onSelectPassenger = { viewModel.selectSavedPassenger(index, it) },
+                onChangeGender = { viewModel.onChangeGender(index, it) },
+                onClear = { viewModel.clearPassenger(index) }
+            )
+
+            if (index != state.forms.lastIndex) {
+                Separator()
             }
         }
     }
