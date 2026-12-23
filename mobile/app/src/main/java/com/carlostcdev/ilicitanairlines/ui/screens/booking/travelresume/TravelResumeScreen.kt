@@ -24,7 +24,7 @@ fun TravelResumeScreen(
     modifier: Modifier = Modifier
 ) {
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
-    if (!booking.isBookingCompleted) return
+    if (!booking.isItineraryCompleted) return
 
     val originAirport = booking.originAirport ?: return
     val destinationAirport = booking.destinationAirport ?: return

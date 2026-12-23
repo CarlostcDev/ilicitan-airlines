@@ -28,12 +28,14 @@ data class BookingUiState(
     val totalPassengers: Int get() = adultPassengers + minorPassengers
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
-    val isBookingCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null &&
+    val isItineraryCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null &&
             adultPassengers >= 1 && minorPassengers >= 0 && totalPassengers in 1..8 &&
             outboundFlight != null && baggages.isComplete(totalPassengers, isRoundTrip) &&
             seats.isComplete(totalPassengers, isRoundTrip) &&
             (!isRoundTrip || (inboundDate != null && inboundFlight != null))
+
     val arePassengersConfirmed: Boolean get() = totalPassengers > 0 && confirmedPassengers.size == totalPassengers
+    val isBookingCompleted: Boolean get() = isItineraryCompleted && arePassengersConfirmed
     val travelEndDate: LocalDate? get() = listOfNotNull(outboundDate, inboundDate,
             outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
             inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }
