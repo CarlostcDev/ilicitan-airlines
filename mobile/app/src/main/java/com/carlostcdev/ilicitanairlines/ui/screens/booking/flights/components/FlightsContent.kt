@@ -245,7 +245,7 @@ fun FlightsContent(
                     FlightCard(
                         flight = flight,
                         onClick = { onFlightSelected(flight) },
-                        passengers = booking.passengers,
+                        passengers = booking.totalPassengers,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = AppSpacing.p8)

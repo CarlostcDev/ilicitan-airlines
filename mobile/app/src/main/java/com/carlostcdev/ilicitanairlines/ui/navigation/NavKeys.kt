@@ -17,7 +17,7 @@ data object Baggages: NavKey
 data object Seats: NavKey
 
 @Serializable
-data class SeatMap(val flightType: FlightType): NavKey
+data class SeatMap(val flightType: FlightType, val passengerNumber: Int): NavKey
 
 @Serializable
 data object TravelResume: NavKey

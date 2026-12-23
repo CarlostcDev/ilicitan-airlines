@@ -75,9 +75,8 @@ fun FlightReservation(
                 arrivalDate = arrivalDate,
                 arrivalTime = arrivalTime,
                 baggages = baggages,
-                seat = seat
+                seats = emptyList()
             )
-            Separator()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)

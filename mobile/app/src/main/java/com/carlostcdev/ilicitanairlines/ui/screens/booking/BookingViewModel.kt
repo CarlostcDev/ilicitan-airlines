@@ -5,7 +5,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.Airport
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
-import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.model.SeatAssignments
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,10 +47,7 @@ class BookingViewModel: ViewModel() {
                 inboundFlight = if (it.isRoundTrip) inbound else null,
                 outboundBaggages = emptySet(),
                 inboundBaggages = emptySet(),
-                outboundSeat = null,
-                inboundSeat = null,
-                outboundRandomSeat = false,
-                inboundRandomSeat = false,
+                seats = SeatAssignments(),
                 confirmedPassengers = emptyList()
             )
         }
@@ -65,19 +62,10 @@ class BookingViewModel: ViewModel() {
             )
         }
     }
-    fun setSeats(
-        outbound: Seat?,
-        inbound: Seat?,
-        randomOutbound: Boolean,
-        randomInbound: Boolean
-    ) {
-        _uiState.update {
-            it.copy(
-                outboundSeat = if (randomOutbound) null else outbound,
-                inboundSeat = if (it.isRoundTrip && !randomInbound) inbound else null,
-                outboundRandomSeat = randomOutbound,
-                inboundRandomSeat = it.isRoundTrip && randomInbound
-            )
+    fun setSeats(seats: SeatAssignments) {
+        _uiState.update { state ->
+            require(seats.isComplete(state.totalPassengers, state.isRoundTrip))
+            state.copy(seats = seats)
         }
     }
 

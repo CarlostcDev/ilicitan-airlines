@@ -31,7 +31,8 @@ fun TravelResumeScreen(
     val outboundDate = booking.outboundDate ?: return
     val outboundFlight = booking.outboundFlight ?: return
     val outboundBaggages = booking.outboundBaggages.toList()
-    val outboundSeat = if (booking.outboundRandomSeat) null else booking.outboundSeat ?: return
+    val outboundSeats = booking.seats.outbound.toSortedMap().values.toList()
+    val inboundSeats = booking.seats.inbound.toSortedMap().values.toList()
 
     Column(
         modifier = modifier
@@ -53,13 +54,12 @@ fun TravelResumeScreen(
             arrivalDate = outboundFlight.arrivalDate,
             arrivalTime = outboundFlight.arrivalTime,
             baggages = outboundBaggages,
-            seat = outboundSeat
+            seats = outboundSeats
         )
         if (booking.isRoundTrip) {
             val inboundDate = booking.inboundDate ?: return
             val inboundFlight = booking.inboundFlight ?: return
             val inboundBaggages = booking.inboundBaggages.toList()
-            val inboundSeat = if (booking.inboundRandomSeat) null else booking.inboundSeat ?: return
 
             ResumeCard(
                 icon = R.drawable.ic_flight_land,
@@ -75,7 +75,7 @@ fun TravelResumeScreen(
                 arrivalDate = inboundFlight.arrivalDate,
                 arrivalTime = inboundFlight.arrivalTime,
                 baggages = inboundBaggages,
-                seat = inboundSeat
+                seats = inboundSeats
             )
         }
         AppButton(

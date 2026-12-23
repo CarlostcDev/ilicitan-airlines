@@ -47,7 +47,7 @@ fun InformationCard(
     arrivalDate: String,
     arrivalTime: String,
     baggages: List<Baggage>,
-    seat: Seat?,
+    seats: List<Seat?>,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -110,34 +110,37 @@ fun InformationCard(
             }
         }
         Separator()
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_seat),
-                contentDescription = null,
-                tint = if (seat != null) Palette.primary else Palette.darkGray,
-                modifier = Modifier.size(AppDimensions.ic40)
-            )
-            Column {
-                Text(
-                    text = if (seat != null) stringResource(R.string.seat) else stringResource(R.string.select_random_seat),
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = AppTextSizes.t18
+        seats.forEachIndexed { index, seat ->
+            if (seats.size > 1) {
+                Text(stringResource(R.string.passenger_number, index + 1))
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_seat),
+                    contentDescription = null,
+                    tint = if (seat != null) Palette.primary else Palette.darkGray,
+                    modifier = Modifier.size(AppDimensions.ic40)
                 )
-                seat?.cabinClass?.let {
+                Column {
                     Text(
-                        text = it
+                        text = if (seat != null) stringResource(R.string.seat) else stringResource(R.string.select_random_seat),
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = AppTextSizes.t18
+                    )
+                    seat?.cabinClass?.let {
+                        Text(text = it)
+                    }
+                }
+                if (seat != null) {
+                    Text(
+                        text = seat.value,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = AppTextSizes.t20
                     )
                 }
-            }
-            if (seat != null) {
-                Text(
-                    text = seat.value,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = AppTextSizes.t20
-                )
             }
         }
     }
@@ -179,7 +182,7 @@ private fun InformationCardPreview() {
                             width = 25, length = 20, price = 24.99, included = false
                         )
                     ),
-                    seat = Seat(flightSeatId = 1L, number = 12, letter = 'A', cabinClass = "ECONOMY"),
+                    seats = emptyList(),
                     modifier = Modifier.padding(AppSpacing.p16)
                 )
             }
@@ -211,7 +214,7 @@ private fun InformationCardPreview() {
                             width = 40, length = 30, price = 34.99, included = false
                         )
                     ),
-                    seat = null,
+                    seats = emptyList(),
                     modifier = Modifier.padding(AppSpacing.p16)
                 )
             }

@@ -14,38 +14,24 @@ class SeatsViewModel: ViewModel() {
     val uiState: StateFlow<SeatsUiState> = _uiState.asStateFlow()
 
     fun restoreSelection(booking: BookingUiState) {
-        _uiState.value = SeatsUiState(
-            selectedSeatOutbound = booking.outboundSeat,
-            selectedRandomOutbound = booking.outboundRandomSeat,
-            selectedSeatInbound = booking.inboundSeat,
-            selectedRandomInbound = booking.inboundRandomSeat
-        )
+        _uiState.value = SeatsUiState(seats = booking.seats)
     }
 
-    fun onSelectSeat(seat: Seat, flightType: FlightType) {
+    fun onSelectSeat(seat: Seat, flightType: FlightType, passengerNumber: Int) {
         _uiState.update {
-            when (flightType) {
-                FlightType.OUTBOUND -> it.copy(selectedSeatOutbound = seat, selectedRandomOutbound = false)
-                FlightType.INBOUND -> it.copy(selectedSeatInbound = seat, selectedRandomInbound = false)
-            }
+            it.copy(seats = it.seats.select(flightType, passengerNumber, seat))
         }
     }
 
-    fun onDeleteSeat(flightType: FlightType) {
+    fun onDeleteSeat(flightType: FlightType, passengerNumber: Int) {
         _uiState.update {
-            when (flightType) {
-                FlightType.OUTBOUND -> it.copy(selectedSeatOutbound = null, selectedRandomOutbound = false)
-                FlightType.INBOUND -> it.copy(selectedSeatInbound = null, selectedRandomInbound = false)
-            }
+            it.copy(seats = it.seats.remove(flightType, passengerNumber))
         }
     }
 
-    fun onRandomSeat(flightType: FlightType) {
+    fun onRandomSeat(flightType: FlightType, passengerNumber: Int) {
         _uiState.update {
-            when (flightType) {
-                FlightType.OUTBOUND -> it.copy(selectedSeatOutbound = null, selectedRandomOutbound = true)
-                FlightType.INBOUND -> it.copy(selectedSeatInbound = null, selectedRandomInbound = true)
-            }
+            it.copy(seats = it.seats.select(flightType, passengerNumber, null))
         }
     }
 }

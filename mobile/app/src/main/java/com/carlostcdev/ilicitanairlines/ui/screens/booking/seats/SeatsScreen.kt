@@ -3,6 +3,9 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.seats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,7 +23,7 @@ fun SeatsScreen(
     bookingViewModel: BookingViewModel,
     viewModel: SeatsViewModel,
     modifier: Modifier = Modifier,
-    onSelectSeat: (FlightType) -> Unit = {},
+    onSelectSeat: (FlightType, Int) -> Unit = { _, _ -> },
     onConfirm: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -31,44 +34,45 @@ fun SeatsScreen(
 
     Column(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
-        modifier = modifier.padding(AppSpacing.p12)
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(AppSpacing.p12)
     ) {
-        SelectSeatCard(
-            icon = R.drawable.ic_flight_takeoff,
-            originCity = outboundFlight.originCity,
-            destinationCity = outboundFlight.destinationCity,
-            onSelectSeat = { onSelectSeat(FlightType.OUTBOUND) },
-            flightType = FlightType.OUTBOUND,
-            onSelectRandomSeat = viewModel::onRandomSeat,
-            onDeleteSeat = viewModel::onDeleteSeat,
-            seatSelected = state.selectedSeatOutbound,
-            isRandomSeat = state.selectedRandomOutbound
-        )
-        if (returnFlight != null) {
+        for (passengerNumber in 1..booking.totalPassengers) {
+            Text(stringResource(R.string.passenger_number, passengerNumber))
+
             SelectSeatCard(
-                icon = R.drawable.ic_flight_land,
-                originCity = returnFlight.originCity,
-                destinationCity = returnFlight.destinationCity,
-                onSelectSeat = { onSelectSeat(FlightType.INBOUND) },
-                flightType = FlightType.INBOUND,
-                onSelectRandomSeat = viewModel::onRandomSeat,
-                onDeleteSeat = viewModel::onDeleteSeat,
-                seatSelected = state.selectedSeatInbound,
-                isRandomSeat = state.selectedRandomInbound
+                icon = R.drawable.ic_flight_takeoff,
+                originCity = outboundFlight.originCity,
+                destinationCity = outboundFlight.destinationCity,
+                onSelectSeat = { onSelectSeat(FlightType.OUTBOUND, passengerNumber) },
+                flightType = FlightType.OUTBOUND,
+                onSelectRandomSeat = { viewModel.onRandomSeat(it, passengerNumber) },
+                onDeleteSeat = { viewModel.onDeleteSeat(it, passengerNumber) },
+                seatSelected = state.seats.outbound[passengerNumber],
+                isRandomSeat = state.seats.outbound.containsKey(passengerNumber) && state.seats.outbound[passengerNumber] == null
             )
+            if (returnFlight != null) {
+                SelectSeatCard(
+                    icon = R.drawable.ic_flight_land,
+                    originCity = returnFlight.originCity,
+                    destinationCity = returnFlight.destinationCity,
+                    onSelectSeat = { onSelectSeat(FlightType.INBOUND, passengerNumber) },
+                    flightType = FlightType.INBOUND,
+                    onSelectRandomSeat = { viewModel.onRandomSeat(it, passengerNumber) },
+                    onDeleteSeat = { viewModel.onDeleteSeat(it, passengerNumber) },
+                    seatSelected = state.seats.inbound[passengerNumber],
+                    isRandomSeat = state.seats.inbound.containsKey(passengerNumber) && state.seats.inbound[passengerNumber] == null
+                )
+            }
         }
         AppButton(
             label = stringResource(R.string.confirm),
             onClick = {
-                bookingViewModel.setSeats(
-                    outbound = state.selectedSeatOutbound,
-                    inbound = state.selectedSeatInbound,
-                    randomOutbound = state.selectedRandomOutbound,
-                    randomInbound = state.selectedRandomInbound
-                )
+                bookingViewModel.setSeats(state.seats)
                 onConfirm()
             },
-            enabled = state.isAllSelected(booking.isRoundTrip)
+            enabled = state.isAllSelected(booking.totalPassengers, booking.isRoundTrip)
         )
     }
 }

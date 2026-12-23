@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
-import com.carlostcdev.ilicitanairlines.util.mappers.toFlights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
+import com.carlostcdev.ilicitanairlines.util.mappers.toFlights
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,7 +36,7 @@ class FlightsViewModel @Inject constructor(
             destinationIata = destination.iataCode,
             departureDate = departureDate,
             returnDate = returnDate,
-            passengers = booking.passengers,
+            passengers = booking.totalPassengers,
             cabinClass = booking.travelClass.name
         )
     }

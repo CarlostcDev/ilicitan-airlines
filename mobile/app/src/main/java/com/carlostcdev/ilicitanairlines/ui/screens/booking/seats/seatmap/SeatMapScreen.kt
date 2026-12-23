@@ -41,6 +41,7 @@ import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 fun SeatMapScreen(
     bookingViewModel: BookingViewModel,
     flightType: FlightType,
+    passengerNumber: Int,
     onConfirm: (Seat) -> Unit,
     seatsViewModel: SeatsViewModel,
     modifier: Modifier = Modifier,
@@ -53,14 +54,17 @@ fun SeatMapScreen(
         FlightType.OUTBOUND -> booking.outboundFlight
         FlightType.INBOUND -> booking.inboundFlight
     } ?: return
-    val previousSeat = when (flightType) {
-        FlightType.OUTBOUND -> seatsState.selectedSeatOutbound
-        FlightType.INBOUND -> seatsState.selectedSeatInbound
-    }
+    val previousSeat = seatsState.seats[flightType][passengerNumber]
+    val occupiedSeatIds = seatsState.seats[flightType]
+        .filterKeys { it != passengerNumber }
+        .values
+        .filterNotNull()
+        .map { it.flightSeatId }
+        .toSet()
     val cabinClass = booking.travelClass
     val color = seatsState.getColor(cabinClass)
 
-    LaunchedEffect(flight.id, cabinClass) {
+    LaunchedEffect(flight.id, cabinClass, passengerNumber) {
         viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
     }
 
@@ -89,6 +93,7 @@ fun SeatMapScreen(
             }
             is RequestStatus.Success -> {
                 val seatMap = status.data
+                val selectedSeat = state.selectedSeat?.takeUnless { it.id in occupiedSeatIds }
 
                 CabinClassCard(
                     cabinClassName = cabinClass.title,
@@ -96,11 +101,11 @@ fun SeatMapScreen(
                     color = color
                 )
                 SeatMapCard(
-                    seats = seatMap.seats,
+                    seats = seatMap.seats.filterNot { it.id in occupiedSeatIds },
                     minRow = seatMap.minRow,
                     maxRow = seatMap.maxRow,
                     maxColumn = seatMap.maxColumn,
-                    selectedSeat = state.selectedSeat,
+                    selectedSeat = selectedSeat,
                     onSelectSeat = viewModel::onSelectSeat,
                     color = color,
                     modifier = Modifier.weight(1f)

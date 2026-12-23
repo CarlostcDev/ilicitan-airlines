@@ -49,7 +49,7 @@ fun ResumeCard(
     arrivalDate: String,
     arrivalTime: String,
     baggages: List<Baggage>,
-    seat: Seat?,
+    seats: List<Seat?>,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -98,7 +98,7 @@ fun ResumeCard(
                 arrivalDate = arrivalDate,
                 arrivalTime = arrivalTime,
                 baggages = baggages,
-                seat = seat
+                seats = seats
             )
         }
     }
@@ -135,7 +135,7 @@ private fun ResumeCardPreview() {
                         width = 25, length = 20, price = 24.99, included = false
                     )
                 ),
-                seat = Seat(flightSeatId = 1L, number = 12, letter = 'A', cabinClass = "ECONOMY")
+                seats = listOf(Seat(flightSeatId = 1L, number = 12, letter = 'A', cabinClass = "ECONOMY"))
             )
             ResumeCard(
                 icon = R.drawable.ic_flight_land,
@@ -160,7 +160,7 @@ private fun ResumeCardPreview() {
                         width = 40, length = 30, price = 34.99, included = false
                     )
                 ),
-                seat = null
+                seats = emptyList()
             )
         }
     }

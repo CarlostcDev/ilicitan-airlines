@@ -24,7 +24,7 @@ fun FlightsScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(booking.originAirport, booking.destinationAirport, booking.outboundDate, booking.inboundDate, booking.travelType, booking.travelClass, booking.passengers) {
+    LaunchedEffect(booking.originAirport, booking.destinationAirport, booking.outboundDate, booking.inboundDate, booking.travelType, booking.travelClass, booking.totalPassengers) {
         viewModel.ensureSearch(booking)
     }
 

@@ -231,7 +231,9 @@ fun IlicitanAirlinesApp(
                         SeatsScreen(
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
-                            onSelectSeat = { navigateFrom(Seats, SeatMap(it)) },
+                            onSelectSeat = { flightType, passengerNumber ->
+                                navigateFrom(Seats, SeatMap(flightType, passengerNumber))
+                            },
                             onConfirm = {
                                 navigateFrom(Seats, TravelResume)
                             }
@@ -242,8 +244,9 @@ fun IlicitanAirlinesApp(
                             bookingViewModel = bookingViewModel,
                             seatsViewModel = seatsViewModel,
                             flightType = key.flightType,
+                            passengerNumber = key.passengerNumber,
                             onConfirm = { seat ->
-                                seatsViewModel.onSelectSeat(seat, key.flightType)
+                                seatsViewModel.onSelectSeat(seat, key.flightType, key.passengerNumber)
                                 navigateBack()
                             }
                         )
@@ -258,7 +261,7 @@ fun IlicitanAirlinesApp(
                         PassengersScreen(
                             user = user,
                             isLogged = authState.isLogged,
-                            passengerCount = bookingState.passengers,
+                            passengerCount = bookingState.totalPassengers,
                             travelEndDate = bookingState.travelEndDate,
                             confirmedPassengers = bookingState.confirmedPassengers,
                             onConfirm = bookingViewModel::setPassengers
