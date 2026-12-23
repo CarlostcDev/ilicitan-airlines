@@ -35,23 +35,20 @@ public class UserPassengerController {
 
     @GetMapping("/{passengerId}")
     @Operation(summary = "Obtener un pasajero guardado")
-    public UserPassengerResponse getPassenger(@AuthenticationPrincipal Jwt jwt,
-                                              @PathVariable Long passengerId) {
+    public UserPassengerResponse getPassenger(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId) {
         return userPassengerService.getPassenger(getUserId(jwt), passengerId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Guardar un pasajero")
-    public UserPassengerResponse createPassenger(@AuthenticationPrincipal Jwt jwt,
-                                                 @Valid @RequestBody UserPassengerRequest request) {
+    public UserPassengerResponse createPassenger(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UserPassengerRequest request) {
         return userPassengerService.createPassenger(getUserId(jwt), request);
     }
 
     @PutMapping("/{passengerId}")
     @Operation(summary = "Actualizar un pasajero guardado")
-    public UserPassengerResponse updatePassenger(@AuthenticationPrincipal Jwt jwt,
-                                                 @PathVariable Long passengerId,
+    public UserPassengerResponse updatePassenger(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId,
                                                  @Valid @RequestBody UserPassengerRequest request) {
         return userPassengerService.updatePassenger(getUserId(jwt), passengerId, request);
     }
@@ -59,22 +56,19 @@ public class UserPassengerController {
     @DeleteMapping("/{passengerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Eliminar un pasajero guardado")
-    public void deletePassenger(@AuthenticationPrincipal Jwt jwt,
-                                @PathVariable Long passengerId) {
+    public void deletePassenger(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId) {
         userPassengerService.deletePassenger(getUserId(jwt), passengerId);
     }
 
     @GetMapping("/{passengerId}/documents")
     @Operation(summary = "Obtener los documentos de un pasajero")
-    public List<UserPassengerDocumentResponse> getDocuments(@AuthenticationPrincipal Jwt jwt,
-                                                            @PathVariable Long passengerId) {
+    public List<UserPassengerDocumentResponse> getDocuments(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId) {
         return userPassengerService.getDocuments(getUserId(jwt), passengerId);
     }
 
     @GetMapping("/{passengerId}/documents/{documentId}")
     @Operation(summary = "Obtener los datos completos de un documento")
-    public ResponseEntity<UserPassengerDocumentDetailsResponse> getDocument(@AuthenticationPrincipal Jwt jwt,
-                                                                            @PathVariable Long passengerId,
+    public ResponseEntity<UserPassengerDocumentDetailsResponse> getDocument(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId,
                                                                             @PathVariable Long documentId) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
@@ -102,9 +96,7 @@ public class UserPassengerController {
     @DeleteMapping("/{passengerId}/documents/{documentId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Eliminar un documento de viaje")
-    public void deleteDocument(@AuthenticationPrincipal Jwt jwt,
-                               @PathVariable Long passengerId,
-                               @PathVariable Long documentId) {
+    public void deleteDocument(@AuthenticationPrincipal Jwt jwt, @PathVariable Long passengerId, @PathVariable Long documentId) {
         userPassengerService.deleteDocument(getUserId(jwt), passengerId, documentId);
     }
 

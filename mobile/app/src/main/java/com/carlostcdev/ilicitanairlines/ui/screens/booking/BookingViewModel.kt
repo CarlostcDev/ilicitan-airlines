@@ -2,7 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking
 
 import androidx.lifecycle.ViewModel
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
-import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.BaggageAssignments
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.SeatAssignments
@@ -45,23 +45,20 @@ class BookingViewModel: ViewModel() {
             it.copy(
                 outboundFlight = outbound,
                 inboundFlight = if (it.isRoundTrip) inbound else null,
-                outboundBaggages = emptySet(),
-                inboundBaggages = emptySet(),
+                baggages = BaggageAssignments(),
                 seats = SeatAssignments(),
                 confirmedPassengers = emptyList()
             )
         }
     }
 
-    fun setBaggages(outbound: Set<Baggage>, inbound: Set<Baggage>) {
-        _uiState.update {
-            it.copy(
-                outboundBaggages = outbound,
-                inboundBaggages = if (it.isRoundTrip) inbound else emptySet(),
-                baggagesConfirmed = true
-            )
+    fun setBaggages(baggages: BaggageAssignments) {
+        _uiState.update { state ->
+            require(baggages.isComplete(state.totalPassengers, state.isRoundTrip))
+            state.copy(baggages = baggages)
         }
     }
+
     fun setSeats(seats: SeatAssignments) {
         _uiState.update { state ->
             require(seats.isComplete(state.totalPassengers, state.isRoundTrip))

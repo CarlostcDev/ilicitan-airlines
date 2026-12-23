@@ -48,7 +48,7 @@ fun ResumeCard(
     departureTime: String,
     arrivalDate: String,
     arrivalTime: String,
-    baggages: List<Baggage>,
+    baggages: Map<Int, Set<Baggage>>,
     seats: List<Seat?>,
     modifier: Modifier = Modifier
 ) {
@@ -125,14 +125,12 @@ private fun ResumeCardPreview() {
                 departureTime = "08:30",
                 arrivalDate = "Oct 10, 2027",
                 arrivalTime = "09:40",
-                baggages = listOf(
-                    Baggage(
-                        id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0, height = 40,
-                        width = 30, length = 15, price = 0.0, included = true
-                    ),
-                    Baggage(
-                        id = 2L, name = "Maleta de cabina", type = BaggageType.CABIN, weight = 14.0, height = 56,
-                        width = 25, length = 20, price = 24.99, included = false
+                baggages = mapOf(
+                    1 to setOf(
+                        Baggage(
+                            id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0,
+                            height = 40, width = 30, length = 15, price = 0.0, included = true
+                        )
                     )
                 ),
                 seats = listOf(Seat(flightSeatId = 1L, number = 12, letter = 'A', cabinClass = "ECONOMY"))
@@ -150,14 +148,12 @@ private fun ResumeCardPreview() {
                 departureTime = "19:15",
                 arrivalDate = "Oct 15, 2027",
                 arrivalTime = "20:25",
-                baggages = listOf(
-                    Baggage(
-                        id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0,
-                        height = 40, width = 30, length = 15, price = 0.0, included = true
-                    ),
-                    Baggage(
-                        id = 3L, name = "Maleta facturada", type = BaggageType.CHECKED, weight = 23.0, height = 70,
-                        width = 40, length = 30, price = 34.99, included = false
+                baggages = mapOf(
+                    1 to setOf(
+                        Baggage(
+                            id = 1L, name = "Maleta de mano", type = BaggageType.PERSONAL_ITEM, weight = 7.0,
+                            height = 40, width = 30, length = 15, price = 0.0, included = true
+                        )
                     )
                 ),
                 seats = emptyList()

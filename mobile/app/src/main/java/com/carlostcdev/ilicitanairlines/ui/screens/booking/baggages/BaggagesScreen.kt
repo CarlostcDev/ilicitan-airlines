@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,14 +18,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.components.BaggageListCard
-import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 @Composable
 fun BaggagesScreen(
@@ -36,6 +39,10 @@ fun BaggagesScreen(
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
     val origin = booking.originAirport ?: return
     val destination = booking.destinationAirport ?: return
+
+    LaunchedEffect(booking.baggages, booking.outboundFlight?.id, booking.inboundFlight?.id, booking.totalPassengers) {
+        viewModel.restoreSelection(booking)
+    }
 
     when (state.baggageOptionsStatus) {
         RequestStatus.Idle, RequestStatus.Loading -> {
@@ -60,43 +67,52 @@ fun BaggagesScreen(
         }
 
         is RequestStatus.Success -> {
+            val assignments = state.toAssignments(booking.totalPassengers, booking.isRoundTrip)
+
             Column(
                 modifier = modifier
                     .padding(start = AppSpacing.p8, end = AppSpacing.p8, bottom = AppSpacing.p12)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
             ) {
-                BaggageListCard(
-                    icon = R.drawable.ic_flight_takeoff,
-                    originCity = origin.cityName,
-                    destinationCity = destination.cityName,
-                    description = stringResource(R.string.baggage_description),
-                    baggages = state.baggages,
-                    selectedBaggageIds = state.selectedOutboundBaggageIds,
-                    onBaggageToggle = { baggage, checked -> viewModel.onBaggageToggle(baggage.id, checked, false) },
-                    modifier = Modifier.padding(top = AppSpacing.p12)
-                )
-                if (booking.isRoundTrip) {
-                    Separator()
+                for (passengerNumber in 1..booking.totalPassengers) {
+                    Text(stringResource(R.string.passenger_number, passengerNumber))
+
                     BaggageListCard(
-                        icon = R.drawable.ic_flight_land,
-                        originCity = destination.cityName,
-                        destinationCity = origin.cityName,
+                        icon = R.drawable.ic_flight_takeoff,
+                        originCity = origin.cityName,
+                        destinationCity = destination.cityName,
                         description = stringResource(R.string.baggage_description),
                         baggages = state.baggages,
-                        selectedBaggageIds = state.selectedReturnBaggageIds,
-                        onBaggageToggle = { baggage, checked -> viewModel.onBaggageToggle(baggage.id, checked, true) }
+                        selectedBaggageIds = state.selectedOutboundBaggageIds[passengerNumber].orEmpty(),
+                        onBaggageToggle = { baggage, checked ->
+                            viewModel.onBaggageToggle(baggage.id, checked, FlightType.OUTBOUND, passengerNumber)
+                        }
                     )
+                    if (booking.isRoundTrip) {
+                        BaggageListCard(
+                            icon = R.drawable.ic_flight_land,
+                            originCity = destination.cityName,
+                            destinationCity = origin.cityName,
+                            description = stringResource(R.string.baggage_description),
+                            baggages = state.baggages,
+                            selectedBaggageIds = state.selectedReturnBaggageIds[passengerNumber].orEmpty(),
+                            onBaggageToggle = { baggage, checked ->
+                                viewModel.onBaggageToggle(baggage.id, checked, FlightType.INBOUND, passengerNumber)
+                            }
+                        )
+                    }
+                    if (passengerNumber < booking.totalPassengers) {
+                        Separator()
+                    }
                 }
                 AppButton(
                     label = stringResource(R.string.next),
                     onClick = {
-                        bookingViewModel.setBaggages(
-                            outbound = state.selectedOutboundBaggages,
-                            inbound = state.selectedReturnBaggages
-                        )
+                        bookingViewModel.setBaggages(assignments)
                         onNavigateToSeats()
-                    }
+                    },
+                    enabled = assignments.isComplete(booking.totalPassengers, booking.isRoundTrip)
                 )
                 AppButton(
                     label = stringResource(R.string.reset),

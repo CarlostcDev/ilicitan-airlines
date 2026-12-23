@@ -74,7 +74,7 @@ fun FlightReservation(
                 departureTime = departureTime,
                 arrivalDate = arrivalDate,
                 arrivalTime = arrivalTime,
-                baggages = baggages,
+                baggages = emptyMap(),
                 seats = emptyList()
             )
             Row(

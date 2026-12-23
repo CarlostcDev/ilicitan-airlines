@@ -3,6 +3,9 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
+import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.util.mappers.toBaggage
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
@@ -37,22 +40,46 @@ class BaggagesViewModel @Inject constructor(
         }
     }
 
-    fun onBaggageToggle(id: Long, checked: Boolean, isReturn: Boolean) {
+    fun restoreSelection(booking: BookingUiState) {
+        fun getExtraIds(baggages: Map<Int, Set<Baggage>>): Map<Int, Set<Long>> {
+            return baggages.mapValues { (_, selected) ->
+                selected.filterNot { it.included || it.price == 0.0 }.map { it.id }.toSet()
+            }
+        }
+
+        _uiState.update {
+            it.copy(
+                selectedOutboundBaggageIds = getExtraIds(booking.baggages.outbound),
+                selectedReturnBaggageIds = getExtraIds(booking.baggages.inbound)
+            )
+        }
+    }
+
+    fun onBaggageToggle(id: Long, checked: Boolean, flightType: FlightType, passengerNumber: Int) {
         _uiState.update { state ->
             val baggage = state.baggages.find { it.id == id } ?: return@update state
-            if (baggage.included) return@update state
-            val selectedIds = if (isReturn) state.selectedReturnBaggageIds else state.selectedOutboundBaggageIds
-            val updatedIds = if (checked) selectedIds + id else selectedIds - id
-            if (isReturn) state.copy(selectedReturnBaggageIds = updatedIds)
-            else state.copy(selectedOutboundBaggageIds = updatedIds)
+            if (baggage.included || baggage.price == 0.0) return@update state
+
+            val selectedIds = when (flightType) {
+                FlightType.OUTBOUND -> state.selectedOutboundBaggageIds
+                FlightType.INBOUND -> state.selectedReturnBaggageIds
+            }
+            val passengerIds = selectedIds[passengerNumber].orEmpty()
+            val updatedIds = if (checked) passengerIds + id else passengerIds - id
+            val updatedSelections = selectedIds + (passengerNumber to updatedIds)
+
+            when (flightType) {
+                FlightType.OUTBOUND -> state.copy(selectedOutboundBaggageIds = updatedSelections)
+                FlightType.INBOUND -> state.copy(selectedReturnBaggageIds = updatedSelections)
+            }
         }
     }
 
     fun onResetSelectedBaggages() {
         _uiState.update {
             it.copy(
-                selectedOutboundBaggageIds = emptySet(),
-                selectedReturnBaggageIds = emptySet()
+                selectedOutboundBaggageIds = emptyMap(),
+                selectedReturnBaggageIds = emptyMap()
             )
         }
     }
