@@ -20,10 +20,10 @@ import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 @Composable
 fun PassengerDocumentForm(

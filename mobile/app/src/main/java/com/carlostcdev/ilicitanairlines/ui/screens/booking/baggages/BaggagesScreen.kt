@@ -21,7 +21,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.sections.BaggageListCard
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 

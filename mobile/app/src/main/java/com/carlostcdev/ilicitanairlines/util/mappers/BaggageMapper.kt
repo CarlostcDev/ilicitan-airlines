@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.data.remote.baggage
+package com.carlostcdev.ilicitanairlines.util.mappers
 
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.dto.response.BaggageOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Baggage

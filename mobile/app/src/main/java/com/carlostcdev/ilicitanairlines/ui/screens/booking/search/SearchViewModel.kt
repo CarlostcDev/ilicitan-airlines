@@ -9,9 +9,9 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepo
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.state.request
-import com.carlostcdev.ilicitanairlines.ui.validation.SearchValidator
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.request
+import com.carlostcdev.ilicitanairlines.util.validation.SearchValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job

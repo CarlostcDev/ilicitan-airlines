@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.state
+package com.carlostcdev.ilicitanairlines.util.state
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

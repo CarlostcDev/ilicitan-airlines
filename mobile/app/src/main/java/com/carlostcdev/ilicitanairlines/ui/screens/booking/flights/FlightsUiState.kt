@@ -1,7 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.flights
 
 import com.carlostcdev.ilicitanairlines.model.Flight
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 data class FlightsUiState(
     val flightsStatus: RequestStatus<FlightSearchResult> = RequestStatus.Idle

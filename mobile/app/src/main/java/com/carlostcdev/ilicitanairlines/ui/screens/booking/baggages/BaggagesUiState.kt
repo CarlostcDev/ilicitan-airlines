@@ -1,8 +1,8 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages
 
 import com.carlostcdev.ilicitanairlines.model.Baggage
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.state.dataOrEmpty
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.dataOrEmpty
 
 data class BaggagesUiState(
     val baggageOptionsStatus: RequestStatus<List<Baggage>> = RequestStatus.Idle,

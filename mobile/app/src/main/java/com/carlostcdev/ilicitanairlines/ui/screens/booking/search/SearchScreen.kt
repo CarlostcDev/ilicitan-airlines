@@ -50,11 +50,11 @@ import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 @Composable
 fun SearchScreen(

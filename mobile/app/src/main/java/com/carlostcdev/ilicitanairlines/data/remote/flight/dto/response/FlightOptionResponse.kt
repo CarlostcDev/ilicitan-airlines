@@ -1,6 +1,6 @@
 package com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response
 
-import com.carlostcdev.ilicitanairlines.util.LocalDateTimeSerializer
+import com.carlostcdev.ilicitanairlines.util.serializers.LocalDateTimeSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 

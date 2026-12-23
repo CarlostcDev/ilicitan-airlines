@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.state
+package com.carlostcdev.ilicitanairlines.util.state
 
 sealed interface RequestStatus<out T> {
     data object Idle : RequestStatus<Nothing>

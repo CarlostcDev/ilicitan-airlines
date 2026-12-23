@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.validation
+package com.carlostcdev.ilicitanairlines.util.validation
 
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormErrors

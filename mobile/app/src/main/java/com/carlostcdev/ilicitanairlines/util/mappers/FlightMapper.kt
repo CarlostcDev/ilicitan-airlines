@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.data.remote.flight
+package com.carlostcdev.ilicitanairlines.util.mappers
 
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse

@@ -3,9 +3,9 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
-import com.carlostcdev.ilicitanairlines.data.remote.baggage.toBaggage
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.state.request
+import com.carlostcdev.ilicitanairlines.util.mappers.toBaggage
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job

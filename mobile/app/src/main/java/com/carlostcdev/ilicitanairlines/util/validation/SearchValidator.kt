@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.validation
+package com.carlostcdev.ilicitanairlines.util.validation
 
 import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.R

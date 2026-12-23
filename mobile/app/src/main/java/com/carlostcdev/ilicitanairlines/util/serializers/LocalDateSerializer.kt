@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.util
+package com.carlostcdev.ilicitanairlines.util.serializers
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException

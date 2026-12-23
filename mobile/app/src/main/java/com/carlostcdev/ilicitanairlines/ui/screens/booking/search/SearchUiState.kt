@@ -5,8 +5,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.Airport
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.state.dataOrEmpty
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.dataOrEmpty
 import java.time.LocalDate
 
 data class SearchUiState(

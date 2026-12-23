@@ -1,7 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.auth.login
 
 import androidx.lifecycle.ViewModel
-import com.carlostcdev.ilicitanairlines.ui.validation.AuthValidator
+import com.carlostcdev.ilicitanairlines.util.validation.AuthValidator
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update

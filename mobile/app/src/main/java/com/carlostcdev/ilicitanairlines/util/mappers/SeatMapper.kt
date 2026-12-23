@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.data.remote.seat
+package com.carlostcdev.ilicitanairlines.util.mappers
 
 import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.SeatResponse
 import com.carlostcdev.ilicitanairlines.model.Seat

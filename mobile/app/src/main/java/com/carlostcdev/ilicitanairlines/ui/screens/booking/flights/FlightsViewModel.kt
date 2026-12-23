@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
-import com.carlostcdev.ilicitanairlines.data.remote.flight.toFlights
+import com.carlostcdev.ilicitanairlines.util.mappers.toFlights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
-import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
-import com.carlostcdev.ilicitanairlines.ui.state.request
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job

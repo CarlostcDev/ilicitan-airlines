@@ -1,7 +1,7 @@
 package com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response
 
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
-import com.carlostcdev.ilicitanairlines.util.LocalDateSerializer
+import com.carlostcdev.ilicitanairlines.util.serializers.LocalDateSerializer
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
