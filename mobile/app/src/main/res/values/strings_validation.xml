@@ -27,4 +27,5 @@
     <string name="error_issuing_country_required">Selecciona el país emisor.</string>
     <string name="error_document_expiry_required">Selecciona la fecha de caducidad.</string>
     <string name="error_document_expired">El documento debe estar vigente durante todo el viaje.</string>
+    <string name="error_departure_date_invalid">La fecha de salida no puede ser anterior a hoy.</string>
 </resources>

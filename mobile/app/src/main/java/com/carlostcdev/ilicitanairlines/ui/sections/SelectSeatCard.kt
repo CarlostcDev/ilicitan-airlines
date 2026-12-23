@@ -25,11 +25,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
-import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing

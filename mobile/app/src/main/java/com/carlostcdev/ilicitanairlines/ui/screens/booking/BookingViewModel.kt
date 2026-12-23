@@ -6,8 +6,8 @@ import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.Seat
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

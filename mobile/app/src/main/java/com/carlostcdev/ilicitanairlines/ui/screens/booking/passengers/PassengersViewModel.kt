@@ -3,7 +3,6 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
 import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
@@ -22,14 +21,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
 class PassengersViewModel @Inject constructor(
     private val userAccountRepository: UserAccountRepository,
     private val sessionManager: SessionManager
-) : ViewModel() {
+): ViewModel() {
     private val _uiState = MutableStateFlow(PassengersUiState())
     val uiState = _uiState.asStateFlow()
     private val documentJobs = mutableMapOf<Int, Job>()
@@ -257,26 +255,15 @@ class PassengersViewModel @Inject constructor(
         val forms = _uiState.value.forms
         if (forms.size != expectedCount || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
-        val documentKeys = forms.map {
-            Triple(
-                it.document.issuingCountry,
-                it.document.documentType,
-                it.document.documentNumber.text.toString().trim().uppercase(Locale.ROOT)
-            )
-        }
 
-        val validatedForms = forms.mapIndexed { index, form ->
-            val errors = PassengerValidator.validate(form, travelEndDate)
-            val duplicated = documentKeys.count { it == documentKeys[index] } > 1
-            form.copy(
-                errors = if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
-                    errors.copy(documentNumber = R.string.error_document_duplicated)
-                } else errors
-            )
+        val errors = PassengerValidator.validateAll(forms, travelEndDate)
+        val validatedForms = forms.zip(errors) { form, error ->
+            form.copy(errors = error)
         }
 
         _uiState.update { it.copy(forms = validatedForms) }
         if (validatedForms.any { !it.errors.isValid }) return null
+
         return validatedForms.mapIndexed { index, form ->
             BookingPassenger(
                 passengerNumber = index + 1,

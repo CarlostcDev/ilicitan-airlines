@@ -39,4 +39,24 @@ object PassengerValidator {
             }
         )
     }
+
+    fun validateAll(forms: List<PassengerFormState>, travelEndDate: LocalDate): List<PassengerFormErrors> {
+        val documentKeys = forms.map {
+            Triple(
+                it.document.issuingCountry,
+                it.document.documentType,
+                it.document.documentNumber.text.toString().trim().uppercase(Locale.ROOT)
+            )
+        }
+        val documentCounts = documentKeys.groupingBy { it }.eachCount()
+
+        return forms.mapIndexed { index, form ->
+            val errors = validate(form, travelEndDate)
+            val duplicated = documentCounts.getValue(documentKeys[index]) > 1
+
+            if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
+                errors.copy(documentNumber = R.string.error_document_duplicated)
+            } else errors
+        }
+    }
 }

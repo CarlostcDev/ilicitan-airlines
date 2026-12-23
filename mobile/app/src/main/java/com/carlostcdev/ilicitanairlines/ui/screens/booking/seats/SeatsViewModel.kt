@@ -2,7 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.seats
 
 import androidx.lifecycle.ViewModel
 import com.carlostcdev.ilicitanairlines.model.Seat
-import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

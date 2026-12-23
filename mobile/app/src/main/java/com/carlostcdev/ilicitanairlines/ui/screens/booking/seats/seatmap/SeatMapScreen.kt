@@ -24,9 +24,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.seat.toSeat
 import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.CabinClassCard
-import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.sections.SeatMapCard

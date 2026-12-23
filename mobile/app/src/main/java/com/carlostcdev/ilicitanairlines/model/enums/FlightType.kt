@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.enums
+package com.carlostcdev.ilicitanairlines.model.enums
 
 enum class FlightType(val index: Int) {
     OUTBOUND(0),

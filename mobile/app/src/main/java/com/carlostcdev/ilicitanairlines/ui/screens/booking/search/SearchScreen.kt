@@ -34,6 +34,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
+import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppPopup
@@ -45,10 +48,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
-import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes

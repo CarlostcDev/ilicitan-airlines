@@ -1,6 +1,6 @@
 package com.carlostcdev.ilicitanairlines.model
 
-import com.carlostcdev.ilicitanairlines.ui.enums.BaggageType
+import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
 
 data class Baggage(
     val id: Long,

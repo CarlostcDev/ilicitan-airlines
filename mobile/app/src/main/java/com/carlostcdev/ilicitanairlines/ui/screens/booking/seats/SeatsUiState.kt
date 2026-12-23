@@ -2,7 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.seats
 
 import androidx.compose.ui.graphics.Color
 import com.carlostcdev.ilicitanairlines.model.Seat
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 data class SeatsUiState(

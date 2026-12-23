@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.SeatResponse
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.SeatRepository
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel

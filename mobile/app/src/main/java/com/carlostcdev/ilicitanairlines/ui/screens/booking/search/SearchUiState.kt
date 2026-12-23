@@ -3,8 +3,8 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 import androidx.annotation.StringRes
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.state.dataOrEmpty
 import java.time.LocalDate

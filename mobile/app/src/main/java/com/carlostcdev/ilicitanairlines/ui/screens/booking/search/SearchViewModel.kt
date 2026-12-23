@@ -2,16 +2,16 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.GlobalFlightSearchRequest
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
-import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
-import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
+import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.state.request
+import com.carlostcdev.ilicitanairlines.ui.validation.SearchValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
@@ -157,6 +157,7 @@ class SearchViewModel @Inject constructor(
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
+
         viewModelScope.launch {
             val result = request {
                 airportRepository.getDepartureAirports()
@@ -179,7 +180,9 @@ class SearchViewModel @Inject constructor(
 
     fun loadGlobalDestinations() {
         if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return
+
         clearGlobalDestinations()
+
         val current = _uiState.value
         val origin = current.selectedOrigin ?: return
         val departureDate = current.departureDate ?: return
@@ -192,6 +195,7 @@ class SearchViewModel @Inject constructor(
             cabinClass = current.selectedCabinClass.name
         )
         _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
+
         globalSearchJob = viewModelScope.launch {
             val result = request {
                 flightRepository.searchGlobalFlights(searchRequest)
@@ -202,26 +206,10 @@ class SearchViewModel @Inject constructor(
 
     fun validate(requireDestination: Boolean = true): Boolean {
         val current = _uiState.value
-        val originError = when {
-            current.selectedOrigin == null -> R.string.input_error_empty
-            else -> null
-        }
-        val destinationError = when {
-            !requireDestination -> null
-            current.selectedDestination == null -> R.string.input_error_empty
-            current.selectedDestination.id == current.selectedOrigin?.id -> R.string.input_error_same
-            else -> null
-        }
-        val departureError = when {
-            current.departureDate == null -> R.string.input_error_empty
-            else -> null
-        }
-        val arrivalError = when {
-            !current.isRoundTrip -> null
-            current.arrivalDate == null -> R.string.input_error_empty
-            current.departureDate != null && current.arrivalDate.isBefore(current.departureDate) -> R.string.input_error_future_date
-            else -> null
-        }
+        val originError = SearchValidator.validateOrigin(current.selectedOrigin?.id)
+        val destinationError = SearchValidator.validateDestination(current.selectedOrigin?.id, current.selectedDestination?.id, requireDestination)
+        val departureError = SearchValidator.validateDepartureDate(current.departureDate)
+        val arrivalError = SearchValidator.validateArrivalDate(current.departureDate, current.arrivalDate, current.isRoundTrip)
 
         _uiState.update {
             it.copy(

@@ -1,7 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
-import com.carlostcdev.ilicitanairlines.ui.enums.FlightType
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import kotlinx.serialization.Serializable
 
 @Serializable

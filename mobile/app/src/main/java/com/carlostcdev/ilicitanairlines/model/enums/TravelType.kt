@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.enums
+package com.carlostcdev.ilicitanairlines.model.enums
 
 enum class TravelType(val index: Int) {
     ROUND_TRIP(0),
