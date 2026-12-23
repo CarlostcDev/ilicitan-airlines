@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -40,16 +39,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
+import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
+import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -65,24 +66,54 @@ fun FlightsScreen(
     viewModel: FlightsViewModel,
     headerHeight: Dp = AppSpacing.p0,
     onNavigateToReturn: () -> Unit = {},
-    onNavigateToBaggages: () -> Unit = {},
-    previewState: FlightsUiState = FlightsUiState()
+    onNavigateToBaggages: () -> Unit = {}
 ) {
-    val isPreview = LocalInspectionMode.current
-    val state = if (isPreview) previewState else viewModel.uiState.collectAsStateWithLifecycle().value
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
-    val destination = if (search.isReturn) booking.originAirport else booking.destinationAirport
 
     LaunchedEffect(booking.originAirport, booking.destinationAirport, booking.outboundDate, booking.inboundDate, booking.travelType, booking.travelClass, booking.passengers) {
-        if (!isPreview) viewModel.ensureSearch(booking)
+        viewModel.ensureSearch(booking)
     }
 
-    val flights = if (search.isReturn) state.returnFlights else state.outboundFlights
-    val noFlightsAvailable = state.outboundFlights.isEmpty() || (!isPreview && booking.isRoundTrip && state.returnFlights.isEmpty())
+    FlightsContent(
+        state = state,
+        booking = booking,
+        isReturn = search.isReturn,
+        headerHeight = headerHeight,
+        onRetry = { viewModel.searchFlights(booking) },
+        onFlightSelected = { flight ->
+            if (search.isReturn) {
+                bookingViewModel.uiState.value.outboundFlight?.let {
+                    bookingViewModel.setFlights(it, flight)
+                    onNavigateToBaggages()
+                }
+            } else {
+                bookingViewModel.setFlights(flight, null)
+                if (booking.isRoundTrip) onNavigateToReturn()
+                else onNavigateToBaggages()
+            }
+        },
+        modifier = modifier
+    )
+}
+
+@Composable
+private fun FlightsContent(
+    state: FlightsUiState,
+    booking: BookingUiState,
+    isReturn: Boolean,
+    headerHeight: Dp,
+    onRetry: () -> Unit,
+    onFlightSelected: (Flight) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val destination = if (isReturn) booking.originAirport else booking.destinationAirport
+    val flights = if (isReturn) state.returnFlights else state.outboundFlights
+    val noFlightsAvailable = state.outboundFlights.isEmpty() || (booking.isRoundTrip && state.returnFlights.isEmpty())
     var hasImageError by remember(destination?.cityBannerUrl) { mutableStateOf(false) }
 
     when {
-        state.isLoading -> {
+        state.flightsStatus == RequestStatus.Idle || state.flightsStatus == RequestStatus.Loading -> {
             Box(
                 modifier = modifier.padding(top = headerHeight).fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -106,7 +137,7 @@ fun FlightsScreen(
             }
         }
 
-        state.isError -> {
+        state.flightsStatus == RequestStatus.Error -> {
             Box(
                 modifier = modifier.padding(top = headerHeight).fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -144,7 +175,7 @@ fun FlightsScreen(
                             color = Palette.warn,
                             fontWeight = FontWeight.Medium,
                             fontSize = AppTextSizes.t14,
-                            modifier = Modifier.clickable { viewModel.searchFlights(booking) },
+                            modifier = Modifier.clickable(onClick = onRetry),
                             textDecoration = TextDecoration.Underline
                         )
                     }
@@ -255,19 +286,7 @@ fun FlightsScreen(
                 items(flights, key = { it.fareId }) { flight ->
                     FlightCard(
                         flight = flight,
-                        onClick = {
-                            if (search.isReturn) {
-                                val outbound = bookingViewModel.uiState.value.outboundFlight
-                                if (outbound != null) {
-                                    bookingViewModel.setFlights(outbound, flight)
-                                    onNavigateToBaggages()
-                                }
-                            } else {
-                                bookingViewModel.setFlights(flight, null)
-                                if (!isPreview && booking.isRoundTrip) onNavigateToReturn()
-                                else onNavigateToBaggages()
-                            }
-                        },
+                        onClick = { onFlightSelected(flight) },
                         passengers = booking.passengers,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -302,19 +321,25 @@ private fun FlightsScreenPreview() {
     )
 
     IlicitanAirlinesTheme {
-        FlightsScreen(
-            bookingViewModel = viewModel(),
-            viewModel = viewModel(),
-            search = Flights(),
-            previewState = FlightsUiState(
-                outboundFlights = List(12) { index ->
-                    flight.copy(
-                        option = flight.option.copy(id = index.toLong() + 1),
-                        fare = flight.fare.copy(id = index.toLong() + 1)
+        FlightsContent(
+            state = FlightsUiState(
+                flightsStatus = RequestStatus.Success(
+                    FlightSearchResult(
+                        outboundFlights = List(12) { index ->
+                            flight.copy(
+                                option = flight.option.copy(id = index.toLong() + 1),
+                                fare = flight.fare.copy(id = index.toLong() + 1)
+                            )
+                        },
+                        returnFlights = emptyList()
                     )
-                },
-                isLoading = false
-            )
+                )
+            ),
+            booking = BookingUiState(travelType = TravelType.ONE_WAY),
+            isReturn = false,
+            headerHeight = AppSpacing.p0,
+            onRetry = {},
+            onFlightSelected = {}
         )
     }
 }

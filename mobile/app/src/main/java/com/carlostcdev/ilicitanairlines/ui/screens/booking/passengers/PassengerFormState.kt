@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerDocumentResponse
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.dataOrEmpty
 import java.time.LocalDate
 
 data class PassengerFormState(
@@ -19,6 +20,6 @@ data class PassengerFormState(
     val documentDetailsStatus: RequestStatus<Unit> = RequestStatus.Idle,
     val errors: PassengerFormErrors = PassengerFormErrors()
 ) {
-    val savedDocuments: List<UserPassengerDocumentResponse> get() = (savedDocumentsStatus as? RequestStatus.Success)?.data.orEmpty()
+    val savedDocuments: List<UserPassengerDocumentResponse> get() = savedDocumentsStatus.dataOrEmpty()
     val selectedSavedDocument: UserPassengerDocumentResponse? get() = savedDocuments.firstOrNull { it.id == savedDocumentId }
 }
