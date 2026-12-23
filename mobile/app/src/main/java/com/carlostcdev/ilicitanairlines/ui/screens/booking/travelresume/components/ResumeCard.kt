@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.sections
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -25,6 +25,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
+import com.carlostcdev.ilicitanairlines.ui.sections.InformationCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing

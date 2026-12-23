@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.screens.auth.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

@@ -7,7 +7,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
-import com.carlostcdev.ilicitanairlines.ui.sections.HeaderHome
+import com.carlostcdev.ilicitanairlines.ui.screens.home.components.HeaderHome
 
 @Composable
 fun ScreenHeaderBar(

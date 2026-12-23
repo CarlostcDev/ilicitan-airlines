@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
-import com.carlostcdev.ilicitanairlines.ui.sections.ResumeCard
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.components.ResumeCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import java.time.format.DateTimeFormatter
 import java.util.Locale

@@ -10,12 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
-import com.carlostcdev.ilicitanairlines.model.FooterItem
+import com.carlostcdev.ilicitanairlines.ui.navigation.FooterItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
-import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -24,7 +24,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun FooterBar(
-    items: List<FooterItem>,
+    items: List<FooterItems.FooterItem>,
     selectedKey: NavKey?,
     onSelect: (NavKey) -> Unit,
     modifier: Modifier = Modifier,
@@ -37,19 +37,21 @@ fun FooterBar(
     ) {
         items.forEach { item ->
             val selected = item.key == selectedKey
+            val label = stringResource(item.label)
+
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(item.key) },
                 icon = {
                     Icon(
                         painter = painterResource(item.icon),
-                        contentDescription = item.label,
+                        contentDescription = label,
                         modifier = Modifier.size(AppDimensions.ic24)
                     )
                 },
                 label = {
                     Text(
-                        text = item.label,
+                        text = label,
                         fontSize = AppTextSizes.t12,
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                     )
@@ -71,7 +73,7 @@ fun FooterBar(
 private fun FooterBarPreview() {
     IlicitanAirlinesTheme {
         FooterBar(
-            items = footerItemList(true),
+            items = FooterItems.get(true),
             selectedKey = Home,
             onSelect = {}
         )

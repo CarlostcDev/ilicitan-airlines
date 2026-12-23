@@ -49,7 +49,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
-import com.carlostcdev.ilicitanairlines.ui.sections.FlightCard
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.components.FlightCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes

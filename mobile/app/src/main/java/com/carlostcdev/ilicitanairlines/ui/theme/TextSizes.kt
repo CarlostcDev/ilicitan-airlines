@@ -5,7 +5,6 @@ import androidx.compose.ui.unit.sp
 object AppTextSizes {
     val t6 = 6.sp
     val t8 = 8.sp
-    val t10 = 10.sp
     val t12 = 12.sp
     val t14 = 14.sp
     val t16 = 16.sp

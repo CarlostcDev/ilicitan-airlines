@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.sections
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

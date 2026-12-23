@@ -12,7 +12,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
-import com.carlostcdev.ilicitanairlines.ui.sections.SelectSeatCard
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.components.SelectSeatCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 
 @Composable

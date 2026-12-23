@@ -44,7 +44,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.DatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.DateRangePicker
-import com.carlostcdev.ilicitanairlines.ui.components.GlobalMap
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder

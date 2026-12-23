@@ -39,9 +39,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
-import com.carlostcdev.ilicitanairlines.ui.components.EmailVerificationDialog
-import com.carlostcdev.ilicitanairlines.ui.components.GoogleButton
-import com.carlostcdev.ilicitanairlines.ui.components.GoogleLinkBottomSheet
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.EmailVerificationDialog
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleButton
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleLinkBottomSheet
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField

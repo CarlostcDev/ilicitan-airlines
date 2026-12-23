@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines
+package com.carlostcdev.ilicitanairlines.ui
 
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -21,12 +21,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import com.carlostcdev.ilicitanairlines.ui.navigation.FooterItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.Login
 import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
@@ -39,7 +41,6 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
-import com.carlostcdev.ilicitanairlines.ui.navigation.footerItemList
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.registration.RegistrationScreen
@@ -130,7 +131,7 @@ fun IlicitanAirlinesApp(
             bottomBar = {
                 if (!isScreenWithoutFooter) {
                     FooterBar(
-                        items = footerItemList(authState.isLogged),
+                        items = FooterItems.get(authState.isLogged),
                         selectedKey = currentKey,
                         onSelect = ::navigateToSection,
                         onScreen = isScreenWithSecondaryFooter
