@@ -7,15 +7,14 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepo
 import com.carlostcdev.ilicitanairlines.data.remote.flight.toFlights
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class FlightsViewModel @Inject constructor(
@@ -44,35 +43,26 @@ class FlightsViewModel @Inject constructor(
 
     fun searchFlights(booking: BookingUiState) {
         searchJob?.cancel()
-        val request = createRequest(booking)
+        val searchRequest = createRequest(booking)
         val origin = booking.originAirport
         val destination = booking.destinationAirport
-
-        if (request == null || origin == null || destination == null) {
+        if (searchRequest == null || origin == null || destination == null) {
             currentSearch = null
             _uiState.value = FlightsUiState(RequestStatus.Error)
             return
         }
 
-        currentSearch = request
+        currentSearch = searchRequest
         _uiState.value = FlightsUiState(RequestStatus.Loading)
-
         searchJob = viewModelScope.launch {
-            try {
-                val response = flightRepository.searchFlights(request)
-                coroutineContext.ensureActive()
-
-                val result = FlightSearchResult(
+            val result = request {
+                val response = flightRepository.searchFlights(searchRequest)
+                FlightSearchResult(
                     outboundFlights = response.outboundFlights.flatMap { it.toFlights(origin.cityName, destination.cityName) },
                     returnFlights = response.returnFlights.flatMap { it.toFlights(destination.cityName, origin.cityName) }
                 )
-                _uiState.value = FlightsUiState(RequestStatus.Success(result))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                coroutineContext.ensureActive()
-                _uiState.value = FlightsUiState(RequestStatus.Error)
             }
+            _uiState.value = FlightsUiState(result)
         }
     }
 

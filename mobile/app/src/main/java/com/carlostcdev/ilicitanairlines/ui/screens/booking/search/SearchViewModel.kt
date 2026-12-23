@@ -1,6 +1,5 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
@@ -12,17 +11,16 @@ import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
@@ -160,46 +158,33 @@ class SearchViewModel @Inject constructor(
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
         _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
         viewModelScope.launch {
-            try {
-                val airports = airportRepository.getDepartureAirports()
-                _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Success(airports)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Error) }
+            val result = request {
+                airportRepository.getDepartureAirports()
             }
+            _uiState.update { it.copy(departureAirportsStatus = result) }
         }
     }
 
     private fun loadArrivalAirports(originId: Long) {
         arrivalAirportsJob = viewModelScope.launch {
-            try {
-                val airports = airportRepository.getArrivalAirports(originId)
-                _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Success(airports))
-                    else it
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                _uiState.update {
-                    if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = RequestStatus.Error)
-                    else it
-                }
+            val result = request {
+                airportRepository.getArrivalAirports(originId)
+            }
+            _uiState.update {
+                if (it.selectedOrigin?.id == originId) it.copy(arrivalAirportsStatus = result)
+                else it
             }
         }
     }
 
     fun loadGlobalDestinations() {
         if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return
-
         clearGlobalDestinations()
-
         val current = _uiState.value
         val origin = current.selectedOrigin ?: return
         val departureDate = current.departureDate ?: return
         val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return else null
-        val request = GlobalFlightSearchRequest(
+        val searchRequest = GlobalFlightSearchRequest(
             originIata = origin.iataCode,
             departureDate = departureDate,
             returnDate = returnDate,
@@ -208,19 +193,10 @@ class SearchViewModel @Inject constructor(
         )
         _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Loading) }
         globalSearchJob = viewModelScope.launch {
-            try {
-                Log.d("GLOBAL_SEARCH", "Request: $request")
-                val response = flightRepository.searchGlobalFlights(request)
-                Log.d("GLOBAL_SEARCH", "Response: $response")
-                coroutineContext.ensureActive()
-                _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Success(response)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.e("GLOBAL_SEARCH", "Error", e)
-                coroutineContext.ensureActive()
-                _uiState.update { it.copy(globalDestinationsStatus = RequestStatus.Error) }
+            val result = request {
+                flightRepository.searchGlobalFlights(searchRequest)
             }
+            _uiState.update { it.copy(globalDestinationsStatus = result) }
         }
     }
 

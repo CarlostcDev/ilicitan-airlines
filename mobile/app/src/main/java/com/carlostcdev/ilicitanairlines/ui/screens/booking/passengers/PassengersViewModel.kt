@@ -11,20 +11,16 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserA
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.request
 import com.carlostcdev.ilicitanairlines.ui.validation.PassengerValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.SerializationException
-import retrofit2.HttpException
-import java.io.IOException
 import java.time.LocalDate
 import java.util.Locale
 import javax.inject.Inject
@@ -202,7 +198,6 @@ class PassengersViewModel @Inject constructor(
                 userAccountRepository.getDocuments(passengerId)
             }
             if (sessionId != currentSessionId) return@launch
-
             updateForm(index) {
                 if (it.savedPassengerId == passengerId) {
                     it.copy(savedDocumentsStatus = result)
@@ -259,11 +254,9 @@ class PassengersViewModel @Inject constructor(
 
     fun confirmPassengers(expectedCount: Int, travelEndDate: LocalDate): List<BookingPassenger>? {
         if (currentSessionId != observedSessionId) return null
-
         val forms = _uiState.value.forms
         if (forms.size != expectedCount || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
-
         val documentKeys = forms.map {
             Triple(
                 it.document.issuingCountry,
@@ -275,7 +268,6 @@ class PassengersViewModel @Inject constructor(
         val validatedForms = forms.mapIndexed { index, form ->
             val errors = PassengerValidator.validate(form, travelEndDate)
             val duplicated = documentKeys.count { it == documentKeys[index] } > 1
-
             form.copy(
                 errors = if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
                     errors.copy(documentNumber = R.string.error_document_duplicated)
@@ -284,9 +276,7 @@ class PassengersViewModel @Inject constructor(
         }
 
         _uiState.update { it.copy(forms = validatedForms) }
-
         if (validatedForms.any { !it.errors.isValid }) return null
-
         return validatedForms.mapIndexed { index, form ->
             BookingPassenger(
                 passengerNumber = index + 1,
@@ -301,19 +291,5 @@ class PassengersViewModel @Inject constructor(
                 documentExpiryDate = requireNotNull(form.document.documentExpiryDate)
             )
         }
-    }
-
-    private suspend fun <T> request(block: suspend () -> T): RequestStatus<T> {
-        val result: RequestStatus<T> = try {
-            RequestStatus.Success(block())
-        } catch (_: IOException) {
-            RequestStatus.Error
-        } catch (_: HttpException) {
-            RequestStatus.Error
-        } catch (_: SerializationException) {
-            RequestStatus.Error
-        }
-        currentCoroutineContext().ensureActive()
-        return result
     }
 }

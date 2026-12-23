@@ -6,11 +6,10 @@ import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.SeatRespon
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.SeatRepository
 import com.carlostcdev.ilicitanairlines.ui.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -27,22 +26,15 @@ class SeatMapViewModel @Inject constructor(
     fun getSeatMap(flightId: Long, cabinClass: CabinClassType, selectedSeatId: Long? = null) {
         seatMapJob?.cancel()
         _uiState.value = SeatMapUiState(seatMapStatus = RequestStatus.Loading)
-
         seatMapJob = viewModelScope.launch {
-            try {
-                val response = seatRepository.getSeatMap(flightId, cabinClass.name)
-                coroutineContext.ensureActive()
-                _uiState.update {
-                    it.copy(
-                        seatMapStatus = RequestStatus.Success(response),
-                        selectedSeat = response.seats.firstOrNull { seat -> seat.id == selectedSeatId }
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                coroutineContext.ensureActive()
-                _uiState.update { it.copy(seatMapStatus = RequestStatus.Error) }
+            val result = request {
+                seatRepository.getSeatMap(flightId, cabinClass.name)
+            }
+            _uiState.update {
+                it.copy(
+                    seatMapStatus = result,
+                    selectedSeat = result.dataOrNull()?.seats?.firstOrNull { seat -> seat.id == selectedSeatId }
+                )
             }
         }
     }

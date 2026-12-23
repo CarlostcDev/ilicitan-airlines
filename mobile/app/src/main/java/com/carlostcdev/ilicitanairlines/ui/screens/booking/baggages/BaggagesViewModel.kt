@@ -5,9 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRepository
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.toBaggage
 import com.carlostcdev.ilicitanairlines.ui.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.ui.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,16 +30,10 @@ class BaggagesViewModel @Inject constructor(
         baggageJob?.cancel()
         baggageJob = viewModelScope.launch {
             _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Loading) }
-
-            try {
-                val baggageOptions = baggageRepository.getAllActiveBaggageOptions()
-                val baggages = baggageOptions.map { it.toBaggage() }
-                _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Success(baggages)) }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Error) }
+            val result = request {
+                baggageRepository.getAllActiveBaggageOptions().map { it.toBaggage() }
             }
+            _uiState.update { it.copy(baggageOptionsStatus = result) }
         }
     }
 
