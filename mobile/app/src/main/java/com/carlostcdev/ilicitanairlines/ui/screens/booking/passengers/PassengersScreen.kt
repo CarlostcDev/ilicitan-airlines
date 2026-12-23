@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components.PassengerDocumentForm
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components.PassengerForm
@@ -33,7 +34,8 @@ import java.time.LocalDate
 fun PassengersScreen(
     user: UserAccountResponse?,
     isLogged: Boolean,
-    passengerCount: Int,
+    passengerTypes: List<PassengerType>,
+    travelStartDate: LocalDate?,
     travelEndDate: LocalDate?,
     confirmedPassengers: List<BookingPassenger>,
     onConfirm: (List<BookingPassenger>) -> Unit,
@@ -43,10 +45,9 @@ fun PassengersScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-
-    val showSavedPassengersStatus = isLogged &&
-            (state.savedPassengersStatus == RequestStatus.Loading ||
-                    state.savedPassengersStatus == RequestStatus.Error)
+    val passengerCount = passengerTypes.size
+    val departureDate = travelStartDate ?: return
+    val showSavedPassengersStatus = isLogged && (state.savedPassengersStatus == RequestStatus.Loading || state.savedPassengersStatus == RequestStatus.Error)
 
     LaunchedEffect(isLogged, user?.id) {
         viewModel.loadPassengers(isLogged)
@@ -86,16 +87,19 @@ fun PassengersScreen(
         }
 
         itemsIndexed(state.forms) { index, form ->
+            val passengerType = passengerTypes.getOrNull(index) ?: return@itemsIndexed
+
             PassengerForm(
                 index = index,
+                passengerType = passengerType,
                 state = form,
                 savedPassengers = state.savedPassengers.filter { passenger ->
                     state.forms.none { it != form && it.savedPassengerId == passenger.id }
                 },
-                onSelectPassenger = { viewModel.selectSavedPassenger(index, it) },
+                onSelectPassenger = { viewModel.selectSavedPassenger(index, it, passengerType, departureDate) },
                 onChangeGender = { viewModel.onChangeGender(index, it) },
                 onClear = { viewModel.clearPassenger(index) },
-                onChangeBirthDate = { viewModel.onChangeBirthDate(index, it) },
+                onChangeBirthDate = { viewModel.onChangeBirthDate(index, it, passengerType, departureDate) },
                 onChangeNationality = { viewModel.onChangeNationality(index, it) },
                 documentContent = {
                     PassengerDocumentForm(
@@ -116,7 +120,7 @@ fun PassengersScreen(
                         state.forms.none { it.documentDetailsStatus == RequestStatus.Loading },
                 onClick = {
                     travelEndDate?.let { date ->
-                        val passengers = viewModel.confirmPassengers(passengerCount, date)
+                        val passengers = viewModel.confirmPassengers(passengerTypes, departureDate, date)
 
                         if (passengers != null) {
                             onConfirm(passengers)

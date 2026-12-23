@@ -9,6 +9,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.UserAccountRepository
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import com.carlostcdev.ilicitanairlines.util.validation.PassengerValidator
@@ -120,7 +121,7 @@ class PassengersViewModel @Inject constructor(
         _uiState.update { it.copy(forms = forms) }
     }
 
-    fun selectSavedPassenger(index: Int, passenger: UserPassengerResponse) {
+    fun selectSavedPassenger(index: Int, passenger: UserPassengerResponse, passengerType: PassengerType, travelStartDate: LocalDate) {
         if (activeSessionId() == null) return
 
         val savedPassenger = _uiState.value.savedPassengers.firstOrNull {
@@ -135,7 +136,10 @@ class PassengersViewModel @Inject constructor(
                 lastName = TextFieldState(savedPassenger.lastName),
                 gender = savedPassenger.gender,
                 birthDate = savedPassenger.birthDate,
-                nationalityCountry = savedPassenger.nationalityCountry
+                nationalityCountry = savedPassenger.nationalityCountry,
+                errors = PassengerFormErrors(
+                    birthDate = PassengerValidator.validateBirthDate(savedPassenger.birthDate, passengerType, travelStartDate)
+                )
             )
         }
         loadSavedDocuments(index)
@@ -155,8 +159,15 @@ class PassengersViewModel @Inject constructor(
         updateForm(index) { PassengerFormState() }
     }
 
-    fun onChangeBirthDate(index: Int, date: LocalDate?) {
-        updateForm(index) { it.copy(birthDate = date) }
+    fun onChangeBirthDate(index: Int, date: LocalDate?, passengerType: PassengerType, travelStartDate: LocalDate) {
+        updateForm(index) {
+            it.copy(
+                birthDate = date,
+                errors = it.errors.copy(
+                    birthDate = PassengerValidator.validateBirthDate(date, passengerType, travelStartDate)
+                )
+            )
+        }
     }
 
     fun onChangeNationality(index: Int, countryCode: String) {
@@ -250,13 +261,13 @@ class PassengersViewModel @Inject constructor(
         }
     }
 
-    fun confirmPassengers(expectedCount: Int, travelEndDate: LocalDate): List<BookingPassenger>? {
+    fun confirmPassengers(passengerTypes: List<PassengerType>, travelStartDate: LocalDate, travelEndDate: LocalDate): List<BookingPassenger>? {
         if (currentSessionId != observedSessionId) return null
         val forms = _uiState.value.forms
-        if (forms.size != expectedCount || forms.isEmpty()) return null
+        if (forms.size != passengerTypes.size || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
 
-        val errors = PassengerValidator.validateAll(forms, travelEndDate)
+        val errors = PassengerValidator.validateAll(forms, passengerTypes, travelStartDate, travelEndDate)
         val validatedForms = forms.zip(errors) { form, error ->
             form.copy(errors = error)
         }

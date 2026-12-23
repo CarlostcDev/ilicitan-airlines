@@ -6,6 +6,7 @@ import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.SeatAssignments
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import java.time.LocalDate
 
@@ -37,4 +38,5 @@ data class BookingUiState(
             outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
             inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }
         ).maxOrNull()
+    val passengerTypes: List<PassengerType> get() = List(adultPassengers) { PassengerType.ADULT } + List(minorPassengers) { PassengerType.MINOR }
 }

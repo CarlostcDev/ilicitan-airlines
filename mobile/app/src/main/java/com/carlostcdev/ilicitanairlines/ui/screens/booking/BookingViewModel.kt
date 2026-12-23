@@ -69,9 +69,12 @@ class BookingViewModel: ViewModel() {
     fun setPassengers(passengers: List<BookingPassenger>) {
         _uiState.update { state ->
             require(passengers.size == state.totalPassengers)
-            state.copy(
-                confirmedPassengers = passengers.toList()
-            )
+            require(passengers.map { it.passengerNumber } == (1..state.totalPassengers).toList())
+            val travelStartDate = requireNotNull(state.outboundDate)
+            require(passengers.zip(state.passengerTypes).all { [passenger, type] ->
+                !passenger.birthDate.isAfter(LocalDate.now()) && type.matchesAge(passenger.birthDate, travelStartDate)
+            })
+            state.copy(confirmedPassengers = passengers.toList())
         }
     }
 

@@ -83,7 +83,7 @@ fun PassengerOptions(
                 onDecrement = { onRemovePassenger(PassengerType.ADULT) }
             )
             NumberStepper(
-                label = stringResource(R.string.minor, 12),
+                label = stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE),
                 value = minorPassengers,
                 minValue = 0,
                 maxValue = minorPassengers + (maxPassengers - totalPassengers),

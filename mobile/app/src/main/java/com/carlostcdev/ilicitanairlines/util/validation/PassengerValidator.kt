@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.util.validation
 
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormErrors
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import java.time.LocalDate
@@ -9,7 +10,7 @@ import java.util.Locale
 object PassengerValidator {
     private val countries = Locale.getISOCountries().toSet()
 
-    fun validate(form: PassengerFormState, travelEndDate: LocalDate): PassengerFormErrors {
+    fun validate(form: PassengerFormState, passengerType: PassengerType, travelStartDate: LocalDate, travelEndDate: LocalDate): PassengerFormErrors {
         val firstName = form.firstName.text.toString().trim()
         val lastName = form.lastName.text.toString().trim()
         val document = form.document
@@ -18,11 +19,7 @@ object PassengerValidator {
         return PassengerFormErrors(
             firstName = if (firstName.length > 50) R.string.error_first_name_invalid else AuthValidator.validateFirstName(firstName),
             lastName = if (lastName.length > 100) R.string.error_last_name_invalid else AuthValidator.validateLastName(lastName),
-            birthDate = when {
-                form.birthDate == null -> R.string.error_birth_date_required
-                form.birthDate.isAfter(LocalDate.now()) -> R.string.error_birth_date_invalid
-                else -> null
-            },
+            birthDate = validateBirthDate(form.birthDate, passengerType, travelStartDate),
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
             gender = if (form.gender == null) R.string.error_gender_invalid else null,
             documentType = if (document.documentType == null) R.string.error_document_type_required else null,
@@ -40,7 +37,14 @@ object PassengerValidator {
         )
     }
 
-    fun validateAll(forms: List<PassengerFormState>, travelEndDate: LocalDate): List<PassengerFormErrors> {
+    fun validateAll(
+        forms: List<PassengerFormState>,
+        passengerTypes: List<PassengerType>,
+        travelStartDate: LocalDate,
+        travelEndDate: LocalDate
+    ): List<PassengerFormErrors> {
+        require(forms.size == passengerTypes.size)
+
         val documentKeys = forms.map {
             Triple(
                 it.document.issuingCountry,
@@ -51,12 +55,19 @@ object PassengerValidator {
         val documentCounts = documentKeys.groupingBy { it }.eachCount()
 
         return forms.mapIndexed { index, form ->
-            val errors = validate(form, travelEndDate)
+            val errors = validate(form, passengerTypes[index], travelStartDate, travelEndDate)
             val duplicated = documentCounts.getValue(documentKeys[index]) > 1
 
             if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {
                 errors.copy(documentNumber = R.string.error_document_duplicated)
             } else errors
         }
+    }
+
+    fun validateBirthDate(birthDate: LocalDate?, passengerType: PassengerType, travelStartDate: LocalDate): Int? = when {
+        birthDate == null -> R.string.error_birth_date_required
+        birthDate.isAfter(LocalDate.now()) -> R.string.error_birth_date_invalid
+        !passengerType.matchesAge(birthDate, travelStartDate) -> R.string.error_passenger_age_category
+        else -> null
     }
 }

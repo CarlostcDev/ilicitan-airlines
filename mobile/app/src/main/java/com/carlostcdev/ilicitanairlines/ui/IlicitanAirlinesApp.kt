@@ -261,7 +261,8 @@ fun IlicitanAirlinesApp(
                         PassengersScreen(
                             user = user,
                             isLogged = authState.isLogged,
-                            passengerCount = bookingState.totalPassengers,
+                            passengerTypes = bookingState.passengerTypes,
+                            travelStartDate = bookingState.outboundDate,
                             travelEndDate = bookingState.travelEndDate,
                             confirmedPassengers = bookingState.confirmedPassengers,
                             onConfirm = bookingViewModel::setPassengers

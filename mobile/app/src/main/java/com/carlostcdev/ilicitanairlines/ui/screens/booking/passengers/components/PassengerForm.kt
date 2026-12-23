@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
@@ -38,6 +39,7 @@ import java.time.LocalDate
 fun PassengerForm(
     index: Int,
     state: PassengerFormState,
+    passengerType: PassengerType,
     savedPassengers: List<UserPassengerResponse>,
     onSelectPassenger: (UserPassengerResponse) -> Unit,
     onChangeGender: (Gender) -> Unit,
@@ -71,7 +73,14 @@ fun PassengerForm(
                 )
 
                 Text(
-                    text = stringResource(R.string.passenger_number, index + 1),
+                    text = stringResource(
+                        R.string.comparation,
+                        stringResource(R.string.passenger_number, index + 1),
+                        when (passengerType) {
+                            PassengerType.ADULT -> stringResource(R.string.adult)
+                            PassengerType.MINOR -> stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE)
+                        }
+                    ),
                     fontSize = AppTextSizes.t20,
                     fontWeight = FontWeight.SemiBold,
                     color = Palette.white

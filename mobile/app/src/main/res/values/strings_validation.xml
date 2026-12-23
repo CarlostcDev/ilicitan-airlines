@@ -28,4 +28,5 @@
     <string name="error_document_expiry_required">Selecciona la fecha de caducidad.</string>
     <string name="error_document_expired">El documento debe estar vigente durante todo el viaje.</string>
     <string name="error_departure_date_invalid">La fecha de salida no puede ser anterior a hoy.</string>
+    <string name="error_passenger_age_category">La edad del pasajero no corresponde a la categoría seleccionada.</string>
 </resources>
