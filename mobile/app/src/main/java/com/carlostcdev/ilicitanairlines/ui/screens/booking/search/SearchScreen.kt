@@ -75,7 +75,8 @@ fun SearchScreen(
             inboundDate = arrivalDate,
             travelType = current.selectedTravelType,
             travelClass = current.selectedCabinClass,
-            totalPassengers = current.totalPassengers
+            adultPassengers = current.passengers,
+            minorPassengers = current.minorPassengers
         )
 
         onSearchFlights()

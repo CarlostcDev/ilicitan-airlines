@@ -16,7 +16,8 @@ data class BookingUiState(
     val inboundDate: LocalDate? = null,
     val travelType: TravelType = TravelType.ROUND_TRIP,
     val travelClass: CabinClassType = CabinClassType.ECONOMY,
-    val passengers: Int = 1,
+    val adultPassengers: Int = 1,
+    val minorPassengers: Int = 0,
     val outboundFlight: Flight? = null,
     val inboundFlight: Flight? = null,
     val outboundBaggages: Set<Baggage> = emptySet(),
@@ -28,12 +29,13 @@ data class BookingUiState(
     val baggagesConfirmed: Boolean = false,
     val confirmedPassengers: List<BookingPassenger> = emptyList(),
 ) {
+    val totalPassengers: Int get() = adultPassengers + minorPassengers
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
-    val isBookingCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null && passengers in 1..8 &&
-            outboundFlight != null && baggagesConfirmed && outboundBaggages.any { it.included } && (outboundSeat != null || outboundRandomSeat) &&
+    val isBookingCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null && adultPassengers >= 1 && minorPassengers >= 0
+            && totalPassengers in 1..8 && outboundFlight != null && baggagesConfirmed && outboundBaggages.any { it.included } && (outboundSeat != null || outboundRandomSeat) &&
             (!isRoundTrip || (inboundDate != null && inboundFlight != null && inboundBaggages.any { it.included } && (inboundSeat != null || inboundRandomSeat)))
-    val arePassengersConfirmed: Boolean get() = passengers > 0 && confirmedPassengers.size == passengers
+    val arePassengersConfirmed: Boolean get() = totalPassengers > 0 && confirmedPassengers.size == totalPassengers
     val travelEndDate: LocalDate? get() = listOfNotNull(outboundDate, inboundDate,
             outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
             inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }

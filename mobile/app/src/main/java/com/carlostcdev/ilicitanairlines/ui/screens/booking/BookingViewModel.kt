@@ -25,7 +25,8 @@ class BookingViewModel: ViewModel() {
         inboundDate: LocalDate?,
         travelType: TravelType,
         travelClass: CabinClassType,
-        totalPassengers: Int
+        adultPassengers: Int,
+        minorPassengers: Int
     ) {
         _uiState.value = BookingUiState(
             originAirport = origin,
@@ -34,7 +35,8 @@ class BookingViewModel: ViewModel() {
             inboundDate = if (travelType == TravelType.ROUND_TRIP) inboundDate else null,
             travelType = travelType,
             travelClass = travelClass,
-            passengers = totalPassengers
+            adultPassengers = adultPassengers,
+            minorPassengers = minorPassengers
         )
     }
 
@@ -81,7 +83,7 @@ class BookingViewModel: ViewModel() {
 
     fun setPassengers(passengers: List<BookingPassenger>) {
         _uiState.update { state ->
-            require(passengers.size == state.passengers)
+            require(passengers.size == state.totalPassengers)
             state.copy(
                 confirmedPassengers = passengers.toList()
             )
