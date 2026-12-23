@@ -5,12 +5,13 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.Airport
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFlightDestinationResponse
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
+import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.dataOrEmpty
 import java.time.LocalDate
 
 data class SearchUiState(
-    val selectedTab: Int = TravelType.ROUND_TRIP.index,
+    val selectedTab: SearchTab = SearchTab.ROUND_TRIP,
     val selectedTravelType: TravelType = TravelType.ROUND_TRIP,
     val selectedCabinClass: CabinClassType = CabinClassType.ECONOMY,
     val departureDate: LocalDate? = null,
@@ -34,7 +35,7 @@ data class SearchUiState(
     val globalDestinations: List<GlobalFlightDestinationResponse> get() = globalDestinationsStatus.dataOrEmpty()
     val isRoundTrip: Boolean get() = selectedTravelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = selectedTravelType == TravelType.ONE_WAY
-    val isGlobalView: Boolean get() = selectedTab == 2
+    val isGlobalView: Boolean get() = selectedTab == SearchTab.GLOBAL
     val isGlobalViewCompleted: Boolean get() = selectedOrigin != null && departureDate != null && (isOneWay || arrivalDate != null)
     val isSearchCompleted: Boolean get() = isGlobalViewCompleted && selectedDestination != null
     val totalPassengers: Int get() = passengers + minorPassengers

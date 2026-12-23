@@ -9,6 +9,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepo
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
+import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import com.carlostcdev.ilicitanairlines.util.validation.SearchValidator
@@ -33,17 +34,13 @@ class SearchViewModel @Inject constructor(
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
     init { loadDepartureAirports() }
 
-    fun onChangeTab(index: Int) {
-        if (_uiState.value.selectedTab == index) return
+    fun onChangeTab(tab: SearchTab) {
+        if (_uiState.value.selectedTab == tab) return
         _uiState.update {
             it.copy(
-                selectedTab = index,
-                selectedTravelType = when (index) {
-                    TravelType.ROUND_TRIP.index -> TravelType.ROUND_TRIP
-                    TravelType.ONE_WAY.index -> TravelType.ONE_WAY
-                    else -> it.selectedTravelType
-                },
-                selectedDestination = if (index == 2) null else it.selectedDestination,
+                selectedTab = tab,
+                selectedTravelType = tab.travelType ?: it.selectedTravelType,
+                selectedDestination = if (tab == SearchTab.GLOBAL) null else it.selectedDestination,
                 arrivalDate = null,
                 originError = null,
                 destinationError = null,
@@ -57,7 +54,7 @@ class SearchViewModel @Inject constructor(
         if (_uiState.value.selectedTravelType == travelType) return
         _uiState.update {
             it.copy(
-                selectedTab = if (it.isGlobalView) it.selectedTab else travelType.index,
+                selectedTab = if (it.isGlobalView) SearchTab.GLOBAL else SearchTab.fromTravelType(travelType),
                 selectedTravelType = travelType,
                 departureDate = null,
                 arrivalDate = null,
@@ -127,10 +124,6 @@ class SearchViewModel @Inject constructor(
             )
         }
         clearGlobalDestinations()
-    }
-
-    fun onDateSelected(date: LocalDate?) {
-        onDatesSelected(date, null)
     }
 
     fun onRemovePassenger(passengerType: PassengerType) {

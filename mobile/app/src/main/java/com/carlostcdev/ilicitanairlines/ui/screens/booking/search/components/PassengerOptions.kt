@@ -1,0 +1,171 @@
+package com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
+import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+
+@Composable
+fun PassengerOptions(
+    passengers: Int,
+    minorPassengers: Int,
+    selectedCabinClass: CabinClassType,
+    onAddPassenger: (PassengerType) -> Unit,
+    onRemovePassenger: (PassengerType) -> Unit,
+    onChangeCabinClass: (CabinClassType) -> Unit,
+    onConfirm: () -> Unit,
+    modifier: Modifier = Modifier,
+    maxPassengers: Int = 8
+) {
+    val totalPassengers = passengers + minorPassengers
+
+    Column(
+        modifier = modifier.padding(AppSpacing.p12),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Palette.lightGray, AppShapes.b15)
+                    .padding(
+                        horizontal = AppSpacing.p12,
+                        vertical = AppSpacing.p8
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.passengers),
+                    fontSize = AppTextSizes.t24,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Palette.dark
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_user),
+                    contentDescription = null
+                )
+            }
+            NumberStepper(
+                label = stringResource(R.string.adult),
+                value = passengers,
+                minValue = 1,
+                maxValue = passengers + (maxPassengers - totalPassengers),
+                onIncrement = { onAddPassenger(PassengerType.ADULT) },
+                onDecrement = { onRemovePassenger(PassengerType.ADULT) }
+            )
+            NumberStepper(
+                label = stringResource(R.string.minor, 12),
+                value = minorPassengers,
+                minValue = 0,
+                maxValue = minorPassengers + (maxPassengers - totalPassengers),
+                onIncrement = { onAddPassenger(PassengerType.MINOR) },
+                onDecrement = { onRemovePassenger(PassengerType.MINOR) }
+            )
+        }
+        Separator()
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Palette.lightGray, AppShapes.b15)
+                    .padding(
+                        horizontal = AppSpacing.p12,
+                        vertical = AppSpacing.p8
+                    ),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.cabin_class),
+                    fontSize = AppTextSizes.t24,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Palette.dark
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_cabin_class),
+                    contentDescription = null
+                )
+            }
+            Column(
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+            ) {
+                CabinClassType.entries.forEach { cabinClass ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(AppShapes.b5)
+                            .clickable { onChangeCabinClass(cabinClass) },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = cabinClass.title,
+                            fontSize = AppTextSizes.t20,
+                            color = if (cabinClass == selectedCabinClass) Palette.primary else Palette.black,
+                            modifier = Modifier.weight(1f)
+                        )
+                        RadioButton(
+                            selected = cabinClass == selectedCabinClass,
+                            onClick = null,
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Palette.primary,
+                                unselectedColor = Palette.gray
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        Separator()
+        AppButton(
+            label = stringResource(R.string.confirm),
+            onClick = onConfirm
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PassengerOptionsPreview() {
+    IlicitanAirlinesTheme {
+        PassengerOptions(
+            passengers = 2,
+            minorPassengers = 1,
+            selectedCabinClass = CabinClassType.ECONOMY,
+            onAddPassenger = {},
+            onRemovePassenger = {},
+            onChangeCabinClass = {},
+            onConfirm = {}
+        )
+    }
+}
