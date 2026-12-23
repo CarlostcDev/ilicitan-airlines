@@ -33,19 +33,13 @@ fun InformationBaggage(
     baggage: Baggage,
     modifier: Modifier = Modifier
 ) {
-    val icon = when(baggage.type) {
-        BaggageType.PERSONAL_ITEM -> R.drawable.ic_baggage_personal_item
-        BaggageType.CABIN -> R.drawable.ic_baggage_cabin
-        BaggageType.CHECKED -> R.drawable.ic_baggage_checked
-    }
-
     Row(
         modifier = modifier.height(IntrinsicSize.Min).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
-            painter = painterResource(icon),
+            painter = painterResource(baggage.type.icon),
             contentDescription = null,
             contentScale = ContentScale.FillHeight,
             modifier = Modifier

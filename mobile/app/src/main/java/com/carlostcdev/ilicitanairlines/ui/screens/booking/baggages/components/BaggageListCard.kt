@@ -115,11 +115,7 @@ fun BaggageListCard(
                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
                     Image(
-                        painter = painterResource(when(baggage.type) {
-                            BaggageType.PERSONAL_ITEM -> R.drawable.ic_baggage_personal_item
-                            BaggageType.CABIN -> R.drawable.ic_baggage_cabin
-                            BaggageType.CHECKED -> R.drawable.ic_baggage_checked
-                        }),
+                        painter = painterResource(baggage.type.icon),
                         contentDescription = null,
                         modifier = Modifier.size(AppDimensions.ic100)
                     )
