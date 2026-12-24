@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.auth
 
 import android.app.Activity
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.ViewModel
@@ -13,6 +14,10 @@ import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountManager
 import com.carlostcdev.ilicitanairlines.data.remote.auth.repository.AuthRepository
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
+import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
+import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.notifyRequestError
+import com.carlostcdev.ilicitanairlines.util.state.request
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -40,6 +45,22 @@ class AuthViewModel @Inject constructor(
     init {
         restoreSession()
     }
+
+    private fun showError(@StringRes messageRes: Int) {
+        if (_uiState.value.pendingGoogleAccount != null || _uiState.value.pendingRegistrationEmail != null) {
+            _uiState.update { it.copy(error = messageRes) }
+        } else {
+            notifyRequestError(messageRes)
+        }
+    }
+
+    private fun authErrorMessage(error: RequestStatus.Error, httpError: (Int) -> Int): Int =
+        error.httpCode?.let(httpError) ?: when (error.type) {
+            RequestErrorType.CONNECTION,
+            RequestErrorType.TIMEOUT,
+            RequestErrorType.SECURE_CONNECTION -> R.string.auth_network_error
+            else -> R.string.auth_error
+        }
 
     fun restoreSession() {
         if (_uiState.value.isLoading || !_uiState.value.isInitializing) return
@@ -94,26 +115,26 @@ class AuthViewModel @Inject constructor(
 
         viewModelScope.launch {
             try {
-                val response = authRepository.login(email.trim(), password)
-                try {
-                    sessionManager.saveSession(response)
-                } catch (_: IOException) {
-                    _uiState.update { it.copy(error = R.string.auth_storage_error) }
-                } catch (_: GeneralSecurityException) {
-                    _uiState.update { it.copy(error = R.string.auth_storage_error) }
-                }
-            } catch (e: HttpException) {
-                _uiState.update {
-                    it.copy(error = when (e.code()) {
-                        400 -> R.string.auth_invalid_credentials
-                        401 -> R.string.auth_invalid_credentials
-                        403 -> R.string.auth_verification_required
-                        429 -> R.string.auth_rate_limit
-                        else -> R.string.auth_error
-                    })
-                }
+                val response = request(
+                    onError = { error ->
+                        notifyRequestError(authErrorMessage(error) { code ->
+                            when (code) {
+                                400, 401 -> R.string.auth_invalid_credentials
+                                403 -> R.string.auth_verification_required
+                                429 -> R.string.auth_rate_limit
+                                else -> R.string.auth_error
+                            }
+                        })
+                    }
+                ) {
+                    authRepository.login(email.trim(), password)
+                }.dataOrNull() ?: return@launch
+
+                sessionManager.saveSession(response)
             } catch (_: IOException) {
-                _uiState.update { it.copy(error = R.string.auth_network_error) }
+                notifyRequestError(R.string.auth_storage_error)
+            } catch (_: GeneralSecurityException) {
+                notifyRequestError(R.string.auth_storage_error)
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -124,30 +145,53 @@ class AuthViewModel @Inject constructor(
         if (_uiState.value.isLoading || _uiState.value.isSelectingGoogleAccount) return
         _uiState.update { it.copy(isSelectingGoogleAccount = true, error = null) }
 
+        val onError: (RequestStatus.Error) -> Unit = { error ->
+            showError(authErrorMessage(error) { code ->
+                when (code) {
+                    400 -> R.string.auth_invalid_profile
+                    401 -> R.string.auth_invalid_credentials
+                    403 -> if (password != null) R.string.auth_google_link_denied else R.string.auth_verification_required
+                    409 -> R.string.auth_google_link_conflict
+                    429 -> R.string.auth_rate_limit
+                    else -> R.string.auth_error
+                }
+            })
+        }
+
         try {
-            val challenge = authRepository.requestGoogleChallenge()
+            val challenge = request(onError = onError) {
+                authRepository.requestGoogleChallenge()
+            }.dataOrNull() ?: return
+
             val credential = googleAuthManager.getCredential(activity, challenge.nonce)
             _uiState.update { it.copy(isSelectingGoogleAccount = false, isLoading = true) }
 
             val email = credential.email?.takeIf { it.isNotBlank() } ?: run {
-                _uiState.update { it.copy(error = R.string.auth_invalid_profile) }
+                showError(R.string.auth_invalid_profile)
                 return
             }
 
             val response = if (password == null) {
-                try {
+                request(
+                    onError = { error ->
+                        if (error.httpCode == 409) {
+                            _uiState.update { it.copy(pendingGoogleAccount = email) }
+                        } else {
+                            onError(error)
+                        }
+                    }
+                ) {
                     authRepository.loginWithGoogle(credential.idToken)
-                } catch (e: HttpException) {
-                    if (e.code() != 409) throw e
-                    _uiState.update { it.copy(pendingGoogleAccount = email) }
-                    return
-                }
+                }.dataOrNull() ?: return
             } else {
                 if (!email.equals(_uiState.value.pendingGoogleAccount, ignoreCase = true)) {
-                    _uiState.update { it.copy(error = R.string.auth_google_account_mismatch) }
+                    showError(R.string.auth_google_account_mismatch)
                     return
                 }
-                authRepository.linkGoogleAccount(credential.idToken, password)
+
+                request(onError = onError) {
+                    authRepository.linkGoogleAccount(credential.idToken, password)
+                }.dataOrNull() ?: return
             }
 
             sessionManager.saveSession(response)
@@ -155,27 +199,16 @@ class AuthViewModel @Inject constructor(
             _uiState.update { it.copy(error = null) }
         } catch (e: CancellationException) {
             throw e
-        } catch (e: HttpException) {
-            _uiState.update {
-                it.copy(error = when (e.code()) {
-                    400 -> R.string.auth_invalid_profile
-                    401 -> R.string.auth_invalid_credentials
-                    403 -> if (password != null) R.string.auth_google_link_denied else R.string.auth_verification_required
-                    409 -> R.string.auth_google_link_conflict
-                    429 -> R.string.auth_rate_limit
-                    else -> R.string.auth_error
-                })
-            }
         } catch (_: IOException) {
-            _uiState.update { it.copy(error = R.string.auth_network_error) }
+            showError(R.string.auth_network_error)
         } catch (_: GetCredentialException) {
-            _uiState.update { it.copy(error = R.string.auth_google_error) }
+            showError(R.string.auth_google_error)
         } catch (_: GoogleIdTokenParsingException) {
-            _uiState.update { it.copy(error = R.string.auth_google_error) }
+            showError(R.string.auth_google_error)
         } catch (_: IllegalStateException) {
-            _uiState.update { it.copy(error = R.string.auth_google_error) }
+            showError(R.string.auth_google_error)
         } catch (_: GeneralSecurityException) {
-            _uiState.update { it.copy(error = R.string.auth_storage_error) }
+            showError(R.string.auth_storage_error)
         } finally {
             _uiState.update { it.copy(isLoading = false, isSelectingGoogleAccount = false) }
         }
@@ -187,25 +220,31 @@ class AuthViewModel @Inject constructor(
         val normalizedEmail = email.trim().lowercase(Locale.ROOT)
         if (state.pendingRegistrationEmail == normalizedEmail && SystemClock.elapsedRealtime() < state.verificationResendAvailableAt) return
         _uiState.update { it.copy(isLoading = true, error = null) }
+
         viewModelScope.launch {
             try {
-                authRepository.requestEmailVerification(normalizedEmail)
-                _uiState.update {
-                    it.copy(
-                        pendingRegistrationEmail = normalizedEmail,
-                        isRegistrationCompleted = false,
-                        verificationResendAvailableAt = SystemClock.elapsedRealtime() + 60_000L
-                    )
+                val result = request(
+                    onError = { error ->
+                        showError(authErrorMessage(error) { code ->
+                            when (code) {
+                                429 -> R.string.auth_rate_limit
+                                else -> R.string.auth_error
+                            }
+                        })
+                    }
+                ) {
+                    authRepository.requestEmailVerification(normalizedEmail)
                 }
-            } catch (e: HttpException) {
-                _uiState.update {
-                    it.copy(error = when (e.code()) {
-                        429 -> R.string.auth_rate_limit
-                        else -> R.string.auth_error
-                    })
+
+                if (result is RequestStatus.Success) {
+                    _uiState.update {
+                        it.copy(
+                            pendingRegistrationEmail = normalizedEmail,
+                            isRegistrationCompleted = false,
+                            verificationResendAvailableAt = SystemClock.elapsedRealtime() + 60_000L
+                        )
+                    }
                 }
-            } catch (_: IOException) {
-                _uiState.update { it.copy(error = R.string.auth_network_error) }
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -229,9 +268,9 @@ class AuthViewModel @Inject constructor(
             try {
                 sessionManager.continueAsGuest()
             } catch (_: IOException) {
-                _uiState.update { it.copy(error = R.string.auth_storage_error) }
+                notifyRequestError(R.string.auth_storage_error)
             } catch (_: GeneralSecurityException) {
-                _uiState.update { it.copy(error = R.string.auth_storage_error) }
+                notifyRequestError(R.string.auth_storage_error)
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -243,43 +282,52 @@ class AuthViewModel @Inject constructor(
         if (state.isBusy || state.isLogged || state.pendingGoogleAccount != null) return
         val email = state.pendingRegistrationEmail ?: return
         _uiState.update { it.copy(isLoading = true, error = null) }
+
         viewModelScope.launch {
             var accountCreated = false
+
+            val onError: (RequestStatus.Error) -> Unit = { error ->
+                _uiState.update { it.copy(isRegistrationCompleted = accountCreated) }
+                showError(authErrorMessage(error) { code ->
+                    when (code) {
+                        400 -> if (accountCreated) R.string.auth_invalid_credentials else R.string.auth_invalid_verification_code
+                        401 -> R.string.auth_invalid_credentials
+                        403 -> R.string.auth_verification_required
+                        409 -> R.string.auth_email_exists
+                        429 -> R.string.auth_rate_limit
+                        else -> R.string.auth_error
+                    }
+                })
+            }
+
             try {
-                authRepository.register(
-                    firstName = firstName.trim(),
-                    lastName = lastName.trim(),
-                    email = email,
-                    verificationCode = verificationCode,
-                    password = password,
-                    phone = phone
-                )
-                accountCreated = true
-                _uiState.update { it.copy(pendingRegistrationEmail = null, verificationResendAvailableAt = 0L) }
-                val response = authRepository.login(email, password)
-                try {
-                    sessionManager.saveSession(response)
-                } catch (_: IOException) {
-                    _uiState.update { it.copy(isRegistrationCompleted = true, error = R.string.auth_storage_error) }
-                } catch (_: GeneralSecurityException) {
-                    _uiState.update { it.copy(isRegistrationCompleted = true, error = R.string.auth_storage_error) }
-                }
-            } catch (e: HttpException) {
-                _uiState.update {
-                    it.copy(
-                        isRegistrationCompleted = accountCreated,
-                        error = when (e.code()) {
-                            400 -> if (accountCreated) R.string.auth_invalid_credentials else R.string.auth_invalid_verification_code
-                            401 -> R.string.auth_invalid_credentials
-                            403 -> R.string.auth_verification_required
-                            409 -> R.string.auth_email_exists
-                            429 -> R.string.auth_rate_limit
-                            else -> R.string.auth_error
-                        }
+                val result = request(onError = onError) {
+                    authRepository.register(
+                        firstName = firstName.trim(),
+                        lastName = lastName.trim(),
+                        email = email,
+                        verificationCode = verificationCode,
+                        password = password,
+                        phone = phone
                     )
                 }
+
+                if (result !is RequestStatus.Success) return@launch
+
+                accountCreated = true
+                _uiState.update { it.copy(pendingRegistrationEmail = null, verificationResendAvailableAt = 0L) }
+
+                val response = request(onError = onError) {
+                    authRepository.login(email, password)
+                }.dataOrNull() ?: return@launch
+
+                sessionManager.saveSession(response)
             } catch (_: IOException) {
-                _uiState.update { it.copy(isRegistrationCompleted = accountCreated, error = R.string.auth_network_error) }
+                _uiState.update { it.copy(isRegistrationCompleted = accountCreated) }
+                showError(R.string.auth_storage_error)
+            } catch (_: GeneralSecurityException) {
+                _uiState.update { it.copy(isRegistrationCompleted = accountCreated) }
+                showError(R.string.auth_storage_error)
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
             }

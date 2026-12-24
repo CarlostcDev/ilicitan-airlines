@@ -8,7 +8,10 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import javax.net.ssl.SSLException
 
-suspend fun <T> request(block: suspend () -> T): RequestStatus<T> {
+suspend fun <T> request(
+    onError: (RequestStatus.Error) -> Unit = ::notifyRequestError,
+    block: suspend () -> T
+): RequestStatus<T> {
     currentCoroutineContext().ensureActive()
 
     val result = try {
@@ -37,5 +40,6 @@ suspend fun <T> request(block: suspend () -> T): RequestStatus<T> {
     }
 
     currentCoroutineContext().ensureActive()
+    if (result is RequestStatus.Error) onError(result)
     return result
 }

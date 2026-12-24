@@ -4,12 +4,16 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -23,6 +27,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
+import com.carlostcdev.ilicitanairlines.ui.components.AppSnackbar
 import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
@@ -61,6 +66,9 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.state.StatusSnackbarVisuals
+import com.carlostcdev.ilicitanairlines.util.state.snackbarEvents
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun IlicitanAirlinesApp(
@@ -81,6 +89,9 @@ fun IlicitanAirlinesApp(
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
 
+    val resources = LocalResources.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
     fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
     fun navigateFrom(from: NavKey, destination: NavKey) { if (currentKey == from) backStack.add(destination) }
     fun navigateToSection(key: NavKey) {
@@ -90,6 +101,17 @@ fun IlicitanAirlinesApp(
         backStack.clear()
         backStack.add(Home)
         if (key != Home) backStack.add(key)
+    }
+
+    LaunchedEffect(snackbarHostState, resources) {
+        snackbarEvents.collectLatest { event ->
+            snackbarHostState.showSnackbar(
+                StatusSnackbarVisuals(
+                    message = resources.getString(event.messageRes),
+                    type = event.type
+                )
+            )
+        }
     }
 
     LaunchedEffect(authState.accountType) {
@@ -138,7 +160,8 @@ fun IlicitanAirlinesApp(
                     )
                 }
             },
-            containerColor = if (isScreenWithBackgroundBlack) Palette.darkBlack else Palette.white
+            containerColor = if (isScreenWithBackgroundBlack) Palette.darkBlack else Palette.white,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) { AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type) } },
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,

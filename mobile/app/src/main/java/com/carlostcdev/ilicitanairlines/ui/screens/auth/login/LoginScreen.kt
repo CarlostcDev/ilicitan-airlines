@@ -28,12 +28,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
-import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleButton
-import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleLinkBottomSheet
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleButton
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleLinkBottomSheet
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -160,11 +160,6 @@ fun LoginScreen(
                 },
                 enabled = !authState.isBusy
             )
-            if (authState.pendingGoogleAccount == null) {
-                authState.error?.let {
-                    Text(text = stringResource(it))
-                }
-            }
         }
     }
 
