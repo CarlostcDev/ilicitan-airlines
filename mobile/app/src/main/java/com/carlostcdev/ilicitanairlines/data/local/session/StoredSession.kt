@@ -7,7 +7,7 @@ import java.util.UUID
 @Serializable
 sealed interface StoredSession {
     @Serializable
-    data object Guest : StoredSession
+    data object Guest: StoredSession
 
     @Serializable
     class Authenticated(

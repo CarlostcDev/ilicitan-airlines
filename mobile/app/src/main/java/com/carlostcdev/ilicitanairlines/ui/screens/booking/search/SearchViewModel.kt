@@ -171,15 +171,15 @@ class SearchViewModel @Inject constructor(
         }
     }
 
-    fun loadGlobalDestinations() {
-        if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return
+    fun loadGlobalDestinations(): Boolean {
+        if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return false
 
         clearGlobalDestinations()
 
         val current = _uiState.value
-        val origin = current.selectedOrigin ?: return
-        val departureDate = current.departureDate ?: return
-        val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return else null
+        val origin = current.selectedOrigin ?: return false
+        val departureDate = current.departureDate ?: return false
+        val returnDate = if (current.isRoundTrip) current.arrivalDate ?: return false else null
         val searchRequest = GlobalFlightSearchRequest(
             originIata = origin.iataCode,
             departureDate = departureDate,
@@ -195,6 +195,8 @@ class SearchViewModel @Inject constructor(
             }
             _uiState.update { it.copy(globalDestinationsStatus = result) }
         }
+
+        return true
     }
 
     fun validate(requireDestination: Boolean = true): Boolean {

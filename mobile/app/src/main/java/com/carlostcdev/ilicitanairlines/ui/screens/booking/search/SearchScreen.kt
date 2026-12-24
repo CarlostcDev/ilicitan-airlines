@@ -244,10 +244,7 @@ fun SearchScreen(
                             AppButton(
                                 label = stringResource(R.string.search_flights),
                                 onClick = {
-                                    if (viewModel.validate(requireDestination = false)) {
-                                        viewModel.loadGlobalDestinations()
-                                        onCollapse()
-                                    }
+                                    if (viewModel.loadGlobalDestinations()) onCollapse()
                                 },
                                 enabled = state.globalDestinationsStatus !is RequestStatus.Loading
                             )
