@@ -8,6 +8,7 @@ import com.carlostcdev.ilicitanairlines.model.SeatAssignments
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import java.time.LocalDate
 
 data class BookingUiState(
@@ -17,8 +18,8 @@ data class BookingUiState(
     val inboundDate: LocalDate? = null,
     val travelType: TravelType = TravelType.ROUND_TRIP,
     val travelClass: CabinClassType = CabinClassType.ECONOMY,
-    val adultPassengers: Int = 1,
-    val minorPassengers: Int = 0,
+    val adultPassengers: Int = BookingRules.MIN_ADULT_PASSENGERS,
+    val minorPassengers: Int = BookingRules.MIN_MINOR_PASSENGERS,
     val outboundFlight: Flight? = null,
     val inboundFlight: Flight? = null,
     val baggages: BaggageAssignments = BaggageAssignments(),
@@ -29,11 +30,10 @@ data class BookingUiState(
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY
     val isItineraryCompleted: Boolean get() = originAirport != null && destinationAirport != null && outboundDate != null &&
-            adultPassengers >= 1 && minorPassengers >= 0 && totalPassengers in 1..8 &&
+            BookingRules.isValidPassengerCount(adultPassengers, minorPassengers) &&
             outboundFlight != null && baggages.isComplete(totalPassengers, isRoundTrip) &&
             seats.isComplete(totalPassengers, isRoundTrip) &&
             (!isRoundTrip || (inboundDate != null && inboundFlight != null))
-
     val arePassengersConfirmed: Boolean get() = totalPassengers > 0 && confirmedPassengers.size == totalPassengers
     val isBookingCompleted: Boolean get() = isItineraryCompleted && arePassengersConfirmed
     val travelEndDate: LocalDate? get() = listOfNotNull(outboundDate, inboundDate,

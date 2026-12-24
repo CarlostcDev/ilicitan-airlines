@@ -30,6 +30,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 
 @Composable
 fun PassengerOptions(
@@ -40,8 +41,7 @@ fun PassengerOptions(
     onRemovePassenger: (PassengerType) -> Unit,
     onChangeCabinClass: (CabinClassType) -> Unit,
     onConfirm: () -> Unit,
-    modifier: Modifier = Modifier,
-    maxPassengers: Int = 8
+    modifier: Modifier = Modifier
 ) {
     val totalPassengers = passengers + minorPassengers
 
@@ -77,16 +77,16 @@ fun PassengerOptions(
             NumberStepper(
                 label = stringResource(R.string.adult),
                 value = passengers,
-                minValue = 1,
-                maxValue = passengers + (maxPassengers - totalPassengers),
+                minValue = BookingRules.MIN_ADULT_PASSENGERS,
+                maxValue = passengers + (BookingRules.MAX_PASSENGERS - totalPassengers),
                 onIncrement = { onAddPassenger(PassengerType.ADULT) },
                 onDecrement = { onRemovePassenger(PassengerType.ADULT) }
             )
             NumberStepper(
                 label = stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE),
                 value = minorPassengers,
-                minValue = 0,
-                maxValue = minorPassengers + (maxPassengers - totalPassengers),
+                minValue = BookingRules.MIN_MINOR_PASSENGERS,
+                maxValue = minorPassengers + (BookingRules.MAX_PASSENGERS - totalPassengers),
                 onIncrement = { onAddPassenger(PassengerType.MINOR) },
                 onDecrement = { onRemovePassenger(PassengerType.MINOR) }
             )

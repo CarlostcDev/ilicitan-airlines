@@ -10,6 +10,7 @@ import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import com.carlostcdev.ilicitanairlines.util.validation.SearchValidator
@@ -129,8 +130,8 @@ class SearchViewModel @Inject constructor(
     fun onRemovePassenger(passengerType: PassengerType) {
         _uiState.update { state ->
             when (passengerType) {
-                PassengerType.ADULT -> state.copy(passengers = (state.passengers - 1).coerceAtLeast(1))
-                PassengerType.MINOR -> state.copy(minorPassengers = (state.minorPassengers - 1).coerceAtLeast(0))
+                PassengerType.ADULT -> state.copy(passengers = (state.passengers - 1).coerceAtLeast(BookingRules.MIN_ADULT_PASSENGERS))
+                PassengerType.MINOR -> state.copy(minorPassengers = (state.minorPassengers - 1).coerceAtLeast(BookingRules.MIN_MINOR_PASSENGERS))
             }
         }
         clearGlobalDestinations()
@@ -138,7 +139,7 @@ class SearchViewModel @Inject constructor(
 
     fun onAddPassenger(passengerType: PassengerType) {
         _uiState.update { state ->
-            if (state.totalPassengers >= 8) state
+            if (state.totalPassengers >= BookingRules.MAX_PASSENGERS) state
             else when (passengerType) {
                 PassengerType.ADULT -> state.copy(passengers = state.passengers + 1)
                 PassengerType.MINOR -> state.copy(minorPassengers = state.minorPassengers + 1)

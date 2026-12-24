@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.model
 
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 
 data class SeatAssignments(
     val outbound: Map<Int, Seat?> = emptyMap(),
@@ -13,11 +14,7 @@ data class SeatAssignments(
 
     fun select(flightType: FlightType, passengerNumber: Int, seat: Seat?): SeatAssignments {
         val seats = this[flightType]
-
-        if (seat != null && seats.any { (number, selected) ->
-                number != passengerNumber && selected?.flightSeatId == seat.flightSeatId
-            }) return this
-
+        if (seat != null && seats.any { [number, selected] -> number != passengerNumber && selected?.flightSeatId == seat.flightSeatId }) return this
         return when (flightType) {
             FlightType.OUTBOUND -> copy(outbound = outbound + (passengerNumber to seat))
             FlightType.INBOUND -> copy(inbound = inbound + (passengerNumber to seat))
@@ -30,14 +27,12 @@ data class SeatAssignments(
     }
 
     fun isComplete(totalPassengers: Int, isRoundTrip: Boolean): Boolean {
-        if (totalPassengers !in 1..8) return false
+        if (totalPassengers !in BookingRules.MIN_PASSENGERS..BookingRules.MAX_PASSENGERS) return false
         val expected = (1..totalPassengers).toSet()
-
         fun isValid(seats: Map<Int, Seat?>): Boolean {
             val ids = seats.values.filterNotNull().map { it.flightSeatId }
             return seats.keys == expected && ids.size == ids.distinct().size
         }
-
         return isValid(outbound) && if (isRoundTrip) isValid(inbound) else inbound.isEmpty()
     }
 }

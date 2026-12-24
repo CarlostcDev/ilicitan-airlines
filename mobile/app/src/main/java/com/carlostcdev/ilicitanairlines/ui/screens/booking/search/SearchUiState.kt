@@ -6,6 +6,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.GlobalFl
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.dataOrEmpty
 import java.time.LocalDate
@@ -21,8 +22,8 @@ data class SearchUiState(
     val globalDestinationsStatus: RequestStatus<List<GlobalFlightDestinationResponse>> = RequestStatus.Idle,
     val selectedOrigin: AirportResponse? = null,
     val selectedDestination: AirportResponse? = null,
-    val passengers: Int = 1,
-    val minorPassengers: Int = 0,
+    val passengers: Int = BookingRules.MIN_ADULT_PASSENGERS,
+    val minorPassengers: Int = BookingRules.MIN_MINOR_PASSENGERS,
     @param:StringRes val originError: Int? = null,
     @param:StringRes val destinationError: Int? = null,
     @param:StringRes val departureError: Int? = null,
