@@ -91,7 +91,7 @@ fun HomeScreen(
                     modifier = Modifier.matchParentSize(),
                     onLoadFinished = { isLoading = false },
                     gradient = Brush.verticalGradient(
-                        0f to Palette.transparentGreen,
+                        0f to Palette.transparentPrimary,
                         1f to Palette.darkBlack
                     )
                 )
@@ -110,7 +110,7 @@ fun HomeScreen(
                                 if (firstName.isNotBlank()) {
                                     val start = greeting.lastIndexOf(firstName)
                                     addStyle(
-                                        style = SpanStyle(color = Palette.primaryLight),
+                                        style = SpanStyle(color = Palette.tertiary),
                                         start = start,
                                         end = start + firstName.length
                                     )

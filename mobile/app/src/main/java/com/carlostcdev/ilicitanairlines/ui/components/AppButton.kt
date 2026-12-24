@@ -69,7 +69,7 @@ fun AppButton(
                 modifier = modifier.fillMaxWidth(),
                 shape = AppShapes.b5,
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = buttonBackground ?: if (isPressed) Palette.silverGray else Palette.transparent,
+                    containerColor = buttonBackground ?: if (isPressed) Palette.silverGray else Palette.transparentSecondary,
                     contentColor = Palette.primary,
                     disabledContainerColor = Palette.gray,
                     disabledContentColor = Palette.white

@@ -212,10 +212,10 @@ fun FlightsContent(
                                     .matchParentSize()
                                     .background(
                                         Brush.verticalGradient(
-                                            0.0f to Palette.transparentGreen,
+                                            0.0f to Palette.transparentPrimary,
                                             0.3f to Palette.transparent,
                                             0.7f to Palette.transparent,
-                                            0.9f to Palette.transparentGreen,
+                                            0.9f to Palette.transparentPrimary,
                                             1.0f to Palette.secondary
                                         )
                                     )

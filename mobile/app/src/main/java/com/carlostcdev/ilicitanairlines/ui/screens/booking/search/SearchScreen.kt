@@ -280,7 +280,7 @@ fun SearchScreen(
                                     Box(
                                         modifier = Modifier
                                             .matchParentSize()
-                                            .background(Palette.transparentGreen)
+                                            .background(Palette.transparentPrimary)
                                     )
                                     state.selectedDestination?.cityName?.let {
                                         Text(

@@ -49,7 +49,7 @@ fun ActionButton(
         ActionButtonType.SECONDARY -> ButtonDefaults.buttonColors(
             containerColor = Palette.primary,
             contentColor = Palette.white,
-            disabledContainerColor = Palette.transparentGreen,
+            disabledContainerColor = Palette.transparentPrimary,
             disabledContentColor = Palette.white
         )
         ActionButtonType.TERTIARY -> ButtonDefaults.buttonColors(
