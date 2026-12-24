@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Seat
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
@@ -36,7 +38,6 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import java.util.Locale
 
 @Composable
 fun SelectSeatCard(
@@ -161,8 +162,7 @@ fun SelectSeatCard(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = (seatSelected?.cabinClass ?: "ECONOMY").uppercase(Locale.ROOT),
-                                color = Palette.black,
+                                text = stringResource(CabinClassType.fromCode(seatSelected?.cabinClass ?: "ECONOMY")?.title ?: R.string.cabin_economy).uppercase(LocalConfiguration.current.locales[0]),                                color = Palette.black,
                                 fontSize = AppTextSizes.t18,
                                 fontWeight = FontWeight.Medium,
                                 textAlign = TextAlign.Center

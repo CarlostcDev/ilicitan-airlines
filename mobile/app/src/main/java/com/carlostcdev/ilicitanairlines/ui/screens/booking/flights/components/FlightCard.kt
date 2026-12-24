@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,6 +32,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.StatusText
@@ -41,7 +43,6 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.time.LocalDateTime
-import java.util.Locale
 
 @Composable
 fun FlightCard(
@@ -73,7 +74,12 @@ fun FlightCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     StatusText(
-                        text = flight.status,
+                        text = when (flight.status) {
+                            "SCHEDULED" -> stringResource(R.string.flight_scheduled)
+                            "DELAYED" -> stringResource(R.string.flight_delayed)
+                            "CANCELLED" -> stringResource(R.string.flight_cancelled)
+                            else -> flight.status
+                        },
                         status = StatusTextType.fromStatus(flight.status)
                     )
                     IataFlight(
@@ -141,8 +147,7 @@ fun FlightCard(
                     tint = Palette.white
                 )
                 Text(
-                    text = flight.cabinClass.trim().replace(" ", "\n").uppercase(Locale.ROOT),
-                    fontSize = AppTextSizes.t14,
+                    text = (CabinClassType.fromCode(flight.fare.cabinClassCode)?.let { stringResource(it.title) } ?: flight.cabinClass).trim().replace(" ", "\n").uppercase(LocalConfiguration.current.locales[0]),                    fontSize = AppTextSizes.t14,
                     fontWeight = FontWeight.Bold,
                     color = Palette.white,
                     textAlign = TextAlign.Center,

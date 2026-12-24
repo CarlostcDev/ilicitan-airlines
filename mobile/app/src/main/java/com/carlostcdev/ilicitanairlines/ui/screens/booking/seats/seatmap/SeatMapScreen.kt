@@ -99,7 +99,7 @@ fun SeatMapScreen(
                 val selectedSeat = state.selectedSeat?.takeUnless { it.id in occupiedSeatIds }
 
                 CabinClassCard(
-                    cabinClassName = cabinClass.title,
+                    cabinClassName = stringResource(cabinClass.title),
                     cabinClassPrice = seatMap.price,
                     color = color
                 )

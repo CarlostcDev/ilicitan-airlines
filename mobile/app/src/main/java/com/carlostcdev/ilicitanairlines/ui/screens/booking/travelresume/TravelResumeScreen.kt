@@ -15,7 +15,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.components.ResumeCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.time.format.FormatStyle
 
 @Composable
 fun TravelResumeScreen(
@@ -49,7 +49,7 @@ fun TravelResumeScreen(
             destinationCode = destinationAirport.iataCode,
             destinationCity = destinationAirport.cityName,
             duration = stringResource(R.string.flight_time, outboundFlight.timeHour, outboundFlight.timeMinuts),
-            departureDate = outboundDate.format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH)),
+            departureDate = outboundDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
             departureTime = outboundFlight.departureTime,
             arrivalDate = outboundFlight.arrivalDate,
             arrivalTime = outboundFlight.arrivalTime,
@@ -70,7 +70,7 @@ fun TravelResumeScreen(
                 destinationCode = originAirport.iataCode,
                 destinationCity = originAirport.cityName,
                 duration = stringResource(R.string.flight_time, inboundFlight.timeHour, inboundFlight.timeMinuts),
-                departureDate = inboundDate.format(DateTimeFormatter.ofPattern("MMM d, uuuu", Locale.ENGLISH)),
+                departureDate = inboundDate.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)),
                 departureTime = inboundFlight.departureTime,
                 arrivalDate = inboundFlight.arrivalDate,
                 arrivalTime = inboundFlight.arrivalTime,

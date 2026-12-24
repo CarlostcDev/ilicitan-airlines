@@ -88,7 +88,7 @@ fun FlightsContent(
                         strokeWidth = AppDimensions.bw5
                     )
                     Text(
-                        text = stringResource(R.string.list_loading, "vuelos"),
+                        text = stringResource(R.string.list_loading, stringResource(R.string.flights)),
                         color = Palette.black,
                         fontWeight = FontWeight.Medium,
                         fontSize = AppTextSizes.t14

@@ -6,10 +6,10 @@ enum class StatusTextType {
     ALERT;
 
     companion object {
-        fun fromStatus(status: String): StatusTextType = when (status.trim().lowercase()) {
-            "en hora" -> SUCCESS
-            "con retraso" -> WARN
-            "cancelado" -> ALERT
+        fun fromStatus(status: String): StatusTextType = when (status) {
+            "SCHEDULED" -> SUCCESS
+            "DELAYED" -> WARN
+            "CANCELLED" -> ALERT
             else -> WARN
         }
     }

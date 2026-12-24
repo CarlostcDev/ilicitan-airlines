@@ -24,4 +24,15 @@
     <string name="price_added">+%,.2f€</string>
     <string name="quantity">%1$dx</string>
     <string name="comparation">%1$s - %2$s</string>
+
+    <string name="flights">vuelos</string>
+
+    <string name="cabin_economy">Turista</string>
+    <string name="cabin_premium">Turista premium</string>
+    <string name="cabin_business">Business</string>
+    <string name="cabin_first">Primera clase</string>
+
+    <string name="flight_scheduled">En hora</string>
+    <string name="flight_delayed">Con retraso</string>
+    <string name="flight_cancelled">Cancelado</string>
 </resources>

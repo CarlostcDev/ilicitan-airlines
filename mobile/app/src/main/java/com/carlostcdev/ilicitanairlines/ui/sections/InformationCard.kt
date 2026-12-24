@@ -21,6 +21,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
+import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.InformationBaggage
@@ -136,7 +137,7 @@ fun InformationCard(
                         fontSize = AppTextSizes.t18
                     )
                     seat?.cabinClass?.let {
-                        Text(text = it)
+                        Text(text = CabinClassType.fromCode(it)?.let { cabinClass -> stringResource(cabinClass.title) } ?: it)
                     }
                 }
                 if (seat != null) {

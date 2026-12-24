@@ -129,7 +129,7 @@ fun PassengerOptions(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = cabinClass.title,
+                            text = stringResource(cabinClass.title),
                             fontSize = AppTextSizes.t20,
                             color = if (cabinClass == selectedCabinClass) Palette.primary else Palette.black,
                             modifier = Modifier.weight(1f)
