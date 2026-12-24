@@ -52,6 +52,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import java.time.LocalDateTime
 
@@ -69,6 +70,7 @@ fun FlightsContent(
     val flights = if (isReturn) state.returnFlights else state.outboundFlights
     val noFlightsAvailable = state.outboundFlights.isEmpty() || (booking.isRoundTrip && state.returnFlights.isEmpty())
     var hasImageError by remember(destination?.cityBannerUrl) { mutableStateOf(false) }
+    val flightsStatus = state.flightsStatus
 
     when {
         state.flightsStatus == RequestStatus.Idle || state.flightsStatus == RequestStatus.Loading -> {
@@ -95,7 +97,7 @@ fun FlightsContent(
             }
         }
 
-        state.flightsStatus == RequestStatus.Error -> {
+        flightsStatus is RequestStatus.Error -> {
             Box(
                 modifier = modifier.padding(top = headerHeight).fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -113,29 +115,31 @@ fun FlightsContent(
                             modifier = Modifier.size(160.dp)
                         )
                         Text(
-                            text = stringResource(R.string.flight_error_found),
+                            text = stringResource(flightsStatus.messageRes),
                             color = Palette.error,
                             fontWeight = FontWeight.Medium,
                             fontSize = AppTextSizes.t14
                         )
                     }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.retry_again),
-                            color = Palette.warn,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = AppTextSizes.t14
-                        )
-                        Text(
-                            text = stringResource(R.string.retry),
-                            color = Palette.warn,
-                            fontWeight = FontWeight.Medium,
-                            fontSize = AppTextSizes.t14,
-                            modifier = Modifier.clickable(onClick = onRetry),
-                            textDecoration = TextDecoration.Underline
-                        )
+                    if (flightsStatus.isRetryable) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.retry_again),
+                                color = Palette.warn,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = AppTextSizes.t14
+                            )
+                            Text(
+                                text = stringResource(R.string.retry),
+                                color = Palette.warn,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = AppTextSizes.t14,
+                                modifier = Modifier.clickable(onClick = onRetry),
+                                textDecoration = TextDecoration.Underline
+                            )
+                        }
                     }
                 }
             }
@@ -322,7 +326,7 @@ private fun FlightsContentLoadingPreview() {
 private fun FlightsContentErrorPreview() {
     IlicitanAirlinesTheme {
         FlightsContent(
-            state = FlightsUiState(flightsStatus = RequestStatus.Error),
+            state = FlightsUiState(flightsStatus = RequestStatus.Error(RequestErrorType.SERVER)),
             booking = BookingUiState(),
             isReturn = false,
             headerHeight = AppSpacing.p0,

@@ -44,7 +44,7 @@ fun BaggagesScreen(
         viewModel.restoreSelection(booking)
     }
 
-    when (state.baggageOptionsStatus) {
+    when (val status = state.baggageOptionsStatus) {
         RequestStatus.Idle, RequestStatus.Loading -> {
             Box(
                 modifier = modifier.fillMaxSize(),
@@ -54,15 +54,23 @@ fun BaggagesScreen(
             }
         }
 
-        RequestStatus.Error -> {
+        is RequestStatus.Error -> {
             Box(
                 modifier = modifier.fillMaxSize().padding(AppSpacing.p12),
                 contentAlignment = Alignment.Center
             ) {
-                AppButton(
-                    label = stringResource(R.string.retry),
-                    onClick = viewModel::getBaggageOptions
-                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+                ) {
+                    Text(stringResource(status.messageRes))
+                    if (status.isRetryable) {
+                        AppButton(
+                            label = stringResource(R.string.retry),
+                            onClick = viewModel::getBaggageOptions
+                        )
+                    }
+                }
             }
         }
 

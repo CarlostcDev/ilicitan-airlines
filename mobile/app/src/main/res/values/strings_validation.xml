@@ -29,4 +29,16 @@
     <string name="error_document_expired">El documento debe estar vigente durante todo el viaje.</string>
     <string name="error_departure_date_invalid">La fecha de salida no puede ser anterior a hoy.</string>
     <string name="error_passenger_age_category">La edad del pasajero no corresponde a la categoría seleccionada.</string>
+
+    <string name="error_request_connection">No se ha podido establecer la conexión.</string>
+    <string name="error_request_timeout">Se ha agotado el tiempo de espera.</string>
+    <string name="error_request_server">El servidor no está disponible temporalmente.</string>
+    <string name="error_request_rate_limit">Demasiadas solicitudes. Inténtalo más tarde.</string>
+    <string name="error_request_unauthorized">No se ha podido autenticar la solicitud.</string>
+    <string name="error_request_forbidden">No tienes permiso para realizar esta acción.</string>
+    <string name="error_request_not_found">No se ha encontrado el recurso solicitado.</string>
+    <string name="error_request_invalid">La solicitud no es válida.</string>
+    <string name="error_request_invalid_response">La respuesta del servidor no es válida.</string>
+    <string name="error_request_secure_connection">No se ha podido establecer una conexión segura.</string>
+    <string name="error_request_unknown">Se ha producido un error inesperado.</string>
 </resources>

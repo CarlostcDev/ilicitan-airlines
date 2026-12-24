@@ -47,7 +47,7 @@ fun PassengersScreen(
     val scope = rememberCoroutineScope()
     val passengerCount = passengerTypes.size
     val departureDate = travelStartDate ?: return
-    val showSavedPassengersStatus = isLogged && (state.savedPassengersStatus == RequestStatus.Loading || state.savedPassengersStatus == RequestStatus.Error)
+    val showSavedPassengersStatus = isLogged && (state.savedPassengersStatus == RequestStatus.Loading || state.savedPassengersStatus is RequestStatus.Error)
 
     LaunchedEffect(isLogged, user?.id) {
         viewModel.loadPassengers(isLogged)
@@ -70,15 +70,17 @@ fun PassengersScreen(
     ) {
         if (showSavedPassengersStatus) {
             item {
-                when (state.savedPassengersStatus) {
+                when (val status = state.savedPassengersStatus) {
                     RequestStatus.Loading -> CircularProgressIndicator(color = Palette.primary)
-                    RequestStatus.Error -> {
+                    is RequestStatus.Error -> {
                         Column {
-                            Text(stringResource(R.string.passengers_load_error))
-                            AppButton(
-                                label = stringResource(R.string.retry),
-                                onClick = { viewModel.loadPassengers(isLogged) }
-                            )
+                            Text(stringResource(status.messageRes))
+                            if (status.isRetryable) {
+                                AppButton(
+                                    label = stringResource(R.string.retry),
+                                    onClick = { viewModel.loadPassengers(isLogged) }
+                                )
+                            }
                         }
                     }
                     else -> Unit

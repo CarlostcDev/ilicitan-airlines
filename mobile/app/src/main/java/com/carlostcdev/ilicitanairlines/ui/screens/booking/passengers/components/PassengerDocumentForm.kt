@@ -56,19 +56,21 @@ fun PassengerDocumentForm(
             fontWeight = FontWeight.SemiBold
         )
 
-        when (state.savedDocumentsStatus) {
+        when (val status = state.savedDocumentsStatus) {
             RequestStatus.Loading -> CircularProgressIndicator(color = Palette.primary)
 
-            RequestStatus.Error -> {
+            is RequestStatus.Error -> {
                 Text(
-                    text = stringResource(R.string.documents_load_error),
+                    text = stringResource(status.messageRes),
                     color = Palette.error
                 )
-                AppButton(
-                    label = stringResource(R.string.retry),
-                    onClick = onRetryDocuments,
-                    buttonType = AppButtonType.SECONDARY
-                )
+                if (status.isRetryable) {
+                    AppButton(
+                        label = stringResource(R.string.retry),
+                        onClick = onRetryDocuments,
+                        buttonType = AppButtonType.SECONDARY
+                    )
+                }
             }
 
             else -> Unit
@@ -91,9 +93,10 @@ fun PassengerDocumentForm(
         if (state.documentDetailsStatus == RequestStatus.Loading) {
             CircularProgressIndicator(color = Palette.primary)
         } else {
-            if (state.documentDetailsStatus == RequestStatus.Error) {
+            val detailsStatus = state.documentDetailsStatus
+            if (detailsStatus is RequestStatus.Error) {
                 Text(
-                    text = stringResource(R.string.document_details_load_error),
+                    text = stringResource(detailsStatus.messageRes),
                     color = Palette.error
                 )
             }

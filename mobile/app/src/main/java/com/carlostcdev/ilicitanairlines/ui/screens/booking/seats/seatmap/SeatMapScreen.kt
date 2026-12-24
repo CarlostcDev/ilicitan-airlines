@@ -83,13 +83,16 @@ fun SeatMapScreen(
                     CircularProgressIndicator(color = Palette.primary)
                 }
             }
-            RequestStatus.Error -> {
-                AppButton(
-                    label = stringResource(R.string.retry),
-                    onClick = {
-                        viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
-                    }
-                )
+            is RequestStatus.Error -> {
+                Text(stringResource(status.messageRes))
+                if (status.isRetryable) {
+                    AppButton(
+                        label = stringResource(R.string.retry),
+                        onClick = {
+                            viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
+                        }
+                    )
+                }
             }
             is RequestStatus.Success -> {
                 val seatMap = status.data

@@ -247,9 +247,9 @@ class PassengersViewModel @Inject constructor(
                         savedDocumentId = documentId,
                         documentDetailsStatus = RequestStatus.Success(Unit)
                     )
-                } else {
-                    it.copy(documentDetailsStatus = RequestStatus.Error)
-                }
+                } else if (result is RequestStatus.Error) {
+                    it.copy(documentDetailsStatus = result)
+                } else it
             }
         }
     }

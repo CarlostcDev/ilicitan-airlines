@@ -6,6 +6,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSea
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.util.mappers.toFlights
+import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -48,7 +49,7 @@ class FlightsViewModel @Inject constructor(
         val destination = booking.destinationAirport
         if (searchRequest == null || origin == null || destination == null) {
             currentSearch = null
-            _uiState.value = FlightsUiState(RequestStatus.Error)
+            _uiState.value = FlightsUiState(RequestStatus.Error(RequestErrorType.INVALID_REQUEST))
             return
         }
 
