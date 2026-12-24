@@ -35,7 +35,7 @@ fun GoogleButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     backgroundColor: Color = Palette.white,
-    fontColor: Color = Palette.dark
+    fontColor: Color = Palette.lightBlack
 ) {
     Row(
         modifier = modifier
@@ -61,7 +61,7 @@ fun GoogleButton(
         Text(
             text = text,
             fontSize = AppTextSizes.t16,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = fontColor
         )
     }

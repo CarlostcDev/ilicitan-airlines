@@ -88,6 +88,7 @@ fun IlicitanAirlinesApp(
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
+    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -168,7 +169,7 @@ fun IlicitanAirlinesApp(
                 onBack = ::navigateBack,
                 modifier = Modifier.padding(
                     start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                    top = if (isScreenWithSecondaryFooter) AppSpacing.p0 else innerPadding.calculateTopPadding(),
+                    top = if (isScreenWithoutHeader) AppSpacing.p0 else innerPadding.calculateTopPadding(),
                     end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
                     bottom = innerPadding.calculateBottomPadding()
                 ),

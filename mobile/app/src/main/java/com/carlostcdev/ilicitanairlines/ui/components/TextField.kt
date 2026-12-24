@@ -105,7 +105,7 @@ fun TextField(
             label = if (title.isNotBlank()) { {
                 Text(
                     text = if (isActive) title else placeholder,
-                    fontSize = if (isActive) AppTextSizes.t14 else AppTextSizes.t16
+                    fontSize = AppTextSizes.t14
                 )
             } } else null,
             placeholder = { Text(text = placeholder) },

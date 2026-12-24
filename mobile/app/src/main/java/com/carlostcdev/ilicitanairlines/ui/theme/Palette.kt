@@ -15,6 +15,7 @@ object Palette {
     val secondaryBlack = Color(0xFF012A15)
     val black = Color(0xFF1A1A1A)
     val dark = Color(0xFF232323)
+    val lightBlack = Color(0xFF343434)
     val darkBlack = Color(0xFF080808)
     val error = Color(0xFFCC0000)
     val success = Color(0xFF1EAB53)
