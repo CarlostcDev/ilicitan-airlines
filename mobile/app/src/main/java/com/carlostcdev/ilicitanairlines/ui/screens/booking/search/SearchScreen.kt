@@ -215,7 +215,7 @@ fun SearchScreen(
                             )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.Bottom,
+                                verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                             ) {
                                 TravelDatesPicker(

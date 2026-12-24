@@ -88,7 +88,7 @@ fun IlicitanAirlinesApp(
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
-    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
+    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -162,7 +162,11 @@ fun IlicitanAirlinesApp(
                 }
             },
             containerColor = if (isScreenWithBackgroundBlack) Palette.darkBlack else Palette.white,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) { AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type) } },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) {
+                    AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type)
+                }
+            },
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
