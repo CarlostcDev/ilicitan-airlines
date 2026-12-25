@@ -222,7 +222,8 @@ fun TextField(
         if (isError) {
             Text(
                 text = errorMsg,
-                color = Palette.error
+                color = Palette.error,
+                fontSize = AppTextSizes.t12
             )
         }
     }

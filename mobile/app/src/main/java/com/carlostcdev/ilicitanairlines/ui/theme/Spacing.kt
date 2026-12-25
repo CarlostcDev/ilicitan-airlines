@@ -15,6 +15,7 @@ object AppSpacing {
     val p24 = 24.dp
     val p26 = 26.dp
     val p28 = 28.dp
+    val p32 = 32.dp
     val p48 = 48.dp
     val p96 = 96.dp
     val pm4 = (-4).dp

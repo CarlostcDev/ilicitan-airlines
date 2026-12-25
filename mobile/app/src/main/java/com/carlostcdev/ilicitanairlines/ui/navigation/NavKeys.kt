@@ -23,6 +23,9 @@ data class SeatMap(val flightType: FlightType, val passengerNumber: Int): NavKey
 data object TravelResume: NavKey
 
 @Serializable
+data object Payment: NavKey
+
+@Serializable
 data object Search: NavKey
 
 @Serializable

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -46,6 +47,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.EmailVerificationDialog
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleLinkBottomSheet
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -55,6 +57,7 @@ import kotlinx.coroutines.launch
 fun RegistrationScreen(
     onLogin: () -> Unit,
     onClose: () -> Unit,
+    onForgotPassword: () -> Unit,
     modifier: Modifier = Modifier,
     authViewModel: AuthViewModel,
     viewModel: RegistrationViewModel = viewModel()
@@ -106,16 +109,17 @@ fun RegistrationScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.CenterEnd
+        modifier = Modifier.fillMaxWidth().padding(horizontal = AppSpacing.p20, vertical = AppSpacing.p32),
+        contentAlignment = Alignment.BottomStart
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_close),
+            painter = painterResource(R.drawable.ic_arrow_back),
             contentDescription = null,
             modifier = Modifier.clickable(
                 enabled = !authState.isBusy,
                 onClick = onClose
-            )
+            ).size(AppDimensions.ic30),
+            tint = Palette.lightBlack
         )
     }
     Column(
@@ -277,7 +281,7 @@ fun RegistrationScreen(
                 }
             },
             onDismiss = authViewModel::cancelGoogleLink,
-            onForgotPassword = {},
+            onForgotPassword = onForgotPassword,
             onClearError = authViewModel::clearError
         )
     }
