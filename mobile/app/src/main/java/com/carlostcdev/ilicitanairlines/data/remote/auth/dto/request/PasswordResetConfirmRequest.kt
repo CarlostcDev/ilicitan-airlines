@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 class PasswordResetConfirmRequest(
-    val token: String,
+    val email: String,
+    val verificationCode: String,
     val newPassword: String
 )

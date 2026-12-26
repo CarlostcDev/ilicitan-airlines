@@ -37,6 +37,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.TextField
 import com.carlostcdev.ilicitanairlines.ui.enums.ResetPasswordMode
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.EmailVerificationDialog
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -46,7 +47,6 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun ResetPasswordScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    token: String? = null,
     authViewModel: AuthViewModel,
     viewModel: ResetPasswordViewModel = hiltViewModel()
 ) {
@@ -55,18 +55,18 @@ fun ResetPasswordScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
     val user = (userState as? UserAccountState.Success)?.user
+    val writable = !state.isLoading && state.pendingResetEmail == null
 
     val mode = state.completedMode ?: when {
-        token != null -> ResetPasswordMode.CONFIRM
-        !authState.isLogged -> ResetPasswordMode.REQUEST
+        state.pendingResetEmail != null || !authState.isLogged -> ResetPasswordMode.REQUEST
         user == null -> null
         user.hasPassword -> ResetPasswordMode.CHANGE
         else -> ResetPasswordMode.SET
     }
 
-    BackHandler(enabled = state.isLoading) {}
+    BackHandler(enabled = state.isLoading && state.pendingResetEmail == null) {}
 
-    if (state.isLoading) {
+    if (state.isLoading && state.pendingResetEmail == null) {
         LoadingOverlay(message = stringResource(R.string.processing_password))
         return
     }
@@ -120,12 +120,11 @@ fun ResetPasswordScreen(
                             ResetPasswordMode.CHANGE -> R.string.change_password
                             ResetPasswordMode.SET -> R.string.set_password
                             ResetPasswordMode.REQUEST -> R.string.reset_password
-                            ResetPasswordMode.CONFIRM -> R.string.reset_password_confirm
                         }
                     )
 
                     val onSubmit: () -> Unit = {
-                        viewModel.submit(mode, activity, token)
+                        viewModel.submit(mode, activity)
                     }
 
                     Text(
@@ -137,10 +136,7 @@ fun ResetPasswordScreen(
 
                     if (state.completedMode != null) {
                         Text(
-                            text = stringResource(
-                                if (mode == ResetPasswordMode.REQUEST) R.string.auth_password_reset_requested
-                                else R.string.auth_password_updated
-                            ),
+                            text = stringResource(R.string.auth_password_updated),
                             fontSize = AppTextSizes.t14,
                             textAlign = TextAlign.Center,
                             color = Palette.darkGray
@@ -156,7 +152,6 @@ fun ResetPasswordScreen(
                                     ResetPasswordMode.CHANGE -> R.string.change_password_description
                                     ResetPasswordMode.SET -> R.string.set_password_description
                                     ResetPasswordMode.REQUEST -> R.string.reset_password_description
-                                    ResetPasswordMode.CONFIRM -> R.string.reset_password_confirm_description
                                 }
                             ),
                             fontSize = AppTextSizes.t14,
@@ -173,10 +168,11 @@ fun ResetPasswordScreen(
                                     title = stringResource(R.string.email_adress),
                                     placeholder = stringResource(R.string.enter_email_adress),
                                     errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
+                                    writable = writable,
                                     action = KeyboardOptions(
                                         keyboardType = KeyboardType.Email,
                                         autoCorrectEnabled = false,
-                                        imeAction = ImeAction.Done
+                                        imeAction = ImeAction.Next
                                     )
                                 )
                             }
@@ -187,25 +183,26 @@ fun ResetPasswordScreen(
                                     title = stringResource(R.string.current_password),
                                     placeholder = stringResource(R.string.enter_current_password),
                                     errorMsg = state.currentPasswordError?.let { stringResource(it) }.orEmpty(),
+                                    writable = writable,
                                     imeAction = ImeAction.Next
                                 )
                             }
 
-                            if (mode != ResetPasswordMode.REQUEST) {
-                                TextField(
-                                    password = state.newPassword,
-                                    title = stringResource(R.string.new_password),
-                                    placeholder = stringResource(R.string.enter_new_password),
-                                    errorMsg = state.newPasswordError?.let { stringResource(it) }.orEmpty(),
-                                    imeAction = ImeAction.Done,
-                                    onDone = onSubmit
-                                )
-                            }
+                            TextField(
+                                password = state.newPassword,
+                                title = stringResource(R.string.new_password),
+                                placeholder = stringResource(R.string.enter_new_password),
+                                errorMsg = state.newPasswordError?.let { stringResource(it) }.orEmpty(),
+                                writable = writable,
+                                imeAction = ImeAction.Done,
+                                onDone = onSubmit
+                            )
                         }
 
                         AppButton(
-                            label = if (mode == ResetPasswordMode.REQUEST) stringResource(R.string.send_reset_email) else title,
-                            onClick = onSubmit
+                            label = if (mode == ResetPasswordMode.REQUEST) stringResource(R.string.send_reset_code) else title,
+                            onClick = onSubmit,
+                            enabled = writable
                         )
                     }
                 }
@@ -214,6 +211,7 @@ fun ResetPasswordScreen(
 
         IconButton(
             onClick = onClose,
+            enabled = writable,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p48)
@@ -225,5 +223,18 @@ fun ResetPasswordScreen(
                 tint = Palette.lightBlack
             )
         }
+    }
+
+    state.pendingResetEmail?.let { email ->
+        EmailVerificationDialog(
+            email = email,
+            code = state.verificationCode,
+            resendAvailableAt = state.verificationResendAvailableAt,
+            isLoading = state.isLoading,
+            errorMsg = (state.verificationCodeError ?: state.verificationError)?.let { stringResource(it) }.orEmpty(),
+            onConfirm = viewModel::confirmPasswordReset,
+            onResend = viewModel::resendPasswordReset,
+            onDismiss = viewModel::cancelPasswordReset
+        )
     }
 }

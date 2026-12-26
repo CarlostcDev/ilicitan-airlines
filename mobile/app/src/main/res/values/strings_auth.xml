@@ -72,10 +72,11 @@
 
     <string name="change_password_description">Introduce tu contraseña actual y establece una nueva de entre 15 y 128 caracteres.</string>
     <string name="set_password_description">Establece una contraseña de entre 15 y 128 caracteres y confirma tu identidad mediante Google.</string>
-    <string name="reset_password_description">Introduce el correo electrónico asociado a tu cuenta para recuperar tu contraseña.</string>
     <string name="reset_password_confirm_description">Establece una nueva contraseña de entre 15 y 128 caracteres.</string>
 
     <string name="send_reset_email">Enviar correo</string>
     <string name="processing_password">Procesando solicitud…</string>
     <string name="reset_password_done">Volver</string>
+    <string name="reset_password_description">Introduce tu correo electrónico y establece una nueva contraseña.</string>
+    <string name="send_reset_code">Enviar código</string>
 </resources>

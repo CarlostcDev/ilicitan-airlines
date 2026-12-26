@@ -48,7 +48,7 @@ class NetworkAuthRepository @Inject constructor(
         authApiService.requestPasswordReset(PasswordResetRequest(email))
     }
 
-    override suspend fun confirmPasswordReset(token: String, newPassword: String) {
-        authApiService.confirmPasswordReset(PasswordResetConfirmRequest(token, newPassword))
+    override suspend fun confirmPasswordReset(email: String, verificationCode: String, newPassword: String) {
+        authApiService.confirmPasswordReset(PasswordResetConfirmRequest(email, verificationCode, newPassword))
     }
 }

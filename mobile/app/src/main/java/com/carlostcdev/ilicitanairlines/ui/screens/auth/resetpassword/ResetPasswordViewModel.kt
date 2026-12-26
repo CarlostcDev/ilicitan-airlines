@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.auth.resetpassword
 
 import android.app.Activity
+import android.os.SystemClock
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.lifecycle.ViewModel
@@ -48,7 +49,6 @@ class ResetPasswordViewModel @Inject constructor(
         val emailError = if (mode == ResetPasswordMode.REQUEST) AuthValidator.validateEmail(email) else null
         val currentPasswordError = if (mode == ResetPasswordMode.CHANGE) AuthValidator.validatePassword(currentPassword) else null
         val newPasswordError = when {
-            mode == ResetPasswordMode.REQUEST -> null
             mode == ResetPasswordMode.CHANGE && currentPassword == newPassword && newPassword.isNotEmpty() -> R.string.error_password_same
             else -> AuthValidator.validateRegistrationPassword(newPassword)
         }
@@ -67,39 +67,31 @@ class ResetPasswordViewModel @Inject constructor(
     private fun notifyPasswordError(mode: ResetPasswordMode, error: RequestStatus.Error) {
         notifyRequestError(
             when (error.httpCode) {
-                403 -> when (mode) {
-                    ResetPasswordMode.CHANGE -> R.string.auth_incorrect_current_password
-                    ResetPasswordMode.SET -> R.string.auth_google_password_verification_failed
-                    else -> error.messageRes
-                }
-                409 -> when (mode) {
-                    ResetPasswordMode.CHANGE -> R.string.auth_password_not_set
-                    ResetPasswordMode.SET -> R.string.auth_password_already_set
-                    else -> error.messageRes
-                }
-                400 -> if (mode == ResetPasswordMode.CONFIRM) R.string.auth_invalid_password_reset_token else error.messageRes
+                403 -> if (mode == ResetPasswordMode.CHANGE) R.string.auth_incorrect_current_password else R.string.auth_google_password_verification_failed
+                409 -> if (mode == ResetPasswordMode.CHANGE) R.string.auth_password_not_set else R.string.auth_password_already_set
                 else -> error.messageRes
             }
         )
     }
 
-    fun submit(mode: ResetPasswordMode, activity: Activity? = null, token: String? = null) {
-        if (_uiState.value.isLoading || _uiState.value.completedMode != null || !validate(mode)) return
-
+    fun submit(mode: ResetPasswordMode, activity: Activity? = null) {
         val state = _uiState.value
-        val email = state.email.text.toString().trim()
+        if (state.isLoading || state.completedMode != null || state.pendingResetEmail != null || !validate(mode)) return
+
+        when (mode) {
+            ResetPasswordMode.REQUEST -> requestPasswordReset(state.email.text.toString().trim())
+            ResetPasswordMode.CHANGE, ResetPasswordMode.SET -> updatePassword(mode, activity)
+        }
+    }
+
+    private fun updatePassword(mode: ResetPasswordMode, activity: Activity?) {
+        val state = _uiState.value
         val currentPassword = state.currentPassword.text.toString()
         val newPassword = state.newPassword.text.toString()
         val sessionId = (sessionManager.session.value as? StoredSession.Authenticated)?.sessionId
-        val requiresSession = mode == ResetPasswordMode.CHANGE || mode == ResetPasswordMode.SET
 
-        if (requiresSession && sessionId == null) {
+        if (sessionId == null) {
             notifyRequestError(R.string.error_request_unauthorized)
-            return
-        }
-
-        if (mode == ResetPasswordMode.CONFIRM && (token == null || !token.matches(Regex("^[A-Za-z0-9_-]{43}$")))) {
-            notifyRequestError(R.string.auth_invalid_password_reset_token)
             return
         }
 
@@ -109,55 +101,35 @@ class ResetPasswordViewModel @Inject constructor(
             val onError: (RequestStatus.Error) -> Unit = { notifyPasswordError(mode, it) }
 
             try {
-                val result = when (mode) {
-                    ResetPasswordMode.CHANGE -> request(onError = onError) {
+                val result = if (mode == ResetPasswordMode.CHANGE) {
+                    request(onError = onError) {
                         userAccountRepository.changePassword(currentPassword, newPassword)
                     }
-
-                    ResetPasswordMode.SET -> {
-                        if (activity == null) {
-                            notifyRequestError(R.string.auth_google_error)
-                            return@launch
-                        }
-
-                        val challenge = request {
-                            authRepository.requestGoogleChallenge()
-                        }.dataOrNull() ?: return@launch
-
-                        val credential = googleAuthManager.getCredential(activity, challenge.nonce)
-
-                        if ((sessionManager.session.value as? StoredSession.Authenticated)?.sessionId != sessionId) {
-                            notifyRequestError(R.string.error_request_unauthorized)
-                            return@launch
-                        }
-
-                        request(onError = onError) {
-                            userAccountRepository.setPassword(credential.idToken, newPassword)
-                        }
+                } else {
+                    if (activity == null) {
+                        notifyRequestError(R.string.auth_google_error)
+                        return@launch
                     }
 
-                    ResetPasswordMode.REQUEST -> request(onError = onError) {
-                        authRepository.requestPasswordReset(email)
+                    val challenge = request {
+                        authRepository.requestGoogleChallenge()
+                    }.dataOrNull() ?: return@launch
+
+                    val credential = googleAuthManager.getCredential(activity, challenge.nonce)
+
+                    if ((sessionManager.session.value as? StoredSession.Authenticated)?.sessionId != sessionId) {
+                        notifyRequestError(R.string.error_request_unauthorized)
+                        return@launch
                     }
 
-                    ResetPasswordMode.CONFIRM -> request(onError = onError) {
-                        authRepository.confirmPasswordReset(requireNotNull(token), newPassword)
+                    request(onError = onError) {
+                        userAccountRepository.setPassword(credential.idToken, newPassword)
                     }
                 }
 
                 if (result is RequestStatus.Success) {
-                    _uiState.value.currentPassword.edit { replace(0, length, "") }
-                    _uiState.value.newPassword.edit { replace(0, length, "") }
-                    _uiState.update { it.copy(completedMode = mode) }
-
-                    notifySnackbar(
-                        messageRes = if (mode == ResetPasswordMode.REQUEST) R.string.auth_password_reset_requested else R.string.auth_password_updated,
-                        type = StatusSnackbarType.SUCCESS
-                    )
-
-                    if (requiresSession && sessionId != null) {
-                        sessionManager.clearSession(sessionId)
-                    }
+                    completePassword(mode)
+                    sessionManager.clearSession(sessionId)
                 }
             } catch (_: GetCredentialCancellationException) {
                 return@launch
@@ -179,5 +151,132 @@ class ResetPasswordViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    private fun requestPasswordReset(email: String) {
+        val state = _uiState.value
+        if (state.isLoading || state.completedMode != null) return
+        if (state.pendingResetEmail == email && SystemClock.elapsedRealtime() < state.verificationResendAvailableAt) return
+
+        _uiState.update { it.copy(isLoading = true, verificationError = null) }
+
+        viewModelScope.launch {
+            try {
+                val result = request(
+                    onError = { error ->
+                        if (state.pendingResetEmail != null) {
+                            _uiState.update { it.copy(verificationError = error.messageRes) }
+                        } else {
+                            notifyRequestError(error)
+                        }
+                    }
+                ) {
+                    authRepository.requestPasswordReset(email)
+                }
+
+                if (result is RequestStatus.Success) {
+                    clearVerificationCode()
+                    _uiState.update {
+                        it.copy(
+                            pendingResetEmail = email,
+                            verificationResendAvailableAt = SystemClock.elapsedRealtime() + 60_000L,
+                            verificationCodeError = null,
+                            verificationError = null
+                        )
+                    }
+                }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun confirmPasswordReset() {
+        val state = _uiState.value
+        val email = state.pendingResetEmail ?: return
+        if (state.isLoading || state.completedMode != null) return
+
+        val verificationCode = state.verificationCode.text.toString()
+        val verificationCodeError = AuthValidator.validateVerificationCode(verificationCode)
+
+        _uiState.update {
+            it.copy(
+                verificationCodeError = verificationCodeError,
+                verificationError = null
+            )
+        }
+
+        if (verificationCodeError != null) return
+
+        val newPassword = state.newPassword.text.toString()
+        _uiState.update { it.copy(isLoading = true) }
+
+        viewModelScope.launch {
+            try {
+                val result = request(
+                    onError = { error ->
+                        _uiState.update {
+                            if (error.httpCode == 400) {
+                                it.copy(verificationCodeError = R.string.auth_invalid_verification_code)
+                            } else {
+                                it.copy(verificationError = error.messageRes)
+                            }
+                        }
+                    }
+                ) {
+                    authRepository.confirmPasswordReset(email, verificationCode, newPassword)
+                }
+
+                if (result is RequestStatus.Success) {
+                    completePassword(ResetPasswordMode.REQUEST)
+                }
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun resendPasswordReset() {
+        val email = _uiState.value.pendingResetEmail ?: return
+        requestPasswordReset(email)
+    }
+
+    fun cancelPasswordReset() {
+        if (_uiState.value.isLoading) return
+        clearVerificationCode()
+
+        _uiState.update {
+            it.copy(
+                pendingResetEmail = null,
+                verificationResendAvailableAt = 0L,
+                verificationCodeError = null,
+                verificationError = null
+            )
+        }
+    }
+
+    private fun clearVerificationCode() {
+        _uiState.value.verificationCode.edit { replace(0, length, "") }
+    }
+
+    private fun completePassword(mode: ResetPasswordMode) {
+        _uiState.value.currentPassword.edit { replace(0, length, "") }
+        _uiState.value.newPassword.edit { replace(0, length, "") }
+        clearVerificationCode()
+
+        _uiState.update {
+            it.copy(
+                pendingResetEmail = null,
+                verificationResendAvailableAt = 0L,
+                verificationCodeError = null,
+                verificationError = null,
+                completedMode = mode
+            )
+        }
+
+        notifySnackbar(
+            messageRes = R.string.auth_password_updated,
+            type = StatusSnackbarType.SUCCESS
+        )
     }
 }
