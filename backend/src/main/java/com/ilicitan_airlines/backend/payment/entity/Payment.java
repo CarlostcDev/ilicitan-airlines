@@ -22,22 +22,21 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "reservation_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "reservation_id", nullable = false, unique = true)
     private Reservation reservation;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "method", nullable = false)
+    @Column(name = "method")
     private PaymentMethod method;
 
+    @NotBlank
     @Size(max = 50)
-    @Column(name = "provider", length = 50)
+    @Column(name = "provider", nullable = false, length = 50)
     private String provider;
 
-    @NotBlank
     @Size(max = 255)
-    @Column(name = "transaction_reference", nullable = false, unique = true)
+    @Column(name = "transaction_reference", unique = true)
     private String transactionReference;
 
     @NotNull

@@ -1,5 +1,10 @@
 package com.ilicitan_airlines.backend.payment.enums;
 
 public enum PaymentMethod {
-    VISA, MASTERCARD, PAYPAL, GOOGLE_PAY, APPLE_PAY
+    CARD,
+    GOOGLE_PAY,
+    PAYPAL,
+    REVOLUT_PAY,
+    BIZUM,
+    PAY_BY_BANK
 }
