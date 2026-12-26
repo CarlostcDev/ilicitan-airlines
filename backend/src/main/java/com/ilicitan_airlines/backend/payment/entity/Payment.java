@@ -70,6 +70,29 @@ public class Payment {
         this.paidAt = paidAt;
     }
 
+    public void startCheckout() {
+        if (!canExpireLocally()) {
+            throw new IllegalStateException("El proceso de pago ya se ha iniciado");
+        }
+        this.status = PaymentStatus.PROCESSING;
+    }
+
+    public void registerCheckoutSession(String sessionId) {
+        if (transactionReference != null) {
+            if (!transactionReference.equals(sessionId)) {
+                throw new IllegalStateException("El pago ya tiene otra sesión asociada");
+            }
+            return;
+        }
+
+        if (status != PaymentStatus.PROCESSING || paidAt != null) {
+            throw new IllegalStateException("El pago no admite una sesión de Stripe");
+        }
+
+        this.transactionReference = sessionId;
+        this.status = PaymentStatus.PENDING;
+    }
+
     public boolean canExpireLocally() {
         return status == PaymentStatus.PENDING && transactionReference == null && paidAt == null;
     }
@@ -79,5 +102,39 @@ public class Payment {
             throw new IllegalStateException("El pago no se puede cancelar localmente");
         }
         this.status = PaymentStatus.CANCELLED;
+    }
+
+    public void completeCheckout(PaymentMethod method, LocalDateTime paidAt) {
+        requireUnfinishedCheckout();
+
+        if (method == null || paidAt == null) {
+            throw new IllegalArgumentException("Datos de pago incompletos");
+        }
+
+        this.method = method;
+        this.paidAt = paidAt;
+        this.status = PaymentStatus.COMPLETED;
+    }
+
+    public void markCheckoutProcessing() {
+        requireUnfinishedCheckout();
+        this.status = PaymentStatus.PROCESSING;
+    }
+
+    public void closeUnpaidCheckout(PaymentStatus finalStatus) {
+        requireUnfinishedCheckout();
+
+        if (finalStatus != PaymentStatus.CANCELLED && finalStatus != PaymentStatus.FAILED) {
+            throw new IllegalArgumentException("Estado de finalización inválido");
+        }
+
+        this.status = finalStatus;
+    }
+
+    private void requireUnfinishedCheckout() {
+        if (transactionReference == null || paidAt != null
+                || (status != PaymentStatus.PENDING && status != PaymentStatus.PROCESSING)) {
+            throw new IllegalStateException("El pago no admite esta operación");
+        }
     }
 }

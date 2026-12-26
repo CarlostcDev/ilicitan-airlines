@@ -44,6 +44,7 @@ public class SecurityConfig {
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST,
+                                "/payments/stripe/webhook",
                                 "/auth/email-verification/request",
                                 "/auth/password-reset/request",
                                 "/auth/password-reset/confirm",

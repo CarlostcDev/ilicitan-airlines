@@ -94,4 +94,11 @@ public class Reservation {
         }
         this.status = ReservationStatus.CANCELLED;
     }
+
+    public void confirmPending() {
+        if (status != ReservationStatus.PENDING) {
+            throw new IllegalStateException("La reserva no está pendiente");
+        }
+        this.status = ReservationStatus.CONFIRMED;
+    }
 }

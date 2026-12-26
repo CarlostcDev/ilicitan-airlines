@@ -1,0 +1,222 @@
+package com.ilicitan_airlines.backend.payment.service;
+
+import com.ilicitan_airlines.backend.information.entity.Ticket;
+import com.ilicitan_airlines.backend.information.repository.TicketRepository;
+import com.ilicitan_airlines.backend.payment.entity.Payment;
+import com.ilicitan_airlines.backend.payment.enums.PaymentMethod;
+import com.ilicitan_airlines.backend.payment.enums.PaymentStatus;
+import com.ilicitan_airlines.backend.payment.repository.PaymentRepository;
+import com.ilicitan_airlines.backend.reservation.entity.Reservation;
+import com.ilicitan_airlines.backend.reservation.entity.ReservationFlight;
+import com.ilicitan_airlines.backend.reservation.enums.ReservationStatus;
+import com.ilicitan_airlines.backend.reservation.repository.ReservationFlightRepository;
+import com.ilicitan_airlines.backend.reservation.repository.ReservationRepository;
+import com.stripe.StripeClient;
+import com.stripe.exception.StripeException;
+import com.stripe.model.Charge;
+import com.stripe.model.PaymentIntent;
+import com.stripe.model.checkout.Session;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Objects;
+import java.util.UUID;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PaymentReconciliationService {
+    private final StripeClient stripeClient;
+    private final PaymentRepository paymentRepository;
+    private final ReservationRepository reservationRepository;
+    private final ReservationFlightRepository reservationFlightRepository;
+    private final TicketRepository ticketRepository;
+    private final PlatformTransactionManager transactionManager;
+
+    public void reconcileSession(String sessionId, boolean asynchronousFailure) throws StripeException {
+        if (sessionId == null || !sessionId.startsWith("cs_test_")) return;
+
+        Session session = stripeClient.v1().checkout().sessions().retrieve(sessionId);
+
+        if (!Boolean.FALSE.equals(session.getLivemode())) {
+            throw new IllegalStateException("La sesión no pertenece al entorno de pruebas");
+        }
+
+        if (session.getMetadata() == null || !session.getMetadata().containsKey("checkout_key")) return;
+
+        Long reservationId = Long.valueOf(session.getMetadata().get("reservation_id"));
+
+        ReconciledPayment result = resolveStripeState(session, asynchronousFailure);
+
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+
+        transaction.executeWithoutResult(_ -> applySession(reservationId, session, result));
+    }
+
+    private ReconciledPayment resolveStripeState(Session session, boolean asynchronousFailure) throws StripeException {
+        PaymentIntent intent = session.getPaymentIntent() != null
+                ? stripeClient.v1().paymentIntents().retrieve(session.getPaymentIntent())
+                : null;
+
+        if (intent != null && (!Boolean.FALSE.equals(intent.getLivemode())
+                || !"eur".equals(intent.getCurrency())
+                || !Objects.equals(intent.getAmount(), session.getAmountTotal()))) {
+            throw new IllegalStateException("Los datos del PaymentIntent no coinciden con la sesión");
+        }
+
+        if ("paid".equals(session.getPaymentStatus())) {
+            if (!"complete".equals(session.getStatus())
+                    || intent == null
+                    || !"succeeded".equals(intent.getStatus())
+                    || !Objects.equals(intent.getAmountReceived(), session.getAmountTotal())
+                    || intent.getLatestCharge() == null) {
+                throw new IllegalStateException("El pago todavía no se puede confirmar");
+            }
+
+            Charge charge = stripeClient.v1().charges().retrieve(intent.getLatestCharge());
+
+            if (!Boolean.FALSE.equals(charge.getLivemode())
+                    || !Boolean.TRUE.equals(charge.getPaid())
+                    || !Boolean.TRUE.equals(charge.getCaptured())
+                    || !"succeeded".equals(charge.getStatus())
+                    || !"eur".equals(charge.getCurrency())
+                    || !Objects.equals(charge.getAmountCaptured(), session.getAmountTotal())
+                    || !Objects.equals(charge.getAmountRefunded(), 0L)
+                    || !Objects.equals(charge.getPaymentIntent(), intent.getId())) {
+                throw new IllegalStateException("El cargo no coincide con el pago esperado");
+            }
+
+            return new ReconciledPayment(PaymentStatus.COMPLETED, resolvePaymentMethod(charge));
+        }
+
+        if (!"unpaid".equals(session.getPaymentStatus())) {
+            throw new IllegalStateException("Estado de pago no admitido");
+        }
+
+        boolean failedIntent = intent != null
+                && ("canceled".equals(intent.getStatus()) || "requires_payment_method".equals(intent.getStatus()));
+
+        if ("expired".equals(session.getStatus()) && (intent == null || failedIntent)) {
+            return new ReconciledPayment(PaymentStatus.CANCELLED, null);
+        }
+
+        if ("complete".equals(session.getStatus()) && asynchronousFailure && failedIntent) {
+            return new ReconciledPayment(PaymentStatus.FAILED, null);
+        }
+
+        if ("open".equals(session.getStatus())) {
+            return new ReconciledPayment(PaymentStatus.PENDING, null);
+        }
+
+        return new ReconciledPayment(PaymentStatus.PROCESSING, null);
+    }
+
+    private PaymentMethod resolvePaymentMethod(Charge charge) {
+        var details = charge.getPaymentMethodDetails();
+
+        if (details == null || details.getType() == null) {
+            throw new IllegalStateException("Método de pago desconocido");
+        }
+
+        return switch (details.getType()) {
+            case "card" -> {
+                var wallet = details.getCard() != null ? details.getCard().getWallet() : null;
+                yield wallet != null && "google_pay".equals(wallet.getType())
+                        ? PaymentMethod.GOOGLE_PAY
+                        : PaymentMethod.CARD;
+            }
+            case "paypal" -> PaymentMethod.PAYPAL;
+            case "revolut_pay" -> PaymentMethod.REVOLUT_PAY;
+            case "bizum" -> PaymentMethod.BIZUM;
+            case "pay_by_bank" -> PaymentMethod.PAY_BY_BANK;
+            default -> throw new IllegalStateException("Método de pago no admitido");
+        };
+    }
+
+    private void applySession(Long reservationId, Session session, ReconciledPayment result) {
+        Reservation reservation = reservationRepository.findByIdForUpdate(reservationId)
+                .orElse(null);
+
+        if (reservation == null) {
+            log.warn("Sesión de Stripe asociada a una reserva inexistente");
+            return;
+        }
+
+        Payment payment = paymentRepository.findByReservationIdForUpdate(reservationId)
+                .orElseThrow(() -> new IllegalStateException("Pago no encontrado"));
+
+        if (reservation.getCheckoutTokenHash() == null
+                || !"STRIPE".equals(payment.getProvider())
+                || payment.getAmount().compareTo(reservation.getTotalAmount()) != 0) {
+            throw new IllegalStateException("Datos locales del pago inválidos");
+        }
+
+        PaymentService.validateStripeSession(
+                session,
+                reservation.getId(),
+                payment.getId(),
+                payment.getAmount().movePointRight(2).longValueExact(),
+                UUID.nameUUIDFromBytes(reservation.getCheckoutTokenHash()).toString()
+        );
+
+        if (payment.getTransactionReference() != null
+                && !payment.getTransactionReference().equals(session.getId())) {
+            throw new IllegalStateException("La sesión no corresponde al pago registrado");
+        }
+
+        if (payment.getStatus() == PaymentStatus.COMPLETED || payment.getStatus() == PaymentStatus.REFUNDED) return;
+
+        if (payment.getStatus() == PaymentStatus.CANCELLED || payment.getStatus() == PaymentStatus.FAILED) {
+            if (result.status() == PaymentStatus.COMPLETED) {
+                throw new IllegalStateException("Pago completado sobre una reserva cancelada. Revisión manual necesaria");
+            }
+            return;
+        }
+
+        if (reservation.getStatus() != ReservationStatus.PENDING) {
+            throw new IllegalStateException("La reserva no admite modificaciones");
+        }
+
+        payment.registerCheckoutSession(session.getId());
+
+        switch (result.status()) {
+            case COMPLETED -> confirmReservation(reservation, payment, result.method());
+            case CANCELLED, FAILED -> cancelReservation(reservation, payment, result.status());
+            case PROCESSING -> payment.markCheckoutProcessing();
+            case PENDING -> {}
+            default -> throw new IllegalStateException("Estado de reconciliación inválido");
+        }
+    }
+
+    private void confirmReservation(Reservation reservation, Payment payment, PaymentMethod method) {
+        reservationFlightRepository.findAllByReservation_Id(reservation.getId())
+                .forEach(ReservationFlight::confirmPending);
+
+        ticketRepository.findAllByReservationFlight_Reservation_Id(reservation.getId())
+                .forEach(Ticket::confirmPending);
+
+        payment.completeCheckout(method, LocalDateTime.now(ZoneOffset.UTC));
+        reservation.confirmPending();
+    }
+
+    private void cancelReservation(Reservation reservation, Payment payment, PaymentStatus finalStatus) {
+        reservationFlightRepository.findAllByReservation_Id(reservation.getId())
+                .forEach(ReservationFlight::cancelPending);
+
+        ticketRepository.findAllByReservationFlight_Reservation_Id(reservation.getId())
+                .forEach(Ticket::cancelPending);
+
+        payment.closeUnpaidCheckout(finalStatus);
+        reservation.cancelPending();
+    }
+
+    private record ReconciledPayment(PaymentStatus status, PaymentMethod method) {}
+}

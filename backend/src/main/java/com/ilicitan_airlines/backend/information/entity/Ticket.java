@@ -81,4 +81,11 @@ public class Ticket {
         }
         this.status = TicketStatus.CANCELLED;
     }
+
+    public void confirmPending() {
+        if (status != TicketStatus.PENDING) {
+            throw new IllegalStateException("El billete no está pendiente");
+        }
+        this.status = TicketStatus.CONFIRMED;
+    }
 }

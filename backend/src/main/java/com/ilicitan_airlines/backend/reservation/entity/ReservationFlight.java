@@ -67,4 +67,11 @@ public class ReservationFlight {
         }
         this.status = ReservationFlightStatus.CANCELLED;
     }
+
+    public void confirmPending() {
+        if (status != ReservationFlightStatus.PENDING) {
+            throw new IllegalStateException("El trayecto no está pendiente");
+        }
+        this.status = ReservationFlightStatus.CONFIRMED;
+    }
 }
