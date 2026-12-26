@@ -104,6 +104,13 @@ public class Payment {
         this.status = PaymentStatus.CANCELLED;
     }
 
+    public void cancelUnregisteredCheckout() {
+        if (status != PaymentStatus.PROCESSING || transactionReference != null || paidAt != null) {
+            throw new IllegalStateException("El proceso de pago no se puede cancelar");
+        }
+        this.status = PaymentStatus.CANCELLED;
+    }
+
     public void completeCheckout(PaymentMethod method, LocalDateTime paidAt) {
         requireUnfinishedCheckout();
 

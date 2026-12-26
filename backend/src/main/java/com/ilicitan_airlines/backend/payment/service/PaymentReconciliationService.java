@@ -16,6 +16,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.Charge;
 import com.stripe.model.PaymentIntent;
 import com.stripe.model.checkout.Session;
+import com.stripe.param.checkout.SessionListParams;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,8 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class PaymentReconciliationService {
+    private static final long RECOVERY_BUFFER_MINUTES = 5;
+
     private final StripeClient stripeClient;
     private final PaymentRepository paymentRepository;
     private final ReservationRepository reservationRepository;
@@ -54,11 +57,142 @@ public class PaymentReconciliationService {
 
         ReconciledPayment result = resolveStripeState(session, asynchronousFailure);
 
-        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
-        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        newTransaction().executeWithoutResult(_ -> applySession(reservationId, session, result));
+    }
 
-        transaction.executeWithoutResult(_ -> applySession(reservationId, session, result));
+    public void expireCheckout(Long reservationId) throws StripeException {
+        ExpiredCheckout checkout = newTransaction().execute(_ -> findExpiredCheckout(reservationId));
+
+        if (checkout == null) return;
+
+        String sessionId = checkout.sessionId();
+
+        if (sessionId == null) {
+            sessionId = findRemoteSession(checkout);
+
+            if (sessionId == null) {
+                if (!LocalDateTime.now(ZoneOffset.UTC).isBefore(checkout.stripeExpiresAt().plusMinutes(RECOVERY_BUFFER_MINUTES))) {
+                    newTransaction().executeWithoutResult(_ -> cancelUnregisteredCheckout(checkout));
+                }
+                return;
+            }
+        }
+
+        Session session = stripeClient.v1().checkout().sessions().retrieve(sessionId);
+
+        PaymentService.validateStripeSession(
+                session,
+                checkout.reservationId(),
+                checkout.paymentId(),
+                checkout.amount(),
+                checkout.checkoutKey()
+        );
+
+        if ("open".equals(session.getStatus())) {
+            try {
+                stripeClient.v1().checkout().sessions().expire(sessionId);
+            } catch (StripeException e) {
+                log.warn("No se pudo expirar la sesión del pago {}: {}", checkout.paymentId(), e.getClass().getSimpleName());
+            }
+        }
+
+        reconcileSession(sessionId, false);
+    }
+
+    private ExpiredCheckout findExpiredCheckout(Long reservationId) {
+        Reservation reservation = reservationRepository.findByIdForUpdate(reservationId)
+                .orElse(null);
+
+        if (reservation == null || !reservation.isCheckoutExpired(LocalDateTime.now(ZoneOffset.UTC))) return null;
+
+        Payment payment = paymentRepository.findByReservationIdForUpdate(reservationId)
+                .orElseThrow(() -> new IllegalStateException("Pago no encontrado"));
+
+        if (payment.getPaidAt() != null
+                || !(payment.getStatus() == PaymentStatus.PROCESSING
+                || (payment.getStatus() == PaymentStatus.PENDING && payment.getTransactionReference() != null))) {
+            return null;
+        }
+
+        if (reservation.getCheckoutTokenHash() == null
+                || !"STRIPE".equals(payment.getProvider())
+                || payment.getAmount().compareTo(reservation.getTotalAmount()) != 0) {
+            throw new IllegalStateException("Datos locales del pago inválidos");
+        }
+
+        return new ExpiredCheckout(
+                reservation.getId(),
+                payment.getId(),
+                payment.getTransactionReference(),
+                UUID.nameUUIDFromBytes(reservation.getCheckoutTokenHash()).toString(),
+                payment.getAmount().movePointRight(2).longValueExact(),
+                reservation.getCreatedAt(),
+                PaymentService.stripeExpiresAt(reservation)
+        );
+    }
+
+    private String findRemoteSession(ExpiredCheckout checkout) throws StripeException {
+        SessionListParams params = SessionListParams.builder()
+                .setLimit(100L)
+                .setCreated(
+                        SessionListParams.Created.builder()
+                                .setGte(checkout.createdAt().minusMinutes(RECOVERY_BUFFER_MINUTES).toEpochSecond(ZoneOffset.UTC))
+                                .setLte(checkout.stripeExpiresAt().plusMinutes(RECOVERY_BUFFER_MINUTES).toEpochSecond(ZoneOffset.UTC))
+                                .build()
+                )
+                .build();
+
+        String sessionId = null;
+
+        for (Session session : stripeClient.v1().checkout().sessions().list(params).autoPagingIterable()) {
+            if (session.getMetadata() == null
+                    || !checkout.checkoutKey().equals(session.getMetadata().get("checkout_key"))) {
+                continue;
+            }
+
+            PaymentService.validateStripeSession(
+                    session,
+                    checkout.reservationId(),
+                    checkout.paymentId(),
+                    checkout.amount(),
+                    checkout.checkoutKey()
+            );
+
+            if (sessionId != null && !sessionId.equals(session.getId())) {
+                throw new IllegalStateException("Se han encontrado varias sesiones para el mismo pago");
+            }
+
+            sessionId = session.getId();
+        }
+
+        return sessionId;
+    }
+
+    private void cancelUnregisteredCheckout(ExpiredCheckout checkout) {
+        Reservation reservation = reservationRepository.findByIdForUpdate(checkout.reservationId())
+                .orElse(null);
+
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+
+        if (reservation == null
+                || !reservation.isCheckoutExpired(now)
+                || now.isBefore(PaymentService.stripeExpiresAt(reservation).plusMinutes(RECOVERY_BUFFER_MINUTES))) {
+            return;
+        }
+
+        Payment payment = paymentRepository.findByReservationIdForUpdate(reservation.getId())
+                .orElseThrow(() -> new IllegalStateException("Pago no encontrado"));
+
+        if (!payment.getId().equals(checkout.paymentId())
+                || !"STRIPE".equals(payment.getProvider())
+                || payment.getStatus() != PaymentStatus.PROCESSING
+                || payment.getTransactionReference() != null
+                || payment.getPaidAt() != null) {
+            return;
+        }
+
+        payment.cancelUnregisteredCheckout();
+        cancelReservation(reservation);
     }
 
     private ReconciledPayment resolveStripeState(Session session, boolean asynchronousFailure) throws StripeException {
@@ -102,13 +236,15 @@ public class PaymentReconciliationService {
         }
 
         boolean failedIntent = intent != null
+                && Objects.equals(intent.getAmountReceived(), 0L)
                 && ("canceled".equals(intent.getStatus()) || "requires_payment_method".equals(intent.getStatus()));
 
         if ("expired".equals(session.getStatus()) && (intent == null || failedIntent)) {
             return new ReconciledPayment(PaymentStatus.CANCELLED, null);
         }
 
-        if ("complete".equals(session.getStatus()) && asynchronousFailure && failedIntent) {
+        if ("complete".equals(session.getStatus()) && intent != null && failedIntent
+                && (asynchronousFailure || "canceled".equals(intent.getStatus()) || hasFailedCharge(intent))) {
             return new ReconciledPayment(PaymentStatus.FAILED, null);
         }
 
@@ -117,6 +253,19 @@ public class PaymentReconciliationService {
         }
 
         return new ReconciledPayment(PaymentStatus.PROCESSING, null);
+    }
+
+    private boolean hasFailedCharge(PaymentIntent intent) throws StripeException {
+        if (intent.getLatestCharge() == null) return false;
+
+        Charge charge = stripeClient.v1().charges().retrieve(intent.getLatestCharge());
+
+        return Boolean.FALSE.equals(charge.getLivemode())
+                && Boolean.FALSE.equals(charge.getPaid())
+                && "failed".equals(charge.getStatus())
+                && "eur".equals(charge.getCurrency())
+                && Objects.equals(charge.getAmountCaptured(), 0L)
+                && Objects.equals(charge.getPaymentIntent(), intent.getId());
     }
 
     private PaymentMethod resolvePaymentMethod(Charge charge) {
@@ -208,15 +357,36 @@ public class PaymentReconciliationService {
     }
 
     private void cancelReservation(Reservation reservation, Payment payment, PaymentStatus finalStatus) {
+        payment.closeUnpaidCheckout(finalStatus);
+        cancelReservation(reservation);
+    }
+
+    private void cancelReservation(Reservation reservation) {
         reservationFlightRepository.findAllByReservation_Id(reservation.getId())
                 .forEach(ReservationFlight::cancelPending);
 
         ticketRepository.findAllByReservationFlight_Reservation_Id(reservation.getId())
                 .forEach(Ticket::cancelPending);
 
-        payment.closeUnpaidCheckout(finalStatus);
         reservation.cancelPending();
     }
 
+    private TransactionTemplate newTransaction() {
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
+        return transaction;
+    }
+
     private record ReconciledPayment(PaymentStatus status, PaymentMethod method) {}
+
+    private record ExpiredCheckout(
+            Long reservationId,
+            Long paymentId,
+            String sessionId,
+            String checkoutKey,
+            long amount,
+            LocalDateTime createdAt,
+            LocalDateTime stripeExpiresAt
+    ) {}
 }

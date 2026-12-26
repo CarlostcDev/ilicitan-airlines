@@ -42,4 +42,30 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("paymentStatus") PaymentStatus paymentStatus,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT r.id FROM Reservation r
+            WHERE r.status = :reservationStatus
+            AND r.checkoutExpiresAt <= :now
+            AND r.id > :afterId
+            AND EXISTS (
+                SELECT p.id FROM Payment p
+                WHERE p.reservation.id = r.id
+                AND p.provider = 'STRIPE'
+                AND p.paidAt IS NULL
+                AND (
+                    p.status = :processingStatus
+                    OR (p.status = :pendingStatus AND p.transactionReference IS NOT NULL)
+                )
+            )
+            ORDER BY r.id
+            """)
+    List<Long> findExpiredStripeCheckoutIds(
+            @Param("now") LocalDateTime now,
+            @Param("reservationStatus") ReservationStatus reservationStatus,
+            @Param("processingStatus") PaymentStatus processingStatus,
+            @Param("pendingStatus") PaymentStatus pendingStatus,
+            @Param("afterId") Long afterId,
+            Pageable pageable
+    );
 }

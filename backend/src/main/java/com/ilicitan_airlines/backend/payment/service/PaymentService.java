@@ -134,7 +134,7 @@ public class PaymentService {
                 payment.getId(),
                 amount,
                 reservation.getContactEmail(),
-                reservation.getCheckoutExpiresAt().plusMinutes(STRIPE_EXPIRATION_BUFFER_MINUTES).toEpochSecond(ZoneOffset.UTC),
+                stripeExpiresAt(reservation).toEpochSecond(ZoneOffset.UTC),
                 UUID.nameUUIDFromBytes(reservation.getCheckoutTokenHash()).toString(),
                 payment.getTransactionReference()
         );
@@ -200,6 +200,10 @@ public class PaymentService {
         }
 
         payment.registerCheckoutSession(sessionId);
+    }
+
+    static LocalDateTime stripeExpiresAt(Reservation reservation) {
+        return reservation.getCheckoutExpiresAt().plusMinutes(STRIPE_EXPIRATION_BUFFER_MINUTES);
     }
 
     private void validateStripeSession(Session session, CheckoutContext checkout) {
