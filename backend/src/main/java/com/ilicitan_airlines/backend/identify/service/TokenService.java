@@ -6,7 +6,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -84,10 +87,18 @@ public class TokenService {
     }
 
     public byte[] hashEmailVerificationCode(String email, String code) {
+        return hashVerificationCode(email + ":" + code);
+    }
+
+    public byte[] hashPasswordResetCode(Long userId, String code) {
+        return hashVerificationCode("password-reset:" + userId + ":" + code);
+    }
+
+    private byte[] hashVerificationCode(String value) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(emailVerificationKey);
-            return mac.doFinal((email + ":" + code).getBytes(StandardCharsets.UTF_8));
+            return mac.doFinal(value.getBytes(StandardCharsets.UTF_8));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("No se pudo proteger el código de verificación", e);
         }

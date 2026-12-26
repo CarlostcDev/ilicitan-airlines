@@ -179,7 +179,9 @@ public class AuthController {
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_CONFIRM_IP, ip, passwordResetMaxConfirmationsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-        authPasswordResetService.confirmReset(request);
+        if (!authPasswordResetService.confirmReset(request)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de recuperación inválido o expirado");
+        }
         return ResponseEntity.noContent().build();
     }
 

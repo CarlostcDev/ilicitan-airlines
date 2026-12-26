@@ -10,15 +10,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.HttpStatus;
 import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -43,8 +41,8 @@ public class AuthPasswordResetService {
     @Value("${auth.password-reset.resend-seconds}")
     private long resendSeconds;
 
-    @Value("${auth.password-reset.url}")
-    private String resetUrl;
+    @Value("${auth.password-reset.max-attempts}")
+    private int maxAttempts;
 
     @Value("${auth.password-reset.max-per-email-per-day}")
     private int maxPerEmailPerDay;
@@ -57,46 +55,68 @@ public class AuthPasswordResetService {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         UserAccount userAccount = userAccountRepository.findByEmailIgnoreCase(email).orElse(null);
         if (userAccount == null || userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) return;
-        if (authAccountRepository.findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL).isEmpty()) return;
+        if (!authAccountRepository.existsByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL)) return;
+
         AuthPasswordReset reset = authPasswordResetRepository.findByUserAccount_Id(userAccount.getId()).orElse(null);
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        if (reset != null && reset.getUpdatedAt().plusSeconds(resendSeconds).isAfter(now)) return;
+
+        if (reset != null && reset.getSentAt().plusSeconds(resendSeconds).isAfter(now)) return;
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
         if (!authRateLimitService.tryAcquire(AuthRateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
-        String token = tokenService.generateOpaqueToken();
-        byte[] tokenHash = tokenService.hashOpaqueToken(token);
+
+        String code;
+        byte[] codeHash;
+
+        do {
+            code = tokenService.generateVerificationCode();
+            codeHash = tokenService.hashPasswordResetCode(userAccount.getId(), code);
+        } while (reset != null && MessageDigest.isEqual(reset.getCodeHash(), codeHash));
+
         LocalDateTime expiresAt = now.plusMinutes(expirationMinutes);
+
         if (reset == null) {
             authPasswordResetRepository.save(
-                AuthPasswordReset.builder()
-                    .userAccount(userAccount)
-                    .tokenHash(tokenHash)
-                    .expiresAt(expiresAt)
-                    .build()
+                    AuthPasswordReset.builder()
+                            .userAccount(userAccount)
+                            .codeHash(codeHash)
+                            .sentAt(now)
+                            .expiresAt(expiresAt)
+                            .build()
             );
         } else {
-            reset.renew(tokenHash, expiresAt);
+            reset.renew(codeHash, now, expiresAt);
         }
-        eventPublisher.publishEvent(new PasswordResetEvent(email, token));
+
+        eventPublisher.publishEvent(new PasswordResetEvent(email, code));
     }
 
     @Transactional
-    public void confirmReset(PasswordResetConfirmRequest request) {
-        byte[] hash = tokenService.hashOpaqueToken(request.token());
-        UserAccount userAccount = authPasswordResetRepository.findUserIdByTokenHash(hash)
-                .flatMap(userAccountRepository::findByIdForUpdate)
-                .orElseThrow(this::invalidToken);
-        if (userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) {
-            throw invalidToken();
-        }
-        AuthPasswordReset reset = authPasswordResetRepository.findByTokenHash(hash).orElseThrow(this::invalidToken);
+    public boolean confirmReset(PasswordResetConfirmRequest request) {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        UserAccount userAccount = userAccountRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (userAccount == null || userAccount.getStatus() != UserAccountStatus.ACTIVE || userAccount.getEmailVerifiedAt() == null) return false;
+
+        AuthPasswordReset reset = authPasswordResetRepository.findByUserAccount_Id(userAccount.getId()).orElse(null);
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        if (!reset.isActive(now)) throw invalidToken();
+
+        if (reset == null || !reset.isActive(now, maxAttempts)) return false;
+
+        byte[] codeHash = tokenService.hashPasswordResetCode(userAccount.getId(), request.verificationCode());
+
+        if (!MessageDigest.isEqual(reset.getCodeHash(), codeHash)) {
+            reset.registerFailure();
+            return false;
+        }
+
         AuthAccount authAccount = authAccountRepository
                 .findByUserAccount_IdAndProvider(userAccount.getId(), AuthAccountProvider.EMAIL)
-                .orElseThrow(this::invalidToken);
-        reset.consume(now);
+                .orElse(null);
+
+        if (authAccount == null) return false;
+
+        reset.consume(now, maxAttempts);
         authPasswordService.replacePassword(authAccount, request.newPassword(), now);
+        return true;
     }
 
     @Async("mailExecutor")
@@ -105,16 +125,17 @@ public class AuthPasswordResetService {
         String body = """
                 Hemos recibido una solicitud para recuperar la contraseña de tu cuenta de Ilicitan Airlines.
 
-                Para establecer una nueva contraseña, accede al siguiente enlace:
+                Tu código de verificación es:
 
-                %s#token=%s
+                %s
 
-                Este enlace caducará en %d minutos.
+                Este código caducará en %d minutos.
 
                 Si no has solicitado este cambio, ignora este mensaje.
 
                 Ilicitan Airlines
-                """.formatted(resetUrl, event.token(), expirationMinutes);
+                """.formatted(event.code(), expirationMinutes);
+
         try {
             mailService.send(event.email(), "Recuperación de contraseña", body);
         } catch (MailException e) {
@@ -122,9 +143,5 @@ public class AuthPasswordResetService {
         }
     }
 
-    private ResponseStatusException invalidToken() {
-        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token de recuperación inválido o expirado");
-    }
-
-    public record PasswordResetEvent(String email, String token) {}
+    public record PasswordResetEvent(String email, String code) {}
 }

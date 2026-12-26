@@ -40,6 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Register
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
+import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
@@ -49,6 +50,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.registration.RegistrationScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.auth.resetpassword.ResetPasswordScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.welcome.WelcomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScreen
@@ -87,8 +89,8 @@ fun IlicitanAirlinesApp(
 
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
-    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class) } == true
-    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class) } == true
+    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class) } == true
+    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -193,7 +195,7 @@ fun IlicitanAirlinesApp(
                         LoginScreen(
                             onRegister = { navigateFrom(Login, Register) },
                             onClose = ::navigateBack,
-                            onForgotPassword = { navigateToSection(Home) },
+                            onForgotPassword = { navigateFrom(Login, ResetPassword) },
                             authViewModel = authViewModel
                         )
                     }
@@ -201,7 +203,13 @@ fun IlicitanAirlinesApp(
                         RegistrationScreen(
                             onLogin = { navigateFrom(Register, Login) },
                             onClose = ::navigateBack,
-                            onForgotPassword = {},
+                            onForgotPassword = { navigateFrom(Register, ResetPassword) },
+                            authViewModel = authViewModel
+                        )
+                    }
+                    entry<ResetPassword> {
+                        ResetPasswordScreen(
+                            onClose = ::navigateBack,
                             authViewModel = authViewModel
                         )
                     }

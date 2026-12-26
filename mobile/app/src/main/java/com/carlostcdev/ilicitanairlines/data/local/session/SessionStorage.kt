@@ -21,7 +21,7 @@ class SessionStorage @Inject constructor(
     private val sessionCrypto: SessionCrypto
 ) {
     private companion object {
-        const val PERSIST_SESSION = true
+        const val PERSIST_SESSION = false
         val SESSION_KEY = stringPreferencesKey("session")
     }
 

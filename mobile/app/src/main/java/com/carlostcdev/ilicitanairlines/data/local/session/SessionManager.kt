@@ -76,6 +76,11 @@ class SessionManager @Inject constructor(
         clearStoredSession()
     }
 
+    suspend fun clearSession(sessionId: String) = mutex.withLock {
+        if ((_session.value as? StoredSession.Authenticated)?.sessionId != sessionId) return@withLock
+        clearStoredSession()
+    }
+
     suspend fun getValidSession(): StoredSession.Authenticated? = mutex.withLock {
         val current = _session.value as? StoredSession.Authenticated ?: return@withLock null
         when {
