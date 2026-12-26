@@ -6,7 +6,6 @@ CREATE TABLE reservation (
     contact_email VARCHAR(255) NOT NULL,
     contact_phone VARCHAR(30),
     total_amount DECIMAL(10,2) UNSIGNED NOT NULL DEFAULT 0,
-    currency CHAR(3) NOT NULL,
     checkout_token_hash BINARY(32),
     checkout_expires_at DATETIME(6),
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),

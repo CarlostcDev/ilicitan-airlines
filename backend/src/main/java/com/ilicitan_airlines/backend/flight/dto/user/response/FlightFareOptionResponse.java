@@ -26,9 +26,6 @@ public record FlightFareOptionResponse(
         @Schema(description = "Precio base total para los pasajeros solicitados", example = "841.00")
         BigDecimal totalBasePrice,
 
-        @Schema(description = "Código ISO 4217 de la moneda", example = "EUR")
-        String currency,
-
         @Schema(description = "Equipaje incluido en kilogramos", example = "7.00")
         BigDecimal baggageAllowance,
 

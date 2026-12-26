@@ -1,9 +1,9 @@
-INSERT INTO reservation (id, user_id, booking_reference, status, contact_email, contact_phone, total_amount, currency) VALUES
-(1, 1, 'IL7K2A', 'CONFIRMED', 'sofia.martin@example.com', '+34600111222', 1739.96, 'EUR'),
-(2, 2, 'IL8M3Q', 'CONFIRMED', 'daniel.lopez@example.com', '+34600222333', 1169.98, 'EUR'),
-(3, 3, 'IL9P4R', 'PENDING', 'emma.wilson@example.com', '+34600333444', 709.99, 'EUR'),
-(4, NULL, 'IL2X6B', 'CANCELLED', 'liam.taylor@example.com', '+34600444555', 859.98, 'EUR'),
-(5, 5, 'IL5N8C', 'CONFIRMED', 'olivia.garcia@example.com', '+34600555666', 2609.94, 'EUR');
+INSERT INTO reservation (id, user_id, booking_reference, status, contact_email, contact_phone, total_amount) VALUES
+(1, 1, 'IL7K2A', 'CONFIRMED', 'sofia.martin@example.com', '+34600111222', 1739.96),
+(2, 2, 'IL8M3Q', 'CONFIRMED', 'daniel.lopez@example.com', '+34600222333', 1169.98),
+(3, 3, 'IL9P4R', 'PENDING', 'emma.wilson@example.com', '+34600333444', 709.99),
+(4, NULL, 'IL2X6B', 'CANCELLED', 'liam.taylor@example.com', '+34600444555', 859.98),
+(5, 5, 'IL5N8C', 'CONFIRMED', 'olivia.garcia@example.com', '+34600555666', 2609.94);
 
 INSERT INTO reservation_passenger (id, reservation_id, passenger_number, first_name, last_name, birth_date, gender, nationality_country, document_type, document_number, email, phone) VALUES
 (1, 1, 1, 'Sofia', 'Martin', '1995-04-12', 'FEMALE', 'Spain', 'PASSPORT', 'TESTSP001', 'sofia.martin@example.com', '+34600111222'),

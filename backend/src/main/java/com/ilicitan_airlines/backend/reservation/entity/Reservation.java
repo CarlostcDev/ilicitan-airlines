@@ -53,11 +53,6 @@ public class Reservation {
     @Column(name = "total_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
-    @NotNull
-    @Pattern(regexp = "[A-Z]{3}")
-    @Column(name = "currency", nullable = false, length = 3)
-    private String currency;
-
     @Size(min = 32, max = 32)
     @JdbcTypeCode(SqlTypes.BINARY)
     @Column(name = "checkout_token_hash", unique = true, updatable = false, length = 32, columnDefinition = "BINARY(32)")
@@ -74,15 +69,13 @@ public class Reservation {
 
     @Builder
     public Reservation(UserAccount userAccount, String bookingReference, ReservationStatus status, String contactEmail,
-                       String contactPhone, BigDecimal totalAmount, String currency, byte[] checkoutTokenHash,
-                       LocalDateTime checkoutExpiresAt) {
+                       String contactPhone, BigDecimal totalAmount, byte[] checkoutTokenHash, LocalDateTime checkoutExpiresAt) {
         this.userAccount = userAccount;
         this.bookingReference = bookingReference != null ? bookingReference.toUpperCase(Locale.ROOT) : null;
         this.status = status != null ? status : ReservationStatus.PENDING;
         this.contactEmail = contactEmail;
         this.contactPhone = contactPhone;
         this.totalAmount = totalAmount != null ? totalAmount : BigDecimal.ZERO;
-        this.currency = currency != null ? currency.toUpperCase(Locale.ROOT) : null;
         this.checkoutTokenHash = checkoutTokenHash;
         this.checkoutExpiresAt = checkoutExpiresAt;
     }

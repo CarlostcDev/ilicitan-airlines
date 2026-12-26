@@ -1,11 +1,14 @@
 package com.ilicitan_airlines.backend.flight.repository;
 
 import com.ilicitan_airlines.backend.flight.entity.FlightFare;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 public interface FlightFareRepository extends JpaRepository<FlightFare, Long> {
     interface FareAvailability {
@@ -16,7 +19,6 @@ public interface FlightFareRepository extends JpaRepository<FlightFare, Long> {
         String getCabinClassName();
         Integer getAvailableSeats();
         BigDecimal getBasePrice();
-        String getCurrency();
         BigDecimal getBaggageAllowance();
         Integer getRefundable();
         Integer getChangeable();
@@ -29,10 +31,9 @@ public interface FlightFareRepository extends JpaRepository<FlightFare, Long> {
                    cc.code AS cabinClassCode,
                    cc.name AS cabinClassName,
                    ff.base_price AS basePrice,
-                   ff.currency AS currency,
                    ff.baggage_allowance_kg AS baggageAllowance,
-                   CASE WHEN ff.refundable THEN 1 ELSE 0 END AS refundable,
-                   CASE WHEN ff.changeable THEN 1 ELSE 0 END AS changeable,
+                   IF(ff.refundable, 1, 0) AS refundable,
+                   IF(ff.changeable, 1, 0) AS changeable,
                    GREATEST(0,
                        (
                            SELECT CAST(COUNT(*) AS SIGNED)
@@ -63,10 +64,17 @@ public interface FlightFareRepository extends JpaRepository<FlightFare, Long> {
             JOIN cabin_class cc ON cc.id = ff.cabin_class_id
             WHERE ff.flight_id IN (:flightIds)
             AND cc.code = :cabinClass
-            ORDER BY ff.base_price ASC
+            ORDER BY ff.base_price
             """, nativeQuery = true)
     List<FareAvailability> findAvailableFares(
             @Param("flightIds") List<Long> flightIds,
             @Param("cabinClass") String cabinClass
     );
+
+    @Query("SELECT ff.flight.id FROM FlightFare ff WHERE ff.id = :id")
+    Optional<Long> findFlightIdById(@Param("id") Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT ff FROM FlightFare ff WHERE ff.id = :id")
+    Optional<FlightFare> findByIdForUpdate(@Param("id") Long id);
 }

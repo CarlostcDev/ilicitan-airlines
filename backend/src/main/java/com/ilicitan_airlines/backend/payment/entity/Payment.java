@@ -4,7 +4,10 @@ import com.ilicitan_airlines.backend.payment.enums.PaymentMethod;
 import com.ilicitan_airlines.backend.payment.enums.PaymentStatus;
 import com.ilicitan_airlines.backend.reservation.entity.Reservation;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -44,11 +47,6 @@ public class Payment {
     @Column(name = "amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
-    @NotBlank
-    @Pattern(regexp = "[A-Z]{3}")
-    @Column(name = "currency", nullable = false, length = 3)
-    private String currency;
-
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -61,14 +59,13 @@ public class Payment {
     private LocalDateTime createdAt;
 
     @Builder
-    public Payment(Reservation reservation, PaymentMethod method, String provider, String transactionReference, BigDecimal amount,
-                   String currency, PaymentStatus status, LocalDateTime paidAt) {
+    public Payment(Reservation reservation, PaymentMethod method, String provider, String transactionReference,
+                   BigDecimal amount, PaymentStatus status, LocalDateTime paidAt) {
         this.reservation = reservation;
         this.method = method;
         this.provider = provider;
         this.transactionReference = transactionReference;
         this.amount = amount;
-        this.currency = currency;
         this.status = status != null ? status : PaymentStatus.PENDING;
         this.paidAt = paidAt;
     }

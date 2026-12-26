@@ -12,6 +12,5 @@ public record ReservationCheckoutResponse(
         String bookingReference,
         ReservationStatus status,
         BigDecimal totalAmount,
-        String currency,
         LocalDateTime checkoutExpiresAtUtc
 ) {}

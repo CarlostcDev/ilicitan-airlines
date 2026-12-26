@@ -11,7 +11,6 @@ data class FlightFareOptionResponse(
     val availableSeats: Int,
     val basePrice: Double,
     val totalBasePrice: Double,
-    val currency: String,
     val baggageAllowance: Double,
     val refundable: Boolean,
     val changeable: Boolean

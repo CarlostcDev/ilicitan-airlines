@@ -5,7 +5,6 @@ CREATE TABLE payment (
     provider VARCHAR(50) NOT NULL,
     transaction_reference VARCHAR(255),
     amount DECIMAL(10,2) UNSIGNED NOT NULL,
-    currency CHAR(3) NOT NULL,
     status ENUM('PENDING', 'PROCESSING', 'AUTHORIZED', 'COMPLETED', 'FAILED', 'CANCELLED', 'REFUNDED') NOT NULL DEFAULT 'PENDING',
     paid_at_utc DATETIME(6),
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),

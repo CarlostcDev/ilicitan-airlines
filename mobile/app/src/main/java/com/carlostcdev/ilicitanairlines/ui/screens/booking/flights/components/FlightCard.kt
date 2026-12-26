@@ -187,7 +187,6 @@ private fun FlightCardPreview() {
         availableSeats = 8,
         basePrice = 649.99,
         totalBasePrice = 1949.97,
-        currency = "EUR",
         baggageAllowance = 7.0,
         refundable = false,
         changeable = true

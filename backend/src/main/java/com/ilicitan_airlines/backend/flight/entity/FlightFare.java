@@ -38,11 +38,6 @@ public class FlightFare {
     @Column(name = "base_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
 
-    @NotBlank
-    @Pattern(regexp = "[A-Z]{3}")
-    @Column(name = "currency", nullable = false, length = 3)
-    private String currency;
-
     @NotNull
     @PositiveOrZero
     @Column(name = "baggage_allowance_kg", nullable = false, precision = 5, scale = 2)
@@ -57,13 +52,12 @@ public class FlightFare {
     private Boolean changeable;
 
     @Builder
-    public FlightFare(Flight flight, CabinClass cabinClass, String fareCode, BigDecimal basePrice, String currency,
+    public FlightFare(Flight flight, CabinClass cabinClass, String fareCode, BigDecimal basePrice,
                       BigDecimal baggageAllowance, Boolean refundable, Boolean changeable) {
         this.flight = flight;
         this.cabinClass = cabinClass;
         this.fareCode = fareCode != null ? fareCode.toUpperCase(Locale.ROOT) : null;
         this.basePrice = basePrice;
-        this.currency = currency != null ? currency.toUpperCase(Locale.ROOT) : null;
         this.baggageAllowance = baggageAllowance != null ? baggageAllowance : BigDecimal.ZERO;
         this.refundable = refundable != null && refundable;
         this.changeable = changeable != null && changeable;

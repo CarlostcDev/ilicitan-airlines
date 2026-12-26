@@ -137,7 +137,6 @@ public class FlightService {
                 fare.getAvailableSeats(),
                 fare.getBasePrice(),
                 fare.getBasePrice().multiply(BigDecimal.valueOf(passengers)),
-                fare.getCurrency(),
                 fare.getBaggageAllowance(),
                 fare.getRefundable() == 1,
                 fare.getChangeable() == 1

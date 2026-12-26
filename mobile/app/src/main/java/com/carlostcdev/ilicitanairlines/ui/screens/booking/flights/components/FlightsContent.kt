@@ -266,7 +266,7 @@ private fun FlightsContentPreview() {
     val fare = FlightFareOptionResponse(
         id = 1, fareCode = "ECONOMY", cabinClassCode = "ECONOMY",
         cabinClassName = "Economy", availableSeats = 8, basePrice = 434.99,
-        totalBasePrice = 434.99, currency = "EUR", baggageAllowance = 7.0,
+        totalBasePrice = 434.99, baggageAllowance = 7.0,
         refundable = false, changeable = true
     )
 

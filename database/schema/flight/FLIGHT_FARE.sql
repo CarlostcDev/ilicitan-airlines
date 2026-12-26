@@ -4,7 +4,6 @@ CREATE TABLE flight_fare (
     cabin_class_id BIGINT UNSIGNED NOT NULL,
     fare_code VARCHAR(30) NOT NULL,
     base_price DECIMAL(10,2) UNSIGNED NOT NULL,
-    currency CHAR(3) NOT NULL,
     baggage_allowance_kg DECIMAL(5,2) UNSIGNED NOT NULL DEFAULT 0,
     refundable BOOLEAN NOT NULL DEFAULT FALSE,
     changeable BOOLEAN NOT NULL DEFAULT FALSE,
