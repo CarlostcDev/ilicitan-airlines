@@ -133,6 +133,28 @@ public class ReservationService {
         }
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void expireCheckout(Long reservationId) {
+        Reservation reservation = reservationRepository.findByIdForUpdate(reservationId)
+                .orElse(null);
+
+        if (reservation == null || !reservation.isCheckoutExpired(LocalDateTime.now(ZoneOffset.UTC))) return;
+
+        Payment payment = paymentRepository.findByReservationIdForUpdate(reservationId)
+                .orElseThrow(() -> new IllegalStateException("La reserva no dispone de un pago asociado"));
+
+        if (!payment.canExpireLocally()) return;
+
+        reservationFlightRepository.findAllByReservation_Id(reservationId)
+                .forEach(ReservationFlight::cancelPending);
+
+        ticketRepository.findAllByReservationFlight_Reservation_Id(reservationId)
+                .forEach(Ticket::cancelPending);
+
+        payment.cancelPending();
+        reservation.cancelPending();
+    }
+
     private UserAccount resolveUser(Long userId) {
         if (userId == null) return null;
 

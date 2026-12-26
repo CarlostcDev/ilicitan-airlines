@@ -60,4 +60,11 @@ public class ReservationFlight {
         this.status = status != null ? status : ReservationFlightStatus.PENDING;
         this.priceAmount = priceAmount;
     }
+
+    public void cancelPending() {
+        if (status != ReservationFlightStatus.PENDING) {
+            throw new IllegalStateException("El trayecto no está pendiente");
+        }
+        this.status = ReservationFlightStatus.CANCELLED;
+    }
 }

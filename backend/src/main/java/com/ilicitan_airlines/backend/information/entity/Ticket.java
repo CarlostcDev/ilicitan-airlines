@@ -74,4 +74,11 @@ public class Ticket {
         this.taxes = taxes != null ? taxes : BigDecimal.ZERO;
 
     }
+
+    public void cancelPending() {
+        if (status != TicketStatus.PENDING) {
+            throw new IllegalStateException("El billete no está pendiente");
+        }
+        this.status = TicketStatus.CANCELLED;
+    }
 }

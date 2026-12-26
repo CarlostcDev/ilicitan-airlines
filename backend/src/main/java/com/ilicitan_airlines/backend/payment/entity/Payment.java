@@ -69,4 +69,15 @@ public class Payment {
         this.status = status != null ? status : PaymentStatus.PENDING;
         this.paidAt = paidAt;
     }
+
+    public boolean canExpireLocally() {
+        return status == PaymentStatus.PENDING && transactionReference == null && paidAt == null;
+    }
+
+    public void cancelPending() {
+        if (!canExpireLocally()) {
+            throw new IllegalStateException("El pago no se puede cancelar localmente");
+        }
+        this.status = PaymentStatus.CANCELLED;
+    }
 }

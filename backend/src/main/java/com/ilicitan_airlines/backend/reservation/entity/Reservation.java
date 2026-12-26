@@ -83,4 +83,15 @@ public class Reservation {
     public boolean isCheckoutActive(LocalDateTime now) {
         return status == ReservationStatus.PENDING && checkoutExpiresAt != null && checkoutExpiresAt.isAfter(now);
     }
+
+    public boolean isCheckoutExpired(LocalDateTime now) {
+        return status == ReservationStatus.PENDING && checkoutExpiresAt != null && !checkoutExpiresAt.isAfter(now);
+    }
+
+    public void cancelPending() {
+        if (status != ReservationStatus.PENDING) {
+            throw new IllegalStateException("La reserva no está pendiente");
+        }
+        this.status = ReservationStatus.CANCELLED;
+    }
 }
