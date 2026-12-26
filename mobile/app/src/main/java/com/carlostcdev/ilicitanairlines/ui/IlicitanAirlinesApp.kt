@@ -37,6 +37,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.FooterItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.navigation.Login
 import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
+import com.carlostcdev.ilicitanairlines.ui.navigation.Payment
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Register
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
@@ -57,6 +58,8 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggagesScre
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengersScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.payment.PaymentScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.payment.PaymentViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
@@ -74,36 +77,61 @@ import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun IlicitanAirlinesApp(
-    bookingViewModel: BookingViewModel = viewModel(),
+    bookingViewModel: BookingViewModel = hiltViewModel(),
     flightsViewModel: FlightsViewModel = hiltViewModel(),
     seatsViewModel: SeatsViewModel = viewModel(),
+    paymentViewModel: PaymentViewModel = hiltViewModel(),
     authViewModel: AuthViewModel = hiltViewModel()
 ) {
     val bookingState by bookingViewModel.uiState.collectAsStateWithLifecycle()
+    val paymentState by paymentViewModel.uiState.collectAsStateWithLifecycle()
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val userState by authViewModel.userAccountState.collectAsStateWithLifecycle()
 
     val user = (userState as? UserAccountState.Success)?.user
-    val backStack = rememberNavBackStack(if(authState.isUnauthenticated) Welcome else Home)
+    val backStack = rememberNavBackStack(if (authState.isUnauthenticated) Welcome else Home)
     val currentKey = backStack.lastOrNull()
 
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
-    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class) } == true
+    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class, Payment::class) } == true
     val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    fun navigateBack() { if (backStack.size > 1) backStack.removeLastOrNull() }
-    fun navigateFrom(from: NavKey, destination: NavKey) { if (currentKey == from) backStack.add(destination) }
+    fun hasPendingCheckout(): Boolean {
+        val state = paymentViewModel.uiState.value
+        return state.hasAttempt || state.isRecovering || state.recoveryFailed
+    }
+
     fun navigateToSection(key: NavKey) {
-        if (currentKey == key) return
-        bookingViewModel.reset()
-        flightsViewModel.reset()
+        val hasPendingCheckout = hasPendingCheckout()
+        val destination = if (hasPendingCheckout && key in setOf(Search, Reservations)) Payment else key
+        if (backStack.lastOrNull() == destination) return
+
+        if (!hasPendingCheckout) {
+            bookingViewModel.reset()
+            flightsViewModel.reset()
+            paymentViewModel.reset()
+        }
+
         backStack.clear()
         backStack.add(Home)
-        if (key != Home) backStack.add(key)
+        if (destination != Home) backStack.add(destination)
+    }
+
+    fun navigateBack() {
+        if (backStack.lastOrNull() == Payment && hasPendingCheckout()) {
+            if (!paymentViewModel.uiState.value.isLoading) navigateToSection(Home)
+        } else if (backStack.size > 1) {
+            if (backStack.lastOrNull() == Payment) paymentViewModel.reset()
+            backStack.removeLastOrNull()
+        }
+    }
+
+    fun navigateFrom(from: NavKey, destination: NavKey) {
+        if (backStack.lastOrNull() == from) backStack.add(destination)
     }
 
     LaunchedEffect(snackbarHostState, resources) {
@@ -117,21 +145,30 @@ fun IlicitanAirlinesApp(
         }
     }
 
-    LaunchedEffect(authState.accountType) {
+    LaunchedEffect(authState.accountType, paymentState.hasAttempt) {
         when (authState.accountType) {
             AccountType.INITIALIZING -> Unit
             AccountType.UNAUTHENTICATED -> {
-                if (currentKey !in setOf(Welcome, Login, Register)) {
+                if (backStack.lastOrNull() !in setOf(Welcome, Login, Register)) {
                     backStack.clear()
                     backStack.add(Welcome)
                 }
             }
             AccountType.GUEST, AccountType.LOGGED -> {
-                if (currentKey in setOf(Welcome, Login, Register)) {
+                if (paymentState.hasAttempt && backStack.lastOrNull() != Payment) {
+                    navigateToSection(Payment)
+                } else if (backStack.lastOrNull() in setOf(Welcome, Login, Register)) {
                     backStack.clear()
                     backStack.add(Home)
                 }
             }
+        }
+    }
+
+    LaunchedEffect(paymentState.reservation?.reservationId) {
+        if (paymentState.reservation != null) {
+            bookingViewModel.reset()
+            flightsViewModel.reset()
         }
     }
 
@@ -140,6 +177,7 @@ fun IlicitanAirlinesApp(
             SessionInitialization(error = authState.error, onRetry = authViewModel::restoreSession)
             return@IlicitanAirlinesTheme
         }
+
         Scaffold(
             topBar = {
                 ScreenHeaderBar(
@@ -148,7 +186,10 @@ fun IlicitanAirlinesApp(
                     onBack = ::navigateBack,
                     user = user,
                     isLogged = authState.isLogged,
-                    onNavigateToLogin = { navigateFrom(Home, Login) },
+                    onNavigateToLogin = {
+                        if (hasPendingCheckout()) navigateToSection(Payment)
+                        else navigateFrom(Home, Login)
+                    },
                     onProfile = { navigateToSection(Profile) },
                     onLogout = {}
                 )
@@ -168,7 +209,7 @@ fun IlicitanAirlinesApp(
                 SnackbarHost(hostState = snackbarHostState) {
                     AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type)
                 }
-            },
+            }
         ) { innerPadding ->
             NavDisplay(
                 backStack = backStack,
@@ -219,8 +260,8 @@ fun IlicitanAirlinesApp(
                             accountType = authState.accountType,
                             onRegister = {},
                             onAddFlight = {},
-                            onSearch = {},
-                            onReservations = {},
+                            onSearch = { navigateToSection(Search) },
+                            onReservations = { navigateToSection(Reservations) },
                             onCheckin = {},
                             onBoardingPasses = {},
                             onFlightStatus = {},
@@ -302,7 +343,19 @@ fun IlicitanAirlinesApp(
                             travelStartDate = bookingState.outboundDate,
                             travelEndDate = bookingState.travelEndDate,
                             confirmedPassengers = bookingState.confirmedPassengers,
-                            onConfirm = bookingViewModel::setPassengers
+                            onConfirm = {
+                                bookingViewModel.setPassengers(it)
+                                paymentViewModel.reset()
+                                navigateFrom(Passengers, Payment)
+                            }
+                        )
+                    }
+                    entry<Payment> {
+                        PaymentScreen(
+                            booking = bookingState,
+                            user = user,
+                            viewModel = paymentViewModel,
+                            onExit = { navigateToSection(Reservations) }
                         )
                     }
                 }

@@ -4,9 +4,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
 
-@Schema(name = "PaymentCheckoutResponse", description = "Información de la sesión de pago")
+@Schema(name = "PaymentCheckoutResponse", description = "Información del pago nativo")
 public record PaymentCheckoutResponse(
         Long paymentId,
-        String checkoutUrl,
+        String clientSecret,
         LocalDateTime checkoutExpiresAtUtc
-) {}
+) {
+    @Override
+    public String toString() {
+        return "PaymentCheckoutResponse[paymentId=" + paymentId + ", checkoutExpiresAtUtc=" + checkoutExpiresAtUtc + "]";
+    }
+}

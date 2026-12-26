@@ -37,8 +37,8 @@ data class BookingUiState(
     val arePassengersConfirmed: Boolean get() = totalPassengers > 0 && confirmedPassengers.size == totalPassengers
     val isBookingCompleted: Boolean get() = isItineraryCompleted && arePassengersConfirmed
     val travelEndDate: LocalDate? get() = listOfNotNull(outboundDate, inboundDate,
-            outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
-            inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }
-        ).maxOrNull()
+        outboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() },
+        inboundFlight?.option?.let { (it.estimatedArrivalTime ?: it.arrivalTime).toLocalDate() }
+    ).maxOrNull()
     val passengerTypes: List<PassengerType> get() = List(adultPassengers) { PassengerType.ADULT } + List(minorPassengers) { PassengerType.MINOR }
 }

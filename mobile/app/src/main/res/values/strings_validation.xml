@@ -4,6 +4,8 @@
     <string name="input_error_future_date">La fecha no puede ser anterior a la de salida</string>
 
     <string name="error_email_required">Introduce tu correo electrónico.</string>
+    <string name="error_phone_invalid">Introduce un teléfono válido.</string>
+    <string name="error_checkout_expired">La reserva ya no está disponible para el pago.</string>
     <string name="error_email_invalid">Introduce un correo electrónico válido.</string>
     <string name="error_password_required">Introduce tu contraseña.</string>
 

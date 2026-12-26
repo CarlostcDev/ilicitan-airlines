@@ -60,12 +60,123 @@ public class PaymentReconciliationService {
         newTransaction().executeWithoutResult(_ -> applySession(reservationId, session, result));
     }
 
+    public void reconcileIntent(String intentId) throws StripeException {
+        if (intentId == null || !intentId.startsWith("pi_")) return;
+
+        PaymentIntent initial = stripeClient.v1().paymentIntents().retrieve(intentId);
+
+        if (!Boolean.FALSE.equals(initial.getLivemode())) {
+            throw new IllegalStateException("El PaymentIntent no pertenece al entorno de pruebas");
+        }
+
+        if (initial.getMetadata() == null || !"native".equals(initial.getMetadata().get("integration"))) return;
+
+        Long reservationId = Long.valueOf(initial.getMetadata().get("reservation_id"));
+
+        try {
+            newTransaction().executeWithoutResult(_ -> {
+                Reservation reservation = reservationRepository.findByIdForUpdate(reservationId)
+                        .orElseThrow(() -> new IllegalStateException("Reserva no encontrada"));
+                Payment payment = paymentRepository.findByReservationIdForUpdate(reservationId)
+                        .orElseThrow(() -> new IllegalStateException("Pago no encontrado"));
+
+                if (reservation.getCheckoutTokenHash() == null
+                        || !"STRIPE".equals(payment.getProvider())
+                        || payment.getAmount().compareTo(reservation.getTotalAmount()) != 0
+                        || !Objects.equals(intentId, payment.getTransactionReference())) {
+                    throw new IllegalStateException("El PaymentIntent no corresponde al pago registrado");
+                }
+
+                try {
+                    PaymentIntent intent = stripeClient.v1().paymentIntents().retrieve(intentId);
+                    PaymentService.validateStripeIntent(
+                            intent,
+                            reservationId,
+                            payment.getId(),
+                            payment.getAmount().movePointRight(2).longValueExact(),
+                            UUID.nameUUIDFromBytes(reservation.getCheckoutTokenHash()).toString()
+                    );
+
+                    if (payment.getStatus() == PaymentStatus.COMPLETED || payment.getStatus() == PaymentStatus.REFUNDED) return;
+
+                    ReconciledPayment result = resolveIntentState(intent);
+
+                    if (payment.getStatus() == PaymentStatus.CANCELLED || payment.getStatus() == PaymentStatus.FAILED) {
+                        if (result.status() == PaymentStatus.COMPLETED) {
+                            throw new IllegalStateException("Pago completado sobre una reserva cancelada. Revisión manual necesaria");
+                        }
+                        return;
+                    }
+
+                    if (reservation.getStatus() != ReservationStatus.PENDING) {
+                        throw new IllegalStateException("La reserva no admite modificaciones");
+                    }
+
+                    switch (result.status()) {
+                        case COMPLETED -> confirmReservation(reservation, payment, result.method());
+                        case CANCELLED -> cancelReservation(reservation, payment, PaymentStatus.CANCELLED);
+                        case PROCESSING -> payment.markCheckoutProcessing();
+                        case PENDING -> payment.markCheckoutPending();
+                        default -> throw new IllegalStateException("Estado de reconciliación inválido");
+                    }
+                } catch (StripeException e) {
+                    throw new StripeReconciliationException(e);
+                }
+            });
+        } catch (StripeReconciliationException e) {
+            throw (StripeException) e.getCause();
+        }
+    }
+
+    private ReconciledPayment resolveIntentState(PaymentIntent intent) throws StripeException {
+        return switch (intent.getStatus()) {
+            case "succeeded" -> resolvePaidIntent(intent, intent.getAmount());
+            case "requires_payment_method", "requires_confirmation" -> new ReconciledPayment(PaymentStatus.PENDING, null);
+            case "requires_action", "processing", "requires_capture" -> new ReconciledPayment(PaymentStatus.PROCESSING, null);
+            case "canceled" -> {
+                if (!Objects.equals(intent.getAmountReceived(), 0L)) {
+                    throw new IllegalStateException("El pago cancelado tiene un importe recibido");
+                }
+                yield new ReconciledPayment(PaymentStatus.CANCELLED, null);
+            }
+            default -> throw new IllegalStateException("Estado del PaymentIntent no admitido");
+        };
+    }
+
+    private void expireIntent(ExpiredCheckout checkout) throws StripeException {
+        String intentId = checkout.sessionId();
+        PaymentIntent intent = stripeClient.v1().paymentIntents().retrieve(intentId);
+
+        PaymentService.validateStripeIntent(
+                intent,
+                checkout.reservationId(),
+                checkout.paymentId(),
+                checkout.amount(),
+                checkout.checkoutKey()
+        );
+
+        if (!"succeeded".equals(intent.getStatus()) && !"canceled".equals(intent.getStatus())) {
+            try {
+                stripeClient.v1().paymentIntents().cancel(intentId);
+            } catch (StripeException e) {
+                log.warn("No se pudo cancelar el PaymentIntent del pago {}: {}", checkout.paymentId(), e.getClass().getSimpleName());
+            }
+        }
+
+        reconcileIntent(intentId);
+    }
+
     public void expireCheckout(Long reservationId) throws StripeException {
         ExpiredCheckout checkout = newTransaction().execute(_ -> findExpiredCheckout(reservationId));
 
         if (checkout == null) return;
 
         String sessionId = checkout.sessionId();
+
+        if (sessionId != null && sessionId.startsWith("pi_")) {
+            expireIntent(checkout);
+            return;
+        }
 
         if (sessionId == null) {
             sessionId = findRemoteSession(checkout);
@@ -215,20 +326,7 @@ public class PaymentReconciliationService {
                 throw new IllegalStateException("El pago todavía no se puede confirmar");
             }
 
-            Charge charge = stripeClient.v1().charges().retrieve(intent.getLatestCharge());
-
-            if (!Boolean.FALSE.equals(charge.getLivemode())
-                    || !Boolean.TRUE.equals(charge.getPaid())
-                    || !Boolean.TRUE.equals(charge.getCaptured())
-                    || !"succeeded".equals(charge.getStatus())
-                    || !"eur".equals(charge.getCurrency())
-                    || !Objects.equals(charge.getAmountCaptured(), session.getAmountTotal())
-                    || !Objects.equals(charge.getAmountRefunded(), 0L)
-                    || !Objects.equals(charge.getPaymentIntent(), intent.getId())) {
-                throw new IllegalStateException("El cargo no coincide con el pago esperado");
-            }
-
-            return new ReconciledPayment(PaymentStatus.COMPLETED, resolvePaymentMethod(charge));
+            return resolvePaidIntent(intent, session.getAmountTotal());
         }
 
         if (!"unpaid".equals(session.getPaymentStatus())) {
@@ -253,6 +351,29 @@ public class PaymentReconciliationService {
         }
 
         return new ReconciledPayment(PaymentStatus.PROCESSING, null);
+    }
+
+    private ReconciledPayment resolvePaidIntent(PaymentIntent intent, long amount) throws StripeException {
+        if (!"succeeded".equals(intent.getStatus())
+                || !Objects.equals(intent.getAmountReceived(), amount)
+                || intent.getLatestCharge() == null) {
+            throw new IllegalStateException("El pago todavía no se puede confirmar");
+        }
+
+        Charge charge = stripeClient.v1().charges().retrieve(intent.getLatestCharge());
+
+        if (!Boolean.FALSE.equals(charge.getLivemode())
+                || !Boolean.TRUE.equals(charge.getPaid())
+                || !Boolean.TRUE.equals(charge.getCaptured())
+                || !"succeeded".equals(charge.getStatus())
+                || !"eur".equals(charge.getCurrency())
+                || !Objects.equals(charge.getAmountCaptured(), amount)
+                || !Objects.equals(charge.getAmountRefunded(), 0L)
+                || !Objects.equals(charge.getPaymentIntent(), intent.getId())) {
+            throw new IllegalStateException("El cargo no coincide con el pago esperado");
+        }
+
+        return new ReconciledPayment(PaymentStatus.COMPLETED, resolvePaymentMethod(charge));
     }
 
     private boolean hasFailedCharge(PaymentIntent intent) throws StripeException {
@@ -376,6 +497,12 @@ public class PaymentReconciliationService {
         transaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         transaction.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
         return transaction;
+    }
+
+    private static class StripeReconciliationException extends RuntimeException {
+        private StripeReconciliationException(StripeException cause) {
+            super(cause);
+        }
     }
 
     private record ReconciledPayment(PaymentStatus status, PaymentMethod method) {}

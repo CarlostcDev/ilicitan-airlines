@@ -123,6 +123,11 @@ public class Payment {
         this.status = PaymentStatus.COMPLETED;
     }
 
+    public void markCheckoutPending() {
+        requireUnfinishedCheckout();
+        this.status = PaymentStatus.PENDING;
+    }
+
     public void markCheckoutProcessing() {
         requireUnfinishedCheckout();
         this.status = PaymentStatus.PROCESSING;

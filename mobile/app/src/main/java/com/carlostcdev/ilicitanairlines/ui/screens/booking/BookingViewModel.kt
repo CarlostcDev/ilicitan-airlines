@@ -1,6 +1,9 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
+import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.BaggageAssignments
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
@@ -8,15 +11,33 @@ import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.SeatAssignments
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.LocalDate
+import javax.inject.Inject
 
-class BookingViewModel: ViewModel() {
+@HiltViewModel
+class BookingViewModel @Inject constructor(sessionManager: SessionManager) : ViewModel() {
     private val _uiState = MutableStateFlow(BookingUiState())
     val uiState: StateFlow<BookingUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            sessionManager.session.map {
+                when (it) {
+                    StoredSession.Guest -> "guest"
+                    is StoredSession.Authenticated -> it.sessionId
+                    null -> null
+                }
+            }.distinctUntilChanged().collect { reset() }
+        }
+    }
 
     fun setSearch(
         origin: AirportResponse,

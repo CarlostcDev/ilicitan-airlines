@@ -54,7 +54,7 @@ public class PaymentController {
     private long statusWindowMinutes;
 
     @PostMapping("/checkout")
-    @Operation(summary = "Crear o recuperar una sesión de pago")
+    @Operation(summary = "Crear o recuperar un PaymentIntent")
     public ResponseEntity<PaymentCheckoutResponse> createCheckout(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreatePaymentCheckoutRequest request,

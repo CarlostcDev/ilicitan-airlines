@@ -5,9 +5,9 @@ import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 
 @Serializable
-data class PaymentCheckoutResponse(
+class PaymentCheckoutResponse(
     val paymentId: Long,
-    val checkoutUrl: String,
+    val clientSecret: String,
     @Serializable(with = LocalDateTimeSerializer::class)
     val checkoutExpiresAtUtc: LocalDateTime
 )

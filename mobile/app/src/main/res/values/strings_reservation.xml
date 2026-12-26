@@ -2,4 +2,30 @@
     <string name="reservation_flight">Viaje a %1$s</string>
     <string name="reservation_flight_description">Reserva de vuelo a %1$s el día %2$s</string>
     <string name="checkin">Realizar check-in</string>
+
+    <string name="payment_title">Pago</string>
+    <string name="payment_contact">Datos de contacto</string>
+    <string name="payment_phone">Teléfono (opcional)</string>
+    <string name="payment_phone_placeholder">Indica tu teléfono</string>
+    <string name="payment_total">Total a pagar</string>
+    <string name="payment_methods">Métodos de pago</string>
+    <string name="payment_pay">Pagar %1$s</string>
+    <string name="payment_booking_reference">Localizador: %1$s</string>
+    <string name="payment_expires_at">Reserva pendiente hasta el %1$s</string>
+    <string name="payment_pending">Pendiente de pago</string>
+    <string name="payment_processing">Verificando pago</string>
+    <string name="payment_confirmed">Reserva confirmada</string>
+    <string name="payment_confirmed_description">El pago de tu reserva se ha completado correctamente.</string>
+    <string name="payment_not_completed">Pago no completado</string>
+    <string name="payment_not_completed_description">No se ha podido confirmar la reserva.</string>
+    <string name="payment_check_status">Consultar estado del pago</string>
+    <string name="payment_back_home">Volver al inicio</string>
+    <string name="payment_discard">Abandonar reserva pendiente</string>
+    <string name="payment_recovering">Recuperando reserva pendiente…</string>
+    <string name="payment_booking_unavailable">No hay una reserva disponible para pagar.</string>
+    <string name="payment_storage_error">No se ha podido guardar o recuperar el pago de forma segura.</string>
+    <string name="payment_configuration_error">Falta configurar la clave pública de Stripe de pruebas.</string>
+    <string name="payment_element_error">No se han podido cargar los métodos de pago.</string>
+    <string name="payment_confirmation_error">No se ha podido completar el pago. Inténtalo de nuevo.</string>
+    <string name="payment_test_description">Pago de prueba. No se realizará ningún cargo real.</string>
 </resources>

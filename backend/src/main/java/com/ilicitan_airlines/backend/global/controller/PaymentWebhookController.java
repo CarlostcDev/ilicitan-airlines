@@ -51,6 +51,22 @@ public class PaymentWebhookController {
         }
 
         switch (event.getType()) {
+            case "payment_intent.succeeded",
+                 "payment_intent.processing",
+                 "payment_intent.payment_failed",
+                 "payment_intent.requires_action",
+                 "payment_intent.canceled" -> {
+                var data = JsonParser.parseString(event.getDataObjectDeserializer().getRawJson()).getAsJsonObject();
+
+                if (!data.has("id")) return ResponseEntity.badRequest().build();
+
+                try {
+                    paymentReconciliationService.reconcileIntent(data.get("id").getAsString());
+                } catch (StripeException e) {
+                    log.warn("No se pudo reconciliar el evento {}: {}", event.getId(), e.getClass().getSimpleName());
+                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                }
+            }
             case "checkout.session.completed",
                  "checkout.session.async_payment_succeeded",
                  "checkout.session.async_payment_failed",

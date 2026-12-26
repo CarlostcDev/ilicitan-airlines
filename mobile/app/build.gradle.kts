@@ -85,4 +85,5 @@ dependencies {
     //noinspection LoginCredentials
     implementation(libs.google.id)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.stripe.android)
 }
