@@ -2,6 +2,8 @@ package com.ilicitan_airlines.backend.identify.service;
 
 import com.ilicitan_airlines.backend.identify.dto.user.response.UserAccountResponse;
 import com.ilicitan_airlines.backend.identify.entity.UserAccount;
+import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
+import com.ilicitan_airlines.backend.identify.repository.AuthAccountRepository;
 import com.ilicitan_airlines.backend.identify.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -13,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class UserAccountService {
     private final UserAccountRepository userAccountRepository;
+    private final AuthAccountRepository authAccountRepository;
 
     @Transactional(readOnly = true)
     public UserAccountResponse getCurrentUser(Long id) {
@@ -26,7 +29,8 @@ public class UserAccountService {
                 user.getEmail(),
                 user.getPhone(),
                 user.getProfilePhotoUrl(),
-                user.getRole().getCode()
+                user.getRole().getCode(),
+                authAccountRepository.existsByUserAccount_IdAndProvider(user.getId(), AuthAccountProvider.EMAIL)
         );
     }
 }

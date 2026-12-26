@@ -81,7 +81,7 @@ public class AuthService {
                         .lastName(request.lastName().trim())
                         .email(email)
                         .phone(request.phone())
-                        .profilePhotoUrl("https://ilicitan-airlines.com/assets/default-avatar.png")
+                        .profilePhotoUrl("https://assets.ilicitan-airlines.com/avatars/default.webp")
                         .emailVerifiedAt(now)
                         .status(UserAccountStatus.ACTIVE)
                         .build()

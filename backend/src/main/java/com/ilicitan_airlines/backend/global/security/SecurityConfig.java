@@ -83,7 +83,10 @@ public class SecurityConfig {
                         ).hasAnyRole("SUPER_ADMIN", "USER_ADMIN")
                         .requestMatchers("/admin/**").hasRole("SUPER_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user-accounts/me").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/auth/password/change").authenticated()
+                        .requestMatchers(HttpMethod.POST,
+                                "/auth/password/change",
+                                "/auth/password/set"
+                        ).authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/user-accounts/me/passengers",
                                 "/user-accounts/me/passengers/*",

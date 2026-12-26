@@ -9,4 +9,6 @@ public interface AuthAccountRepository extends JpaRepository<AuthAccount, Long> 
     Optional<AuthAccount> findByUserAccount_IdAndProvider(Long userId, AuthAccountProvider provider);
 
     Optional<AuthAccount> findByProviderAndProviderSubject(AuthAccountProvider provider, String providerSubject);
+
+    boolean existsByUserAccount_IdAndProvider(Long userId, AuthAccountProvider provider);
 }

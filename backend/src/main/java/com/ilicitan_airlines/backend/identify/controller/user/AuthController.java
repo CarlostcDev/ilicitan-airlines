@@ -191,26 +191,20 @@ public class AuthController {
             @RequestHeader("CF-Connecting-IP") String ip,
             @CookieValue(name = REFRESH_COOKIE, required = false) String cookie
     ) {
-        String subject = jwt.getSubject();
-        String sessionId = jwt.getClaimAsString("sid");
-        String role = jwt.getClaimAsString("role");
-        if (subject == null || sessionId == null || role == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión inválida");
-        }
-        Duration window = Duration.ofMinutes(passwordChangeWindowMinutes);
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_IP, ip, passwordChangeMaxRequestsPerIp, window)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
-        }
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_ACCOUNT, subject, passwordChangeMaxRequestsPerAccount, window)) {
-            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
-        }
-        authPasswordService.changePassword(Long.valueOf(subject), UUID.fromString(sessionId), role, request);
-        if (cookie != null) {
-            return ResponseEntity.noContent()
-                    .header(HttpHeaders.SET_COOKIE, refreshCookie("", 0).toString())
-                    .build();
-        }
-        return ResponseEntity.noContent().build();
+        return updatePassword(jwt, ip, cookie,
+                (userId, familyId, role) -> authPasswordService.changePassword(userId, familyId, role, request));
+    }
+
+    @PostMapping("/password/set")
+    @Operation(summary = "Establecer una contraseña local para el usuario autenticado")
+    public ResponseEntity<Void> setPassword(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody SetPasswordRequest request,
+            @RequestHeader("CF-Connecting-IP") String ip,
+            @CookieValue(name = REFRESH_COOKIE, required = false) String cookie
+    ) {
+        return updatePassword(jwt, ip, cookie,
+                (userId, familyId, role) -> authPasswordService.setPassword(userId, familyId, role, request));
     }
 
     @PostMapping("/google/challenge")
@@ -256,32 +250,55 @@ public class AuthController {
     @Operation(summary = "Obtener el token CSRF")
     public ResponseEntity<CsrfToken> csrf(CsrfToken csrfToken) {
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
-            .body(csrfToken);
+                .cacheControl(CacheControl.noStore())
+                .body(csrfToken);
+    }
+
+    private ResponseEntity<Void> updatePassword(Jwt jwt, String ip, String cookie, PasswordOperation operation) {
+        String subject = jwt.getSubject();
+        String sessionId = jwt.getClaimAsString("sid");
+        String role = jwt.getClaimAsString("role");
+        if (subject == null || sessionId == null || role == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión inválida");
+        }
+        Duration window = Duration.ofMinutes(passwordChangeWindowMinutes);
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_IP, ip, passwordChangeMaxRequestsPerIp, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_ACCOUNT, subject, passwordChangeMaxRequestsPerAccount, window)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        operation.execute(Long.valueOf(subject), UUID.fromString(sessionId), role);
+        if (cookie != null) {
+            return ResponseEntity.noContent()
+                    .header(HttpHeaders.SET_COOKIE, refreshCookie("", 0).toString())
+                    .build();
+        }
+        return ResponseEntity.noContent().build();
     }
 
     private ResponseEntity<AuthResponse> tokenResponse(AuthResponse response, boolean webClient) {
         if (!webClient) return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response);
         return ResponseEntity.ok()
-            .cacheControl(CacheControl.noStore())
-            .header(HttpHeaders.SET_COOKIE, refreshCookie(response.refreshToken(), response.refreshExpiresIn()).toString())
-            .body(new AuthResponse(
-                response.accessToken(),
-                null,
-                response.tokenType(),
-                response.expiresIn(),
-                response.refreshExpiresIn()
-            ));
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie(response.refreshToken(), response.refreshExpiresIn()).toString())
+                .body(new AuthResponse(
+                        response.accessToken(),
+                        null,
+                        response.tokenType(),
+                        response.expiresIn(),
+                        response.refreshExpiresIn()
+                ));
     }
 
     private ResponseCookie refreshCookie(String token, long expiresIn) {
         return ResponseCookie.from(REFRESH_COOKIE, token)
-            .httpOnly(true)
-            .secure(true)
-            .sameSite("Strict")
-            .path("/")
-            .maxAge(expiresIn)
-            .build();
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(expiresIn)
+                .build();
     }
 
     private String resolveRefreshToken(String cookie, RefreshTokenRequest request) {
@@ -289,5 +306,10 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Se ha proporcionado más de un refresh token");
         }
         return cookie != null ? cookie : request != null ? request.refreshToken() : null;
+    }
+
+    @FunctionalInterface
+    private interface PasswordOperation {
+        void execute(Long userId, UUID familyId, String role);
     }
 }

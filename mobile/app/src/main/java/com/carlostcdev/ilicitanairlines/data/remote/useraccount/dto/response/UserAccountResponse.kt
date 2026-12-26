@@ -10,5 +10,6 @@ data class UserAccountResponse(
     val email: String,
     val phone: String? = null,
     val profilePhotoUrl: String? = null,
-    val role: String
+    val role: String,
+    val hasPassword: Boolean
 )

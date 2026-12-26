@@ -23,5 +23,8 @@ public record UserAccountResponse(
         String profilePhotoUrl,
 
         @Schema(description = "Código del rol asignado al usuario", example = "USER", allowableValues = {"USER", "USER_ADMIN", "FLIGHT_ADMIN", "SUPER_ADMIN"})
-        String role
+        String role,
+
+        @Schema(description = "Indica si el usuario dispone de una contraseña local", example = "true")
+        boolean hasPassword
 ) {}
