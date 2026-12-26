@@ -11,7 +11,7 @@ SOURCE schema/identity/USER_PASSENGER_DOCUMENT.sql;
 SOURCE schema/identity/AUTH_ACCOUNT.sql;
 SOURCE schema/identity/AUTH_SESSION.sql;
 SOURCE schema/identity/AUTH_EMAIL_VERIFICATION.sql;
-SOURCE schema/identity/AUTH_RATE_LIMIT.sql;
+SOURCE schema/identity/RATE_LIMIT.sql;
 SOURCE schema/identity/AUTH_PASSWORD_RESET.sql;
 SOURCE schema/identity/AUTH_OAUTH_CHALLENGE.sql;
 SOURCE schema/location/COUNTRY.sql;

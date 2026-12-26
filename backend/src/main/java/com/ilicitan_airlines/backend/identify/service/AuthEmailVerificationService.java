@@ -1,9 +1,10 @@
 package com.ilicitan_airlines.backend.identify.service;
 
+import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
 import com.ilicitan_airlines.backend.global.service.MailService;
+import com.ilicitan_airlines.backend.global.service.RateLimitService;
 import com.ilicitan_airlines.backend.identify.dto.user.request.EmailVerificationRequest;
 import com.ilicitan_airlines.backend.identify.entity.AuthEmailVerification;
-import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
 import com.ilicitan_airlines.backend.identify.repository.AuthEmailVerificationRepository;
 import com.ilicitan_airlines.backend.identify.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,7 @@ public class AuthEmailVerificationService {
     private final TokenService tokenService;
     private final MailService mailService;
     private final ApplicationEventPublisher eventPublisher;
-    private final AuthRateLimitService authRateLimitService;
+    private final RateLimitService authRateLimitService;
 
     @Value("${auth.email-verification.expiration-minutes}")
     private long expirationMinutes;
@@ -58,8 +59,8 @@ public class AuthEmailVerificationService {
         AuthEmailVerification verification = authEmailVerificationRepository.findByEmailIgnoreCase(email).orElse(null);
 
         if (verification != null && verification.getSentAt().plusSeconds(resendSeconds).isAfter(now)) return;
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(RateLimitScope.EMAIL_VERIFICATION_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(RateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
 
         String code;
         byte[] codeHash;

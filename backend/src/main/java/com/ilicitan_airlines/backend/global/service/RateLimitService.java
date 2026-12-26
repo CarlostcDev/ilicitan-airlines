@@ -1,8 +1,10 @@
-package com.ilicitan_airlines.backend.identify.service;
+package com.ilicitan_airlines.backend.global.service;
 
-import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
-import com.ilicitan_airlines.backend.identify.repository.AuthRateLimitRepository;
+import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
+import com.ilicitan_airlines.backend.global.repository.RateLimitRepository;
+import com.ilicitan_airlines.backend.identify.service.TokenService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,19 +16,19 @@ import java.time.ZoneOffset;
 
 @Service
 @RequiredArgsConstructor
-public class AuthRateLimitService {
-    private final AuthRateLimitRepository authRateLimitRepository;
+public class RateLimitService {
+    private final RateLimitRepository rateLimitRepository;
     private final TokenService tokenService;
 
     @Transactional
-    public boolean tryAcquire(AuthRateLimitScope scope, String subject, int limit, Duration window) {
+    public boolean tryAcquire(RateLimitScope scope, String subject, int limit, Duration window) {
         long seconds = window.toSeconds();
         long epoch = Instant.now().getEpochSecond();
         LocalDateTime windowStart = LocalDateTime.ofEpochSecond(
                 epoch - Math.floorMod(epoch, seconds), 0, ZoneOffset.UTC
         );
 
-        return authRateLimitRepository.increment(
+        return rateLimitRepository.increment(
                 scope,
                 tokenService.hashOpaqueToken(subject),
                 windowStart,
@@ -36,7 +38,13 @@ public class AuthRateLimitService {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public boolean tryAcquireIndependent(AuthRateLimitScope scope, String subject, int limit, Duration window) {
+    public boolean tryAcquireIndependent(RateLimitScope scope, String subject, int limit, Duration window) {
         return tryAcquire(scope, subject, limit, window);
+    }
+
+    @Scheduled(cron = "0 0 * * * *", zone = "UTC")
+    @Transactional
+    public void cleanup() {
+        rateLimitRepository.deleteExpired(LocalDateTime.now(ZoneOffset.UTC));
     }
 }

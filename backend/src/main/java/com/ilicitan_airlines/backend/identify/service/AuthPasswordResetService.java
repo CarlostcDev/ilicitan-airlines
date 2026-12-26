@@ -1,11 +1,18 @@
 package com.ilicitan_airlines.backend.identify.service;
 
+import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
 import com.ilicitan_airlines.backend.global.service.MailService;
-import com.ilicitan_airlines.backend.identify.dto.user.request.PasswordResetRequest;
+import com.ilicitan_airlines.backend.global.service.RateLimitService;
 import com.ilicitan_airlines.backend.identify.dto.user.request.PasswordResetConfirmRequest;
-import com.ilicitan_airlines.backend.identify.entity.*;
-import com.ilicitan_airlines.backend.identify.enums.*;
-import com.ilicitan_airlines.backend.identify.repository.*;
+import com.ilicitan_airlines.backend.identify.dto.user.request.PasswordResetRequest;
+import com.ilicitan_airlines.backend.identify.entity.AuthAccount;
+import com.ilicitan_airlines.backend.identify.entity.AuthPasswordReset;
+import com.ilicitan_airlines.backend.identify.entity.UserAccount;
+import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
+import com.ilicitan_airlines.backend.identify.enums.UserAccountStatus;
+import com.ilicitan_airlines.backend.identify.repository.AuthAccountRepository;
+import com.ilicitan_airlines.backend.identify.repository.AuthPasswordResetRepository;
+import com.ilicitan_airlines.backend.identify.repository.UserAccountRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +36,7 @@ public class AuthPasswordResetService {
     private final AuthPasswordResetRepository authPasswordResetRepository;
     private final UserAccountRepository userAccountRepository;
     private final AuthAccountRepository authAccountRepository;
-    private final AuthRateLimitService authRateLimitService;
+    private final RateLimitService authRateLimitService;
     private final AuthPasswordService authPasswordService;
     private final TokenService tokenService;
     private final MailService mailService;
@@ -61,8 +68,8 @@ public class AuthPasswordResetService {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
 
         if (reset != null && reset.getSentAt().plusSeconds(resendSeconds).isAfter(now)) return;
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(RateLimitScope.PASSWORD_RESET_EMAIL, email, maxPerEmailPerDay, Duration.ofDays(1))) return;
+        if (!authRateLimitService.tryAcquire(RateLimitScope.AUTH_EMAIL_GLOBAL, "GLOBAL", maxGlobalPerDay, Duration.ofDays(1))) return;
 
         String code;
         byte[] codeHash;

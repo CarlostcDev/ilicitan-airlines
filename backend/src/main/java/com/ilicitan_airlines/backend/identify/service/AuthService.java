@@ -1,13 +1,20 @@
 package com.ilicitan_airlines.backend.identify.service;
 
+import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
+import com.ilicitan_airlines.backend.global.security.GoogleIdTokenVerifier;
+import com.ilicitan_airlines.backend.global.service.RateLimitService;
 import com.ilicitan_airlines.backend.identify.dto.user.request.GoogleLinkRequest;
+import com.ilicitan_airlines.backend.identify.dto.user.request.GoogleLoginRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.request.LoginRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.request.RegisterRequest;
 import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
 import com.ilicitan_airlines.backend.identify.entity.AuthAccount;
 import com.ilicitan_airlines.backend.identify.entity.AuthSession;
 import com.ilicitan_airlines.backend.identify.entity.UserAccount;
-import com.ilicitan_airlines.backend.identify.enums.*;
+import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
+import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
+import com.ilicitan_airlines.backend.identify.enums.AuthSessionRevocationReason;
+import com.ilicitan_airlines.backend.identify.enums.UserAccountStatus;
 import com.ilicitan_airlines.backend.identify.repository.AuthAccountRepository;
 import com.ilicitan_airlines.backend.identify.repository.AuthSessionRepository;
 import com.ilicitan_airlines.backend.identify.repository.RoleRepository;
@@ -17,17 +24,16 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-import com.ilicitan_airlines.backend.global.security.GoogleIdTokenVerifier;
-import com.ilicitan_airlines.backend.identify.dto.user.request.GoogleLoginRequest;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.StringUtils;
-import java.util.Locale;
+import org.springframework.web.server.ResponseStatusException;
+
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -43,7 +49,7 @@ public class AuthService {
     private final AuthEmailVerificationService authEmailVerificationService;
     private final GoogleIdTokenVerifier googleIdTokenVerifier;
     private final AuthOAuthChallengeService authOAuthChallengeService;
-    private final AuthRateLimitService authRateLimitService;
+    private final RateLimitService authRateLimitService;
 
     @Value("${auth.refresh-token-expiration-days}")
     private long refreshTokenExpirationDays;
@@ -204,7 +210,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Se requiere una verificación adicional del correo electrónico");
         }
         if (!authRateLimitService.tryAcquireIndependent(
-                AuthRateLimitScope.GOOGLE_LINK_ACCOUNT,
+                RateLimitScope.GOOGLE_LINK_ACCOUNT,
                 email,
                 googleLinkMaxRequestsPerAccount,
                 Duration.ofMinutes(googleLinkWindowMinutes)

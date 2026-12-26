@@ -1,13 +1,13 @@
 package com.ilicitan_airlines.backend.identify.controller.user;
 
+import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
+import com.ilicitan_airlines.backend.global.service.RateLimitService;
 import com.ilicitan_airlines.backend.identify.dto.user.request.*;
 import com.ilicitan_airlines.backend.identify.dto.user.response.AuthResponse;
-import com.ilicitan_airlines.backend.identify.enums.AuthRateLimitScope;
+import com.ilicitan_airlines.backend.identify.dto.user.response.OAuthChallengeResponse;
+import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
 import com.ilicitan_airlines.backend.identify.enums.AuthSessionClientType;
-import com.ilicitan_airlines.backend.identify.service.AuthEmailVerificationService;
-import com.ilicitan_airlines.backend.identify.service.AuthPasswordResetService;
-import com.ilicitan_airlines.backend.identify.service.AuthRateLimitService;
-import com.ilicitan_airlines.backend.identify.service.AuthService;
+import com.ilicitan_airlines.backend.identify.service.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,18 +15,15 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import com.ilicitan_airlines.backend.identify.service.AuthPasswordService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
-import com.ilicitan_airlines.backend.identify.dto.user.response.OAuthChallengeResponse;
-import com.ilicitan_airlines.backend.identify.enums.AuthAccountProvider;
-import com.ilicitan_airlines.backend.identify.service.AuthOAuthChallengeService;
-import java.util.UUID;
+
 import java.time.Duration;
 import java.util.Locale;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -36,7 +33,7 @@ public class AuthController {
     private final AuthEmailVerificationService authEmailVerificationService;
     private static final String REFRESH_COOKIE = "__Host-refresh-token";
     private final AuthService authService;
-    private final AuthRateLimitService authRateLimitService;
+    private final RateLimitService authRateLimitService;
     private final AuthPasswordResetService authPasswordResetService;
     private final AuthPasswordService authPasswordService;
     private final AuthOAuthChallengeService authOAuthChallengeService;
@@ -101,7 +98,7 @@ public class AuthController {
             @Valid @RequestBody EmailVerificationRequest request,
             @Parameter(hidden = true) @RequestHeader("CF-Connecting-IP") String ip
     ) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_IP, ip, maxRequestsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.EMAIL_VERIFICATION_IP, ip, maxRequestsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         authEmailVerificationService.requestVerification(request);
@@ -111,7 +108,7 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "Registrar una cuenta")
     public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request, @RequestHeader("CF-Connecting-IP") String ip) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.EMAIL_VERIFICATION_CONFIRM_IP, ip, maxConfirmationsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.EMAIL_VERIFICATION_CONFIRM_IP, ip, maxConfirmationsPerIp, Duration.ofMinutes(ipWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         if (!authService.register(request)) {
@@ -124,10 +121,10 @@ public class AuthController {
     @Operation(summary = "Iniciar sesión")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, @RequestHeader("CF-Connecting-IP") String ip) {
         Duration window = Duration.ofMinutes(loginWindowMinutes);
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.LOGIN_IP, ip, loginMaxRequestsPerIp, window)) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.LOGIN_IP, ip, loginMaxRequestsPerIp, window)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.LOGIN_ACCOUNT, request.email().trim().toLowerCase(Locale.ROOT), loginMaxRequestsPerAccount, window)) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.LOGIN_ACCOUNT, request.email().trim().toLowerCase(Locale.ROOT), loginMaxRequestsPerAccount, window)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         return tokenResponse(authService.login(request), request.clientType() == AuthSessionClientType.WEB);
@@ -163,7 +160,7 @@ public class AuthController {
             @Valid @RequestBody PasswordResetRequest request,
             @RequestHeader("CF-Connecting-IP") String ip
     ) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_IP, ip, passwordResetMaxRequestsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.PASSWORD_RESET_IP, ip, passwordResetMaxRequestsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         authPasswordResetService.requestReset(request);
@@ -176,7 +173,7 @@ public class AuthController {
             @Valid @RequestBody PasswordResetConfirmRequest request,
             @RequestHeader("CF-Connecting-IP") String ip
     ) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_RESET_CONFIRM_IP, ip, passwordResetMaxConfirmationsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.PASSWORD_RESET_CONFIRM_IP, ip, passwordResetMaxConfirmationsPerIp, Duration.ofMinutes(passwordResetIpWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         if (!authPasswordResetService.confirmReset(request)) {
@@ -212,7 +209,7 @@ public class AuthController {
     @PostMapping("/google/challenge")
     @Operation(summary = "Solicitar un desafío de autenticación con Google")
     public ResponseEntity<OAuthChallengeResponse> requestGoogleChallenge(@RequestHeader("CF-Connecting-IP") String ip) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.OAUTH_CHALLENGE_IP, ip, oauthChallengeMaxRequestsPerIp, Duration.ofMinutes(oauthChallengeWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.OAUTH_CHALLENGE_IP, ip, oauthChallengeMaxRequestsPerIp, Duration.ofMinutes(oauthChallengeWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         return ResponseEntity.ok()
@@ -226,7 +223,7 @@ public class AuthController {
             @Valid @RequestBody GoogleLoginRequest request,
             @RequestHeader("CF-Connecting-IP") String ip
     ) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.GOOGLE_LOGIN_IP, ip, googleMaxRequestsPerIp, Duration.ofMinutes(googleWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.GOOGLE_LOGIN_IP, ip, googleMaxRequestsPerIp, Duration.ofMinutes(googleWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         return tokenResponse(authService.loginWithGoogle(request), false);
@@ -241,7 +238,7 @@ public class AuthController {
             @Valid @RequestBody GoogleLinkRequest request,
             @RequestHeader("CF-Connecting-IP") String ip
     ) {
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.GOOGLE_LINK_IP, ip, googleLinkMaxRequestsPerIp, Duration.ofMinutes(googleLinkWindowMinutes))) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.GOOGLE_LINK_IP, ip, googleLinkMaxRequestsPerIp, Duration.ofMinutes(googleLinkWindowMinutes))) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
 
@@ -264,10 +261,10 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sesión inválida");
         }
         Duration window = Duration.ofMinutes(passwordChangeWindowMinutes);
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_IP, ip, passwordChangeMaxRequestsPerIp, window)) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.PASSWORD_CHANGE_IP, ip, passwordChangeMaxRequestsPerIp, window)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
-        if (!authRateLimitService.tryAcquire(AuthRateLimitScope.PASSWORD_CHANGE_ACCOUNT, subject, passwordChangeMaxRequestsPerAccount, window)) {
+        if (!authRateLimitService.tryAcquire(RateLimitScope.PASSWORD_CHANGE_ACCOUNT, subject, passwordChangeMaxRequestsPerAccount, window)) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
         operation.execute(Long.valueOf(subject), UUID.fromString(sessionId), role);

@@ -1,6 +1,6 @@
-package com.ilicitan_airlines.backend.identify.enums;
+package com.ilicitan_airlines.backend.global.enums;
 
-public enum AuthRateLimitScope {
+public enum RateLimitScope {
     EMAIL_VERIFICATION_IP,
     EMAIL_VERIFICATION_EMAIL,
     EMAIL_VERIFICATION_CONFIRM_IP,
@@ -15,5 +15,8 @@ public enum AuthRateLimitScope {
     OAUTH_CHALLENGE_IP,
     GOOGLE_LOGIN_IP,
     GOOGLE_LINK_IP,
-    GOOGLE_LINK_ACCOUNT
+    GOOGLE_LINK_ACCOUNT,
+    RESERVATION_CREATE_IP,
+    RESERVATION_CREATE_ACCOUNT,
+    RESERVATION_CREATE_EMAIL
 }

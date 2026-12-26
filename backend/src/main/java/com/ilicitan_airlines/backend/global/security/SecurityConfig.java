@@ -55,7 +55,8 @@ public class SecurityConfig {
                                 "/auth/refresh",
                                 "/auth/logout",
                                 "/flights/search",
-                                "/flights/search/global"
+                                "/flights/search/global",
+                                "/reservations"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/airports/departures",
