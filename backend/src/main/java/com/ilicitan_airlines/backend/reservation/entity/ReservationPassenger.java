@@ -49,19 +49,24 @@ public class ReservationPassenger {
     private Gender gender;
 
     @NotBlank
-    @Size(max = 50)
-    @Column(name = "nationality_country", nullable = false, length = 50)
+    @Pattern(regexp = "[A-Z]{2}")
+    @Column(name = "nationality_country", nullable = false, length = 2)
     private String nationalityCountry;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "document_type", nullable = false)
+    @Column(name = "document_type")
     private DocumentType documentType;
 
-    @NotBlank
-    @Size(max = 50)
-    @Column(name = "document_number", nullable = false, length = 50)
-    private String documentNumber;
+    @Size(min = 30, max = 512)
+    @Column(name = "document_number_encrypted", length = 512)
+    private byte[] documentNumberEncrypted;
+
+    @Pattern(regexp = "[A-Z]{2}")
+    @Column(name = "issuing_country", length = 2)
+    private String issuingCountry;
+
+    @Column(name = "document_expiry_date")
+    private LocalDate documentExpiryDate;
 
     @Email
     @Size(max = 255)
@@ -73,9 +78,10 @@ public class ReservationPassenger {
     private String phone;
 
     @Builder
-    public ReservationPassenger(Reservation reservation, Byte passengerNumber, String firstName, String lastName, LocalDate birthDate,
-                                Gender gender, String nationalityCountry, DocumentType documentType,
-                                String documentNumber, String email, String phone) {
+    public ReservationPassenger(Reservation reservation, Byte passengerNumber, String firstName, String lastName,
+                                LocalDate birthDate, Gender gender, String nationalityCountry, DocumentType documentType,
+                                byte[] documentNumberEncrypted, String issuingCountry, LocalDate documentExpiryDate,
+                                String email, String phone) {
         this.reservation = reservation;
         this.passengerNumber = passengerNumber;
         this.firstName = firstName;
@@ -84,7 +90,9 @@ public class ReservationPassenger {
         this.gender = gender != null ? gender : Gender.UNSPECIFIED;
         this.nationalityCountry = nationalityCountry;
         this.documentType = documentType;
-        this.documentNumber = documentNumber;
+        this.documentNumberEncrypted = documentNumberEncrypted;
+        this.issuingCountry = issuingCountry;
+        this.documentExpiryDate = documentExpiryDate;
         this.email = email;
         this.phone = phone;
     }

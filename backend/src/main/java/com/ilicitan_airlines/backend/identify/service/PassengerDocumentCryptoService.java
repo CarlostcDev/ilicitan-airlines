@@ -17,6 +17,7 @@ import java.util.Base64;
 public class PassengerDocumentCryptoService {
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final byte VERSION = 1;
+    private static final byte RESERVATION_CONTEXT = 2;
     private static final int IV_LENGTH = 12;
     private static final int TAG_LENGTH = 128;
 
@@ -34,13 +35,29 @@ public class PassengerDocumentCryptoService {
     }
 
     public byte[] encrypt(String documentNumber, Long passengerId) {
+        return encrypt(documentNumber, associatedData(passengerId));
+    }
+
+    public String decrypt(byte[] content, Long passengerId) {
+        return decrypt(content, associatedData(passengerId));
+    }
+
+    public byte[] encryptReservationDocument(String documentNumber, Long reservationId, byte passengerNumber) {
+        return encrypt(documentNumber, reservationAssociatedData(reservationId, passengerNumber));
+    }
+
+    public String decryptReservationDocument(byte[] content, Long reservationId, byte passengerNumber) {
+        return decrypt(content, reservationAssociatedData(reservationId, passengerNumber));
+    }
+
+    private byte[] encrypt(String documentNumber, byte[] associatedData) {
         try {
             byte[] iv = new byte[IV_LENGTH];
             secureRandom.nextBytes(iv);
 
             Cipher cipher = Cipher.getInstance(ALGORITHM);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(TAG_LENGTH, iv));
-            cipher.updateAAD(associatedData(passengerId));
+            cipher.updateAAD(associatedData);
 
             byte[] encrypted = cipher.doFinal(documentNumber.getBytes(StandardCharsets.UTF_8));
 
@@ -54,7 +71,7 @@ public class PassengerDocumentCryptoService {
         }
     }
 
-    public String decrypt(byte[] content, Long passengerId) {
+    private String decrypt(byte[] content, byte[] associatedData) {
         if (content == null || content.length <= 1 + IV_LENGTH + TAG_LENGTH / 8 || content[0] != VERSION) {
             throw new IllegalStateException("Formato de documento cifrado inválido");
         }
@@ -71,7 +88,7 @@ public class PassengerDocumentCryptoService {
 
             Cipher cipher = Cipher.getInstance(ALGORITHM);
             cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(TAG_LENGTH, iv));
-            cipher.updateAAD(associatedData(passengerId));
+            cipher.updateAAD(associatedData);
 
             return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
         } catch (GeneralSecurityException e) {
@@ -83,6 +100,15 @@ public class PassengerDocumentCryptoService {
         return ByteBuffer.allocate(1 + Long.BYTES)
                 .put(VERSION)
                 .putLong(passengerId)
+                .array();
+    }
+
+    private byte[] reservationAssociatedData(Long reservationId, byte passengerNumber) {
+        return ByteBuffer.allocate(2 + Long.BYTES + 1)
+                .put(VERSION)
+                .put(RESERVATION_CONTEXT)
+                .putLong(reservationId)
+                .put(passengerNumber)
                 .array();
     }
 }
