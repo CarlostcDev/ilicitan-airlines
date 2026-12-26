@@ -3,6 +3,7 @@ package com.ilicitan_airlines.backend.payment.service;
 import com.ilicitan_airlines.backend.identify.service.TokenService;
 import com.ilicitan_airlines.backend.payment.dto.user.request.CreatePaymentCheckoutRequest;
 import com.ilicitan_airlines.backend.payment.dto.user.response.PaymentCheckoutResponse;
+import com.ilicitan_airlines.backend.payment.dto.user.response.PaymentStatusResponse;
 import com.ilicitan_airlines.backend.payment.entity.Payment;
 import com.ilicitan_airlines.backend.payment.enums.PaymentStatus;
 import com.ilicitan_airlines.backend.payment.repository.PaymentRepository;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -96,6 +98,29 @@ public class PaymentService {
                     reservation.getCheckoutExpiresAt()
             );
         }));
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentStatusResponse getPaymentStatus(Long userId, Long reservationId, String checkoutToken) {
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
+
+        validateReservationAccess(reservation, userId, checkoutToken);
+
+        Payment payment = paymentRepository.findByReservation_Id(reservationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pago no encontrado"));
+
+        return new PaymentStatusResponse(
+                payment.getId(),
+                reservation.getId(),
+                reservation.getBookingReference(),
+                reservation.getStatus(),
+                payment.getStatus(),
+                payment.getMethod(),
+                payment.getAmount(),
+                reservation.getCheckoutExpiresAt(),
+                payment.getPaidAt()
+        );
     }
 
     private CheckoutContext prepareCheckout(Long userId, CreatePaymentCheckoutRequest request) {
@@ -230,15 +255,19 @@ public class PaymentService {
         Reservation reservation = reservationRepository.findByIdForUpdate(request.reservationId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada"));
 
+        validateReservationAccess(reservation, userId, request.checkoutToken());
+
+        return reservation;
+    }
+
+    private void validateReservationAccess(Reservation reservation, Long userId, String checkoutToken) {
         Long ownerId = reservation.getUserAccount() != null ? reservation.getUserAccount().getId() : null;
 
         if (!Objects.equals(ownerId, userId)
                 || reservation.getCheckoutTokenHash() == null
-                || !MessageDigest.isEqual(reservation.getCheckoutTokenHash(), tokenService.hashOpaqueToken(request.checkoutToken()))) {
+                || !MessageDigest.isEqual(reservation.getCheckoutTokenHash(), tokenService.hashOpaqueToken(checkoutToken))) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Reserva no encontrada");
         }
-
-        return reservation;
     }
 
     private Payment requirePayment(Long reservationId) {

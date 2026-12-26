@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/auth/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/payments/stripe/webhook",
+                                "/payments/checkout",
                                 "/auth/email-verification/request",
                                 "/auth/password-reset/request",
                                 "/auth/password-reset/confirm",
@@ -60,6 +61,8 @@ public class SecurityConfig {
                                 "/reservations"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET,
+                                "/payments/*/status",
+                                "/payments/return",
                                 "/airports/departures",
                                 "/airports/departures/*",
                                 "/baggage-options",
@@ -151,7 +154,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("https://ilicitan-airlines.com", "https://api.ilicitan-airlines.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-CSRF-TOKEN"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-CSRF-TOKEN", "X-Checkout-Token"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
