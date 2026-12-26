@@ -4,6 +4,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.EmailVerifi
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.LoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.PasswordResetConfirmRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.PasswordResetRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RefreshTokenRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RegisterRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
@@ -40,5 +42,13 @@ class NetworkAuthRepository @Inject constructor(
 
     override suspend fun register(firstName: String, lastName: String, email: String, verificationCode: String, password: String, phone: String?) {
         authApiService.register(RegisterRequest(firstName, lastName, email, verificationCode, password, phone))
+    }
+
+    override suspend fun requestPasswordReset(email: String) {
+        authApiService.requestPasswordReset(PasswordResetRequest(email))
+    }
+
+    override suspend fun confirmPasswordReset(token: String, newPassword: String) {
+        authApiService.confirmPasswordReset(PasswordResetConfirmRequest(token, newPassword))
     }
 }

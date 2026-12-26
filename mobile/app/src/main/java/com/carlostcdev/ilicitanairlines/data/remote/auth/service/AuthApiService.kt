@@ -4,6 +4,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.EmailVerifi
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLinkRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.GoogleLoginRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.LoginRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.PasswordResetConfirmRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.PasswordResetRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RefreshTokenRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.RegisterRequest
 import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.response.AuthResponse
@@ -32,4 +34,10 @@ interface AuthApiService {
 
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequest)
+
+    @POST("auth/password-reset/request")
+    suspend fun requestPasswordReset(@Body request: PasswordResetRequest)
+
+    @POST("auth/password-reset/confirm")
+    suspend fun confirmPasswordReset(@Body request: PasswordResetConfirmRequest)
 }

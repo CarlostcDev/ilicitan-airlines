@@ -11,4 +11,6 @@ interface AuthRepository {
     suspend fun login(email: String, password: String): AuthResponse
     suspend fun requestEmailVerification(email: String)
     suspend fun register(firstName: String, lastName: String, email: String, verificationCode: String, password: String, phone: String? = null)
+    suspend fun requestPasswordReset(email: String)
+    suspend fun confirmPasswordReset(token: String, newPassword: String)
 }

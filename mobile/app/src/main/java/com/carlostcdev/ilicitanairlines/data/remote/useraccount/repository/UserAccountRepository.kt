@@ -19,4 +19,6 @@ interface UserAccountRepository {
     suspend fun createDocument(passengerId: Long, request: UserPassengerDocumentRequest): UserPassengerDocumentResponse
     suspend fun updateDocument(passengerId: Long, documentId: Long, request: UserPassengerDocumentRequest): UserPassengerDocumentResponse
     suspend fun deleteDocument(passengerId: Long, documentId: Long)
+    suspend fun changePassword(currentPassword: String, newPassword: String)
+    suspend fun setPassword(idToken: String, newPassword: String)
 }

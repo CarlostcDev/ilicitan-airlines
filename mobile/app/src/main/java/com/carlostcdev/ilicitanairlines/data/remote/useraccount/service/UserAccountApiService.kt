@@ -1,5 +1,7 @@
 package com.carlostcdev.ilicitanairlines.data.remote.useraccount.service
 
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.ChangePasswordRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.SetPasswordRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.request.UserPassengerDocumentRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.request.UserPassengerRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
@@ -46,4 +48,10 @@ interface UserAccountApiService {
 
     @DELETE("user-accounts/me/passengers/{passengerId}/documents/{documentId}")
     suspend fun deleteDocument(@Path("passengerId") passengerId: Long, @Path("documentId") documentId: Long)
+
+    @POST("auth/password/change")
+    suspend fun changePassword(@Body request: ChangePasswordRequest)
+
+    @POST("auth/password/set")
+    suspend fun setPassword(@Body request: SetPasswordRequest)
 }

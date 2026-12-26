@@ -1,5 +1,7 @@
 package com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository
 
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.ChangePasswordRequest
+import com.carlostcdev.ilicitanairlines.data.remote.auth.dto.request.SetPasswordRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.request.UserPassengerDocumentRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.request.UserPassengerRequest
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
@@ -54,5 +56,13 @@ class NetworkUserAccountRepository @Inject constructor(
 
     override suspend fun deleteDocument(passengerId: Long, documentId: Long) {
         userAccountApiService.deleteDocument(passengerId, documentId)
+    }
+
+    override suspend fun changePassword(currentPassword: String, newPassword: String) {
+        userAccountApiService.changePassword(ChangePasswordRequest(currentPassword, newPassword))
+    }
+
+    override suspend fun setPassword(idToken: String, newPassword: String) {
+        userAccountApiService.setPassword(SetPasswordRequest(idToken, newPassword))
     }
 }
