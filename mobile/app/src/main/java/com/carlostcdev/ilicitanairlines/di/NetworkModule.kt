@@ -6,6 +6,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.service.AirportApiSe
 import com.carlostcdev.ilicitanairlines.data.remote.auth.service.AuthApiService
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.service.BaggageOptionApiService
 import com.carlostcdev.ilicitanairlines.data.remote.flight.service.FlightApiService
+import com.carlostcdev.ilicitanairlines.data.remote.payment.service.PaymentApiService
+import com.carlostcdev.ilicitanairlines.data.remote.reservation.service.ReservationApiService
 import com.carlostcdev.ilicitanairlines.data.remote.seat.service.SeatApiService
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.service.UserAccountApiService
 import dagger.Module
@@ -33,9 +35,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideRetrofit(json: Json): Retrofit {
+        val client = OkHttpClient.Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .build()
+
         return Retrofit.Builder()
             .baseUrl(BASE_URL)
-            .client(OkHttpClient.Builder().build())
+            .client(client)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
     }
@@ -96,5 +103,31 @@ object NetworkModule {
     @Singleton
     fun provideUserAccountApiService(@Authenticated retrofit: Retrofit): UserAccountApiService {
         return retrofit.create(UserAccountApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideReservationApiService(retrofit: Retrofit): ReservationApiService {
+        return retrofit.create(ReservationApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    @Authenticated
+    fun provideAuthenticatedReservationApiService(@Authenticated retrofit: Retrofit): ReservationApiService {
+        return retrofit.create(ReservationApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun providePaymentApiService(retrofit: Retrofit): PaymentApiService {
+        return retrofit.create(PaymentApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    @Authenticated
+    fun provideAuthenticatedPaymentApiService(@Authenticated retrofit: Retrofit): PaymentApiService {
+        return retrofit.create(PaymentApiService::class.java)
     }
 }

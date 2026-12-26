@@ -8,6 +8,10 @@ import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.BaggageRe
 import com.carlostcdev.ilicitanairlines.data.remote.baggage.repository.NetworkBaggageRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.NetworkFlightRepository
+import com.carlostcdev.ilicitanairlines.data.remote.payment.repository.NetworkPaymentRepository
+import com.carlostcdev.ilicitanairlines.data.remote.payment.repository.PaymentRepository
+import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.NetworkReservationRepository
+import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationRepository
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.NetworkSeatRepository
 import com.carlostcdev.ilicitanairlines.data.remote.seat.repository.SeatRepository
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.repository.NetworkUserAccountRepository
@@ -44,4 +48,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindUserAccountRepository(repository: NetworkUserAccountRepository): UserAccountRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindReservationRepository(repository: NetworkReservationRepository): ReservationRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPaymentRepository(repository: NetworkPaymentRepository): PaymentRepository
 }
