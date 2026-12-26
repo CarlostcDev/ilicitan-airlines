@@ -21,6 +21,7 @@ data class PassengerFormState(
     val savedPassengerId: Long? = null,
     val firstName: TextFieldState = TextFieldState(),
     val lastName: TextFieldState = TextFieldState(),
+    val email: TextFieldState = TextFieldState(),
     val birthDate: LocalDate? = null,
     val gender: Gender? = null,
     val nationalityCountry: String? = null,
@@ -37,6 +38,7 @@ data class PassengerFormState(
 data class PassengerFormErrors(
     @param:StringRes val firstName: Int? = null,
     @param:StringRes val lastName: Int? = null,
+    @param:StringRes val email: Int? = null,
     @param:StringRes val birthDate: Int? = null,
     @param:StringRes val nationalityCountry: Int? = null,
     @param:StringRes val gender: Int? = null,
@@ -46,7 +48,7 @@ data class PassengerFormErrors(
     @param:StringRes val documentExpiryDate: Int? = null
 ) {
     val isValid: Boolean get() = listOf(
-        firstName, lastName, birthDate, nationalityCountry, gender,
+        firstName, lastName, email, birthDate, nationalityCountry, gender,
         documentType, documentNumber, issuingCountry, documentExpiryDate
     ).all { it == null }
 }

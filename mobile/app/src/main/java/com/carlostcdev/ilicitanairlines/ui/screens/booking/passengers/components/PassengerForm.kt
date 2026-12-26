@@ -133,6 +133,13 @@ fun PassengerForm(
                     errorMsg = state.errors.lastName?.let { stringResource(it) }.orEmpty()
                 )
 
+                TextField(
+                    state = state.email,
+                    title = stringResource(R.string.email_adress),
+                    placeholder = stringResource(R.string.email_adress),
+                    errorMsg = state.errors.email?.let { stringResource(it) }.orEmpty()
+                )
+
                 BirthDatePicker(
                     date = state.birthDate,
                     onDateSelected = onChangeBirthDate,

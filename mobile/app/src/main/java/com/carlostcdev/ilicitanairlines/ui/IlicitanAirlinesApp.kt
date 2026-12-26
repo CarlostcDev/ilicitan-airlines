@@ -94,23 +94,17 @@ fun IlicitanAirlinesApp(
 
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
-    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class, Payment::class) } == true
+    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class) } == true
     val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    fun hasPendingCheckout(): Boolean {
-        val state = paymentViewModel.uiState.value
-        return state.hasAttempt || state.isRecovering || state.recoveryFailed
-    }
-
     fun navigateToSection(key: NavKey) {
-        val hasPendingCheckout = hasPendingCheckout()
-        val destination = if (hasPendingCheckout && key in setOf(Search, Reservations)) Payment else key
+        val destination = if (paymentViewModel.uiState.value.isPending && key in setOf(Search, Reservations)) Payment else key
         if (backStack.lastOrNull() == destination) return
 
-        if (!hasPendingCheckout) {
+        if (!paymentViewModel.uiState.value.isPending) {
             bookingViewModel.reset()
             flightsViewModel.reset()
             paymentViewModel.reset()
@@ -122,9 +116,7 @@ fun IlicitanAirlinesApp(
     }
 
     fun navigateBack() {
-        if (backStack.lastOrNull() == Payment && hasPendingCheckout()) {
-            if (!paymentViewModel.uiState.value.isLoading) navigateToSection(Home)
-        } else if (backStack.size > 1) {
+        if (backStack.size > 1) {
             if (backStack.lastOrNull() == Payment) paymentViewModel.reset()
             backStack.removeLastOrNull()
         }
@@ -165,13 +157,6 @@ fun IlicitanAirlinesApp(
         }
     }
 
-    LaunchedEffect(paymentState.reservation?.reservationId) {
-        if (paymentState.reservation != null) {
-            bookingViewModel.reset()
-            flightsViewModel.reset()
-        }
-    }
-
     IlicitanAirlinesTheme {
         if (authState.isInitializing) {
             SessionInitialization(error = authState.error, onRetry = authViewModel::restoreSession)
@@ -186,10 +171,7 @@ fun IlicitanAirlinesApp(
                     onBack = ::navigateBack,
                     user = user,
                     isLogged = authState.isLogged,
-                    onNavigateToLogin = {
-                        if (hasPendingCheckout()) navigateToSection(Payment)
-                        else navigateFrom(Home, Login)
-                    },
+                    onNavigateToLogin = { navigateFrom(Home, Login) },
                     onProfile = { navigateToSection(Profile) },
                     onLogout = {}
                 )
@@ -353,7 +335,6 @@ fun IlicitanAirlinesApp(
                     entry<Payment> {
                         PaymentScreen(
                             booking = bookingState,
-                            user = user,
                             viewModel = paymentViewModel,
                             onExit = { navigateToSection(Reservations) }
                         )

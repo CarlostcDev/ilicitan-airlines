@@ -13,12 +13,14 @@ object PassengerValidator {
     fun validate(form: PassengerFormState, passengerType: PassengerType, travelStartDate: LocalDate, travelEndDate: LocalDate): PassengerFormErrors {
         val firstName = form.firstName.text.toString().trim()
         val lastName = form.lastName.text.toString().trim()
+        val email = form.email.text.toString().trim()
         val document = form.document
         val documentNumber = document.documentNumber.text.toString().trim()
 
         return PassengerFormErrors(
             firstName = if (firstName.length > 50) R.string.error_first_name_invalid else AuthValidator.validateFirstName(firstName),
             lastName = if (lastName.length > 100) R.string.error_last_name_invalid else AuthValidator.validateLastName(lastName),
+            email = AuthValidator.validateEmail(email),
             birthDate = validateBirthDate(form.birthDate, passengerType, travelStartDate),
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
             gender = if (form.gender == null) R.string.error_gender_invalid else null,

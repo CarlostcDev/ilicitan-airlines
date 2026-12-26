@@ -286,7 +286,8 @@ class PassengersViewModel @Inject constructor(
                 documentType = requireNotNull(form.document.documentType),
                 documentNumber = form.document.documentNumber.text.toString().trim(),
                 issuingCountry = requireNotNull(form.document.issuingCountry),
-                documentExpiryDate = requireNotNull(form.document.documentExpiryDate)
+                documentExpiryDate = requireNotNull(form.document.documentExpiryDate),
+                email = if (index == 0) form.email.text.toString().trim() else null
             )
         }
     }

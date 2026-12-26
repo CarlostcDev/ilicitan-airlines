@@ -47,4 +47,6 @@ data class PaymentUiState(
     val canPay: Boolean get() = reservation != null && isPersisted && !isLoading &&
             !isPaymentFinished && !awaitingConfirmation &&
             (payment == null || payment?.paymentStatus == PaymentStatus.PENDING)
+
+    val isPending: Boolean get() = hasAttempt || isRecovering || recoveryFailed
 }

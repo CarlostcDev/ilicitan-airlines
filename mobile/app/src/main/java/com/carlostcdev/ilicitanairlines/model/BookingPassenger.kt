@@ -14,5 +14,6 @@ data class BookingPassenger(
     val documentType: DocumentType,
     val documentNumber: String,
     val issuingCountry: String,
-    val documentExpiryDate: LocalDate
+    val documentExpiryDate: LocalDate,
+    val email: String? = null
 )

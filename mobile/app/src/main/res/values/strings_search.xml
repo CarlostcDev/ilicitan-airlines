@@ -23,4 +23,7 @@
         <item>Solo ida</item>
         <item>Vista global</item>
     </string-array>
+
+    <string name="outbound">Ida</string>
+    <string name="inbound">Vuelta</string>
 </resources>

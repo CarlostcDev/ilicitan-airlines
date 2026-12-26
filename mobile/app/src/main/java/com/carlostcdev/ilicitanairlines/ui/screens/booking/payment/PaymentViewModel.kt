@@ -85,13 +85,21 @@ class PaymentViewModel @Inject constructor(
         val state = _uiState.value
         if (!booking.isBookingCompleted || state.isLoading || state.recoveryFailed || attempt != null) return
 
-        val email = state.email.text.toString().trim()
-        val phone = state.phone.text.toString().trim().ifBlank { null }
-        val emailError = if (email.length > 255) R.string.error_email_invalid else AuthValidator.validateEmail(email)
-        val phoneError = if (phone != null && !phone.matches(Regex("^\\+?[0-9 ()-]{7,30}$"))) R.string.error_phone_invalid else null
+        val email = booking.confirmedPassengers
+            .firstOrNull { it.passengerNumber == 1 }
+            ?.email.orEmpty().trim()
 
-        _uiState.update { it.copy(emailError = emailError, phoneError = phoneError, error = null) }
-        if (emailError != null || phoneError != null) return
+        val emailError = if (email.length > 255) R.string.error_email_invalid else AuthValidator.validateEmail(email)
+
+        if (emailError != null) {
+            _uiState.update {
+                it.copy(
+                    reservationStatus = RequestStatus.Error(RequestErrorType.INVALID_REQUEST),
+                    error = emailError
+                )
+            }
+            return
+        }
 
         val session = sessionManager.session.value
         val key = getSessionKey(session) ?: return
@@ -101,7 +109,7 @@ class PaymentViewModel @Inject constructor(
         val token = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
         val current = PaymentAttempt(token, (session as? StoredSession.Authenticated)?.sessionId, key)
 
-        pendingRequest = buildReservationRequest(booking, token, email, phone)
+        pendingRequest = buildReservationRequest(booking, token, email, null)
         attempt = current
         _uiState.update { it.copy(hasAttempt = true) }
         submitReservation(current)

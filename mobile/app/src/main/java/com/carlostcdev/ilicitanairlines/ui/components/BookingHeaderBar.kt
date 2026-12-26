@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,48 +56,71 @@ fun BookingHeaderBar(
             .fillMaxWidth()
             .shadow(AppDimensions.shadow),
         title = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = AppSpacing.p12),
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p16),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = title,
-                    fontSize = AppTextSizes.t24,
-                    fontWeight = FontWeight.Bold,
-                    color = Palette.lightBlack
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4),
-                    modifier = Modifier.fillMaxWidth()
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p2)
                 ) {
-                    steps.forEach { [label, selected] ->
-                        Row(
-                            modifier = modifier.drawBehind {
-                                val strokeWidth = 3.dp.toPx()
-                                drawLine(
-                                    color = if(selected) Palette.primary else Palette.lightGray,
-                                    start = Offset(0f, size.height - strokeWidth / 2),
-                                    end = Offset(size.width, size.height - strokeWidth / 2),
-                                    strokeWidth = strokeWidth
+                    Text(
+                        text = title,
+                        fontSize = AppTextSizes.t24,
+                        fontWeight = FontWeight.Bold,
+                        color = Palette.lightBlack
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                    ) {
+                        steps.forEach { [label, selected] ->
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .drawBehind {
+                                        val strokeWidth = 3.dp.toPx()
+                                        drawLine(
+                                            color = if(selected) Palette.primary else Palette.lightGray,
+                                            start = Offset(0f, size.height - strokeWidth / 2),
+                                            end = Offset(size.width, size.height - strokeWidth / 2),
+                                            strokeWidth = strokeWidth
+                                        )
+                                    },
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Text(
+                                    text = label,
+                                    fontSize = AppTextSizes.t12,
+                                    color = Palette.lightBlack,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(bottom = AppSpacing.p8)
                                 )
-                            },
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = AppTextSizes.t12,
-                                color = Palette.lightBlack,
-                                modifier = Modifier.padding(bottom = AppSpacing.p4)
-                            )
+                            }
                         }
                     }
+                }
+                if (icon != null) {
+                    Icon(
+                        painter = painterResource(icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(AppDimensions.ic24)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier.size(AppDimensions.ic24)
+                    ) {}
                 }
             }
         },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
-                    painter = painterResource(icon ?: R.drawable.ic_arrow_back),
+                    painter = painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.back),
                     modifier = Modifier.size(AppDimensions.ic24),
                     tint = Palette.lightBlack

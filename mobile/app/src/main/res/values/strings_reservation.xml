@@ -19,7 +19,7 @@
     <string name="payment_not_completed">Pago no completado</string>
     <string name="payment_not_completed_description">No se ha podido confirmar la reserva.</string>
     <string name="payment_check_status">Consultar estado del pago</string>
-    <string name="payment_back_home">Volver al inicio</string>
+    <string name="payment_back_reservations">Ir a reservas</string>
     <string name="payment_discard">Abandonar reserva pendiente</string>
     <string name="payment_recovering">Recuperando reserva pendiente…</string>
     <string name="payment_booking_unavailable">No hay una reserva disponible para pagar.</string>
