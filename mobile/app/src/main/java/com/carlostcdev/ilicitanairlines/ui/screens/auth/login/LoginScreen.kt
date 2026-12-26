@@ -31,7 +31,8 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.TextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.PasswordTextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleButton
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.GoogleLinkBottomSheet
@@ -100,7 +101,7 @@ fun LoginScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
             ) {
-                TextField(
+                AppTextField(
                     state = state.email,
                     title = stringResource(R.string.email_adress),
                     placeholder = stringResource(R.string.enter_email_adress),
@@ -111,7 +112,7 @@ fun LoginScreen(
                         imeAction = ImeAction.Next
                     )
                 )
-                TextField(
+                PasswordTextField(
                     password = state.password,
                     title = stringResource(R.string.password),
                     placeholder = stringResource(R.string.enter_password),

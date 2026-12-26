@@ -26,7 +26,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.TextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -119,21 +119,21 @@ fun PassengerForm(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                TextField(
+                AppTextField(
                     state = state.firstName,
                     title = stringResource(R.string.first_name),
                     placeholder = stringResource(R.string.first_name),
                     errorMsg = state.errors.firstName?.let { stringResource(it) }.orEmpty()
                 )
 
-                TextField(
+                AppTextField(
                     state = state.lastName,
                     title = stringResource(R.string.last_name),
                     placeholder = stringResource(R.string.last_name),
                     errorMsg = state.errors.lastName?.let { stringResource(it) }.orEmpty()
                 )
 
-                TextField(
+                AppTextField(
                     state = state.email,
                     title = stringResource(R.string.email_adress),
                     placeholder = stringResource(R.string.email_adress),

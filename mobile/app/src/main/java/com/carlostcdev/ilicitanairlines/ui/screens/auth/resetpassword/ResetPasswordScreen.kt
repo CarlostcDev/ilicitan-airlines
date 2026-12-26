@@ -34,7 +34,8 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
-import com.carlostcdev.ilicitanairlines.ui.components.TextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.PasswordTextField
 import com.carlostcdev.ilicitanairlines.ui.enums.ResetPasswordMode
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.components.EmailVerificationDialog
@@ -163,7 +164,7 @@ fun ResetPasswordScreen(
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                         ) {
                             if (mode == ResetPasswordMode.REQUEST) {
-                                TextField(
+                                AppTextField(
                                     state = state.email,
                                     title = stringResource(R.string.email_adress),
                                     placeholder = stringResource(R.string.enter_email_adress),
@@ -178,24 +179,23 @@ fun ResetPasswordScreen(
                             }
 
                             if (mode == ResetPasswordMode.CHANGE) {
-                                TextField(
+                                PasswordTextField(
                                     password = state.currentPassword,
                                     title = stringResource(R.string.current_password),
                                     placeholder = stringResource(R.string.enter_current_password),
                                     errorMsg = state.currentPasswordError?.let { stringResource(it) }.orEmpty(),
-                                    writable = writable,
+                                    writable = true,
                                     imeAction = ImeAction.Next
                                 )
                             }
 
-                            TextField(
+                            PasswordTextField(
                                 password = state.newPassword,
                                 title = stringResource(R.string.new_password),
                                 placeholder = stringResource(R.string.enter_new_password),
                                 errorMsg = state.newPasswordError?.let { stringResource(it) }.orEmpty(),
                                 writable = writable,
-                                imeAction = ImeAction.Done,
-                                onDone = onSubmit
+                                imeAction = ImeAction.Done
                             )
                         }
 

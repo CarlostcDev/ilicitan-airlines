@@ -16,7 +16,7 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
-import com.carlostcdev.ilicitanairlines.ui.components.TextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
@@ -112,7 +112,7 @@ fun PassengerDocumentForm(
                 errorMsg = errors.documentType?.let { stringResource(it) }.orEmpty()
             )
 
-            TextField(
+            AppTextField(
                 state = document.documentNumber,
                 title = stringResource(R.string.document_number),
                 placeholder = stringResource(R.string.document_number),

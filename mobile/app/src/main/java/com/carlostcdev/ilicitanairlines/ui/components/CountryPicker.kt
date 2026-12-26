@@ -40,7 +40,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.enums.TextFieldIconPosition
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -143,12 +143,11 @@ fun CountryPicker(
                         )
                     }
 
-                    TextField(
+                    AppTextField(
                         state = searchState,
                         title = stringResource(R.string.search_country),
                         placeholder = stringResource(R.string.search_country_placeholder),
-                        icon = R.drawable.ic_search,
-                        iconPosition = TextFieldIconPosition.LEFT,
+                        leftIcon = R.drawable.ic_search,
                         action = KeyboardOptions(imeAction = ImeAction.Search)
                     )
 
