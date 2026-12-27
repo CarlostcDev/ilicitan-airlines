@@ -45,7 +45,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun <T : Any> ObjectSelectorField(
+fun <T : Any> ObjectField(
     title: String,
     items: List<T>,
     selectedItem: T?,
@@ -219,7 +219,7 @@ private fun ObjectSelectorFieldPreview() {
             modifier = Modifier.padding(AppSpacing.p16),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p20)
         ) {
-            ObjectSelectorField(
+            ObjectField(
                 title = "Origen",
                 items = items,
                 selectedItem = null,
@@ -229,7 +229,7 @@ private fun ObjectSelectorFieldPreview() {
                 content = { _, _, _, _ -> }
             )
 
-            ObjectSelectorField(
+            ObjectField(
                 title = "Destino",
                 items = items,
                 selectedItem = "Alicante",
@@ -239,7 +239,7 @@ private fun ObjectSelectorFieldPreview() {
                 content = { _, _, _, _ -> }
             )
 
-            ObjectSelectorField(
+            ObjectField(
                 title = "Destino",
                 items = items,
                 selectedItem = null,
@@ -249,7 +249,7 @@ private fun ObjectSelectorFieldPreview() {
                 content = { _, _, _, _ -> }
             )
 
-            ObjectSelectorField(
+            ObjectField(
                 title = "Origen",
                 items = items,
                 selectedItem = "Madrid",

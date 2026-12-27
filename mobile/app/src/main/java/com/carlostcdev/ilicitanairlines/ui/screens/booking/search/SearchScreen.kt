@@ -17,7 +17,9 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,21 +32,25 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppPopup
 import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.ObjectField
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.PopupTemplate
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.AirportSearchContent
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.PassengerOptions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -110,33 +116,87 @@ fun SearchScreen(
                         .padding(AppSpacing.p20),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
-                    AirportTextField(
+                    ObjectField(
                         title = stringResource(R.string.origin_input_title),
-                        value = state.origin,
-                        onValueChange = viewModel::onOriginChange,
-                        onAirportSelected = viewModel::onOriginSelected,
-                        isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
-                        placeholder = stringResource(R.string.origin_input_placeholder),
-                        searchLabel = stringResource(R.string.origin_input_title),
+                        items = state.departureAirportResponses,
+                        selectedItem = state.selectedOrigin,
+                        itemText = { it.locationInformation },
+                        onItemSelected = {
+                            if (it == null) viewModel.onOriginChange("")
+                            else viewModel.onOriginSelected(it)
+                        },
+                        isLoading = state.departureAirportsStatus is RequestStatus.Loading,
                         errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_takeoff,
-                        selectedAirportResponse = state.selectedOrigin,
-                        airportResponses = state.departureAirportResponses
-                    )
-                    AirportTextField(
+                        rightIcon = R.drawable.ic_flight_takeoff
+                    ) { items, isLoading, onSelect, onDismiss ->
+                        var confirmedAirport by remember { mutableStateOf<AirportResponse?>(null) }
+
+                        PopupTemplate(
+                            title = stringResource(R.string.origin_input_title),
+                            headerContentColor = Palette.white,
+                            onDismiss = {
+                                val airport = confirmedAirport
+                                confirmedAirport = null
+                                if (airport != null) onSelect(airport)
+                                else onDismiss()
+                            },
+                            onClose = {
+                                confirmedAirport = null
+                                onDismiss()
+                            }
+                        ) { closeSheet ->
+                            AirportSearchContent(
+                                placeholder = stringResource(R.string.origin_input_placeholder),
+                                airports = items,
+                                isLoading = isLoading,
+                                onAirportSelected = {
+                                    confirmedAirport = it
+                                    closeSheet()
+                                }
+                            )
+                        }
+                    }
+                    ObjectField(
                         title = stringResource(R.string.destination_input_title),
-                        value = state.destination,
-                        placeholder = stringResource(R.string.destination_input_placeholder),
+                        items = state.arrivalAirportResponses,
+                        selectedItem = state.selectedDestination,
+                        itemText = { it.locationInformation },
+                        onItemSelected = {
+                            if (it == null) viewModel.onDestinationChange("")
+                            else viewModel.onDestinationSelected(it)
+                        },
+                        isLoading = state.arrivalAirportsStatus is RequestStatus.Loading,
                         errorMsg = state.destinationError?.let { stringResource(it, 3) }.orEmpty(),
-                        icon = R.drawable.ic_flight_land,
-                        searchLabel = stringResource(R.string.destination_input_title),
-                        onValueChange = viewModel::onDestinationChange,
-                        onAirportSelected = viewModel::onDestinationSelected,
-                        isLoadingAirports = state.arrivalAirportsStatus is RequestStatus.Loading,
-                        writable = state.selectedOrigin != null,
-                        selectedAirportResponse = state.selectedDestination,
-                        airportResponses = state.arrivalAirportResponses
-                    )
+                        rightIcon = R.drawable.ic_flight_land,
+                        clickable = state.selectedOrigin != null
+                    ) { items, isLoading, onSelect, onDismiss ->
+                        var confirmedAirport by remember { mutableStateOf<AirportResponse?>(null) }
+
+                        PopupTemplate(
+                            title = stringResource(R.string.destination_input_title),
+                            headerContentColor = Palette.white,
+                            onDismiss = {
+                                val airport = confirmedAirport
+                                confirmedAirport = null
+                                if (airport != null) onSelect(airport)
+                                else onDismiss()
+                            },
+                            onClose = {
+                                confirmedAirport = null
+                                onDismiss()
+                            }
+                        ) { closeSheet ->
+                            AirportSearchContent(
+                                placeholder = stringResource(R.string.destination_input_placeholder),
+                                airports = items,
+                                isLoading = isLoading,
+                                onAirportSelected = {
+                                    confirmedAirport = it
+                                    closeSheet()
+                                }
+                            )
+                        }
+                    }
                     Separator()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
