@@ -168,8 +168,7 @@ fun AirportTextField(
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.delete),
-                                modifier = Modifier.size(AppDimensions.ic18)
+                                contentDescription = stringResource(R.string.delete)
                             )
                         }
                     } else if (icon != null) {

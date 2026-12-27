@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,10 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -66,92 +74,122 @@ fun AppTextField(
     val interactionSource = remember { MutableInteractionSource() }
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
-    var showContent by rememberSaveable { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val isFocused by interactionSource.collectIsFocusedAsState()
+    val readOnly = content != null || !writable
+    val canOpenContent = content != null && clickable
+    var showContent by rememberSaveable(canOpenContent) { mutableStateOf(false) }
 
     val fieldState = when {
         errorMsg.isNotBlank() -> FieldStateType.ERROR
-        interactionSource.collectIsFocusedAsState().value || state.text.isNotEmpty() -> FieldStateType.ACTIVE
+        isFocused || showContent || state.text.isNotEmpty() -> FieldStateType.ACTIVE
         else -> FieldStateType.DEFAULT
     }
 
-    LaunchedEffect(autoFocus) {
-        if (autoFocus) {
+    LaunchedEffect(autoFocus, readOnly) {
+        if (autoFocus && !readOnly) {
             focusRequester.requestFocus()
             keyboardController?.show()
         }
     }
 
     Column(
-        modifier = modifier.then(
-            if (content != null) Modifier.clickable(
-                enabled = clickable,
-                onClick = { showContent = true }
-            )
-            else Modifier
-        ),
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
-        OutlinedTextField(
-            state = state,
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester),
-            interactionSource = interactionSource,
-            labelPosition = TextFieldLabelPosition.Inside(),
-            label = if (title.isNotBlank()) { {
-                Text(
-                    text = if (fieldState.isActive) title else placeholder,
-                    fontSize = AppTextSizes.t14
+        Box(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                state = state,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester)
+                    .then(
+                        if (content != null) Modifier
+                            .focusProperties { canFocus = false }
+                            .clearAndSetSemantics { }
+                        else Modifier
+                    ),
+                interactionSource = interactionSource,
+                labelPosition = TextFieldLabelPosition.Inside(),
+                label = if (title.isNotBlank()) { {
+                    Text(
+                        text = if (fieldState.isActive) title else placeholder,
+                        fontSize = AppTextSizes.t14
+                    )
+                } } else null,
+                placeholder = { Text(text = placeholder) },
+                leadingIcon = leftIcon?.let { {
+                    Icon(
+                        painter = painterResource(it),
+                        contentDescription = null,
+                        tint = fieldState.iconColor,
+                        modifier = Modifier.size(AppDimensions.ic24)
+                    )
+                } },
+                trailingIcon = rightIcon?.let { {
+                    Icon(
+                        painter = painterResource(it),
+                        contentDescription = null,
+                        tint = fieldState.iconColor,
+                        modifier = Modifier.size(AppDimensions.ic24)
+                    )
+                } },
+                readOnly = readOnly,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                isError = fieldState.isError,
+                shape = AppShapes.b5,
+                keyboardOptions = action,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Palette.white,
+                    unfocusedContainerColor = if (fieldState.isActive) Palette.white else Palette.lightGray,
+                    disabledContainerColor = Palette.lightGray,
+                    errorContainerColor = Palette.white,
+                    focusedTextColor = Palette.black,
+                    unfocusedTextColor = Palette.black,
+                    errorTextColor = Palette.black,
+                    focusedPlaceholderColor = Palette.black,
+                    unfocusedPlaceholderColor = Palette.darkGray,
+                    errorPlaceholderColor = Palette.darkGray,
+                    focusedLabelColor = Palette.primary,
+                    unfocusedLabelColor = if (fieldState.isActive) Palette.primary else Palette.darkGray,
+                    errorLabelColor = Palette.error,
+                    focusedBorderColor = Palette.primary,
+                    unfocusedBorderColor = if (fieldState.isActive) Palette.primary else Palette.transparent,
+                    disabledBorderColor = Palette.transparent,
+                    errorBorderColor = Palette.error,
+                    cursorColor = Palette.primary,
+                    errorCursorColor = Palette.error
+                ),
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = AppTextSizes.t16,
+                    fontWeight = FontWeight.Normal
+                ),
+            )
+
+            if (content != null) {
+                val description = listOf(title, state.text.toString().ifBlank { placeholder })
+                    .filter { it.isNotBlank() }
+                    .distinct()
+                    .joinToString(", ")
+
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(AppShapes.b5)
+                        .semantics { contentDescription = description }
+                        .clickable(
+                            enabled = clickable,
+                            role = Role.Button,
+                            interactionSource = interactionSource,
+                            indication = null
+                        ) {
+                            focusManager.clearFocus()
+                            keyboardController?.hide()
+                            showContent = true
+                        }
                 )
-            } } else null,
-            placeholder = { Text(text = placeholder) },
-            leadingIcon = leftIcon?.let { {
-                Icon(
-                    painter = painterResource(it),
-                    contentDescription = null,
-                    tint = fieldState.iconColor,
-                    modifier = Modifier.size(AppDimensions.ic24)
-                )
-            } },
-            trailingIcon = rightIcon?.let { {
-                Icon(
-                    painter = painterResource(it),
-                    contentDescription = null,
-                    tint = fieldState.iconColor,
-                    modifier = Modifier.size(AppDimensions.ic24)
-                )
-            } },
-            readOnly = content != null || !writable,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            isError = fieldState.isError,
-            shape = AppShapes.b5,
-            keyboardOptions = action,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Palette.white,
-                unfocusedContainerColor = if (fieldState.isActive) Palette.white else Palette.lightGray,
-                disabledContainerColor = Palette.lightGray,
-                errorContainerColor = Palette.white,
-                focusedTextColor = Palette.black,
-                unfocusedTextColor = Palette.black,
-                errorTextColor = Palette.black,
-                focusedPlaceholderColor = Palette.black,
-                unfocusedPlaceholderColor = Palette.darkGray,
-                errorPlaceholderColor = Palette.darkGray,
-                focusedLabelColor = Palette.primary,
-                unfocusedLabelColor = if (fieldState.isActive) Palette.primary else Palette.darkGray,
-                errorLabelColor = Palette.error,
-                focusedBorderColor = Palette.primary,
-                unfocusedBorderColor = if (fieldState.isActive) Palette.primary else Palette.transparent,
-                disabledBorderColor = Palette.transparent,
-                errorBorderColor = Palette.error,
-                cursorColor = Palette.primary,
-                errorCursorColor = Palette.error
-            ),
-            textStyle = LocalTextStyle.current.copy(
-                fontSize = AppTextSizes.t16,
-                fontWeight = FontWeight.Normal
-            ),
-        )
+            }
+        }
 
         if (fieldState.isError) {
             Text(
@@ -162,8 +200,8 @@ fun AppTextField(
         }
     }
 
-    if (showContent) {
-        content?.invoke { showContent = false }
+    if (showContent && canOpenContent) {
+        content.invoke { showContent = false }
     }
 }
 

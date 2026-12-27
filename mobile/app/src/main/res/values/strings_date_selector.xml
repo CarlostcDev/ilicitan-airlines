@@ -1,0 +1,20 @@
+<resources>
+    <string name="date_selector_date">Fecha</string>
+    <string name="date_selector_start">Inicio</string>
+    <string name="date_selector_end">Fin</string>
+    <string name="date_selector_pick">Elegir fecha</string>
+    <string name="date_selector_close">Cerrar calendario</string>
+    <string name="date_selector_today">Hoy</string>
+    <string name="date_selector_reset">Reiniciar</string>
+    <string name="date_selector_apply">Aplicar</string>
+    <string name="date_selector_previous_month">Mes anterior</string>
+    <string name="date_selector_next_month">Mes siguiente</string>
+    <string name="date_selector_previous_year">Año anterior</string>
+    <string name="date_selector_next_year">Año siguiente</string>
+    <string name="date_selector_previous_years">Años anteriores</string>
+    <string name="date_selector_next_years">Años siguientes</string>
+    <string name="date_selector_month">Cambiar mes</string>
+    <string name="date_selector_year">Cambiar año</string>
+    <string name="date_selector_days">Volver a los días</string>
+    <string name="date_selector_years">%1$s – %2$s</string>
+</resources>

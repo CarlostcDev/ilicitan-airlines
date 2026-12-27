@@ -38,7 +38,7 @@ fun ScreenButton(
             .aspectRatio(1f)
             .clip(AppShapes.b5)
             .background(Palette.transparentSecondary)
-            .border(AppDimensions.bw2, Palette.tertiary, AppShapes.b5)
+            .border(AppDimensions.bw2, Palette.primary, AppShapes.b5)
             .clickable(onClick = onClick)
             .padding(AppSpacing.p8),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -47,13 +47,13 @@ fun ScreenButton(
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            tint = Palette.tertiary,
+            tint = Palette.primary,
             modifier = Modifier.size(AppDimensions.ic40)
         )
         Text(
             text = title,
             textAlign = TextAlign.Center,
-            color = Palette.tertiary,
+            color = Palette.primary,
             fontWeight = FontWeight.SemiBold
         )
     }

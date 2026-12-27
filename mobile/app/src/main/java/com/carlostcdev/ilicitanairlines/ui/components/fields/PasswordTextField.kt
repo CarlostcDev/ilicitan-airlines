@@ -5,6 +5,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -32,13 +33,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.FieldStateType
-import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.TextFieldIconPosition
+import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.IconPosition
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
@@ -48,7 +51,7 @@ fun PasswordTextField(
     modifier: Modifier = Modifier,
     title: String = "",
     errorMsg: String = "",
-    iconPosition: TextFieldIconPosition = TextFieldIconPosition.RIGHT,
+    iconPosition: IconPosition = IconPosition.RIGHT,
     writable: Boolean = true,
     autoFocus: Boolean = false,
     imeAction: ImeAction = ImeAction.Done
@@ -148,6 +151,49 @@ fun PasswordTextField(
                 text = errorMsg,
                 color = Palette.error,
                 fontSize = AppTextSizes.t12
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL)
+@Composable
+private fun PasswordTextFieldPreview() {
+    IlicitanAirlinesTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p20),
+            modifier = Modifier.padding(AppSpacing.p16)
+        ) {
+            PasswordTextField(
+                password = remember { TextFieldState() },
+                title = "Contraseña",
+                placeholder = "Introduce tu contraseña"
+            )
+
+            PasswordTextField(
+                password = remember { TextFieldState("Password123") },
+                title = "Contraseña",
+                placeholder = "Introduce tu contraseña"
+            )
+
+            PasswordTextField(
+                password = remember { TextFieldState("Password123") },
+                title = "Contraseña",
+                placeholder = "Introduce tu contraseña",
+                errorMsg = "La contraseña es incorrecta"
+            )
+
+            PasswordTextField(
+                password = remember { TextFieldState() },
+                placeholder = "Introduce tu contraseña",
+                iconPosition = IconPosition.NONE
+            )
+
+            PasswordTextField(
+                password = remember { TextFieldState("Password123") },
+                title = "Contraseña",
+                placeholder = "Introduce tu contraseña",
+                writable = false
             )
         }
     }

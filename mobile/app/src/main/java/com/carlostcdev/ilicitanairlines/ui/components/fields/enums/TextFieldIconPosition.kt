@@ -1,6 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.components.fields.enums
 
-enum class TextFieldIconPosition {
+enum class IconPosition {
     LEFT,
     RIGHT,
     NONE;

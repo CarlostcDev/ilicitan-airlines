@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +41,9 @@ import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
+import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.enums.DateSelectorType
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
 import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
@@ -49,6 +55,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun SearchScreen(
@@ -141,15 +149,57 @@ fun SearchScreen(
                         verticalAlignment = Alignment.Bottom,
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                     ) {
-                        TravelDatesPicker(
-                            travelType = state.selectedTravelType,
-                            departureDate = state.departureDate,
-                            arrivalDate = state.arrivalDate,
-                            onDatesSelected = viewModel::onDatesSelected,
-                            departureError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                            arrivalError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
-                            modifier = Modifier.weight(1f)
-                        )
+                        val stateField = rememberTextFieldState()
+                        val formatter = remember { DateTimeFormatter.ofPattern("dd/MM/uuuu") }
+                        when (state.selectedTravelType) {
+                            TravelType.ROUND_TRIP -> {
+                                AppTextField(
+                                    state = stateField,
+                                    title = "Fechas del viaje",
+                                    placeholder = "Selecciona las fechas",
+                                    rightIcon = R.drawable.ic_calendar,
+                                    modifier = Modifier.weight(1f)
+                                ) { onDismiss ->
+                                    DateSelector(
+                                        type = DateSelectorType.DATE_RANGE,
+                                        minDate = LocalDate.now(),
+                                        maxDate = LocalDate.now().plusMonths(12),
+                                        initialDate = state.departureDate,
+                                        initialEndDate = state.arrivalDate,
+                                        minRangeDays = 1,
+                                        maxRangeDays = LocalDate.now().let { (it.plusMonths(12).toEpochDay() - it.toEpochDay() + 1).toInt() },
+                                        onDismiss = onDismiss
+                                    ) { start, end ->
+                                        if (end != null) {
+                                            viewModel.onDatesSelected(start, end)
+                                            stateField.setTextAndPlaceCursorAtEnd(
+                                                "${start.format(formatter)} - ${end.format(formatter)}"
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            TravelType.ONE_WAY -> {
+                                AppTextField(
+                                    state = stateField,
+                                    title = "Fechas del viaje",
+                                    placeholder = "Selecciona las fechas",
+                                    rightIcon = R.drawable.ic_calendar,
+                                    modifier = Modifier.weight(1f)
+                                ) { onDismiss ->
+                                    DateSelector(
+                                        type = DateSelectorType.DATE,
+                                        minDate = LocalDate.now(),
+                                        maxDate = LocalDate.now().plusMonths(12),
+                                        initialDate = state.departureDate,
+                                        onDismiss = onDismiss
+                                    ) { start, _ ->
+                                        viewModel.onDatesSelected(start, null)
+                                        stateField.setTextAndPlaceCursorAtEnd(start.format(formatter))
+                                    }
+                                }
+                            }
+                        }
                         AppPopup(
                             count = state.totalPassengers,
                             hasChanged = state.selectedCabinClass != CabinClassType.ECONOMY || state.totalPassengers > 1
