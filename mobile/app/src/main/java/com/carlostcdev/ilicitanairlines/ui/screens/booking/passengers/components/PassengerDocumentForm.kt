@@ -13,7 +13,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
-import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType

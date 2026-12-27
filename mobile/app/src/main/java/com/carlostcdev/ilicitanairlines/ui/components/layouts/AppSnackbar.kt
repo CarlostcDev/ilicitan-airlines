@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape

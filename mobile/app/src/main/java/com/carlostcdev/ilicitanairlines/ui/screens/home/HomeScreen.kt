@@ -27,9 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
-import com.carlostcdev.ilicitanairlines.ui.components.AnimatedWallpaper
-import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
+import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.ScreenButton
+import com.carlostcdev.ilicitanairlines.ui.components.others.AnimatedWallpaper
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes

@@ -5,8 +5,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
-import com.carlostcdev.ilicitanairlines.ui.components.BookingHeaderBar
-import com.carlostcdev.ilicitanairlines.ui.components.HeaderBar
+import com.carlostcdev.ilicitanairlines.ui.components.layouts.BookingHeaderBar
+import com.carlostcdev.ilicitanairlines.ui.components.layouts.HeaderBar
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.home.components.HeaderHome
 

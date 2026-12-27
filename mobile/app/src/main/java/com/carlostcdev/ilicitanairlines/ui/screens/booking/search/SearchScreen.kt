@@ -35,7 +35,6 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.components.AirportTextField
 import com.carlostcdev.ilicitanairlines.ui.components.AppPopup
 import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
 import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
@@ -283,19 +282,46 @@ fun SearchScreen(
                                     optionLabel = { stringResource(state.selectedTab.tabName) }
                                 )
                             }
-                            AirportTextField(
+                            ObjectField(
                                 title = stringResource(R.string.origin_input_title),
-                                value = state.origin,
-                                onValueChange = viewModel::onOriginChange,
-                                onAirportSelected = viewModel::onOriginSelected,
-                                isLoadingAirports = state.departureAirportsStatus is RequestStatus.Loading,
-                                placeholder = stringResource(R.string.origin_input_placeholder),
-                                searchLabel = stringResource(R.string.origin_input_title),
+                                items = state.departureAirportResponses,
+                                selectedItem = state.selectedOrigin,
+                                itemText = { it.locationInformation },
+                                onItemSelected = {
+                                    if (it == null) viewModel.onOriginChange("")
+                                    else viewModel.onOriginSelected(it)
+                                },
+                                isLoading = state.departureAirportsStatus is RequestStatus.Loading,
                                 errorMsg = state.originError?.let { stringResource(it, 3) }.orEmpty(),
-                                icon = R.drawable.ic_flight_takeoff,
-                                selectedAirportResponse = state.selectedOrigin,
-                                airportResponses = state.departureAirportResponses
-                            )
+                                rightIcon = R.drawable.ic_flight_takeoff
+                            ) { items, isLoading, onSelect, onDismiss ->
+                                var confirmedAirport by remember { mutableStateOf<AirportResponse?>(null) }
+
+                                PopupTemplate(
+                                    title = stringResource(R.string.origin_input_title),
+                                    headerContentColor = Palette.white,
+                                    onDismiss = {
+                                        val airport = confirmedAirport
+                                        confirmedAirport = null
+                                        if (airport != null) onSelect(airport)
+                                        else onDismiss()
+                                    },
+                                    onClose = {
+                                        confirmedAirport = null
+                                        onDismiss()
+                                    }
+                                ) { closeSheet ->
+                                    AirportSearchContent(
+                                        placeholder = stringResource(R.string.origin_input_placeholder),
+                                        airports = items,
+                                        isLoading = isLoading,
+                                        onAirportSelected = {
+                                            confirmedAirport = it
+                                            closeSheet()
+                                        }
+                                    )
+                                }
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.Top,

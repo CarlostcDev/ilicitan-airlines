@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.others
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

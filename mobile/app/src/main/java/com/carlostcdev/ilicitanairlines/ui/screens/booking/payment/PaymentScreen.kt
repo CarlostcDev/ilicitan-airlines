@@ -35,7 +35,7 @@ import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.FareSummaryCard
-import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
+import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.StatusText
 import com.carlostcdev.ilicitanairlines.ui.enums.StatusTextType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState

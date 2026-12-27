@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement

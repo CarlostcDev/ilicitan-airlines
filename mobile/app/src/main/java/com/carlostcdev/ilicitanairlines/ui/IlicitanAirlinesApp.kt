@@ -27,8 +27,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
-import com.carlostcdev.ilicitanairlines.ui.components.AppSnackbar
-import com.carlostcdev.ilicitanairlines.ui.components.FooterBar
+import com.carlostcdev.ilicitanairlines.ui.components.layouts.AppSnackbar
+import com.carlostcdev.ilicitanairlines.ui.components.layouts.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration

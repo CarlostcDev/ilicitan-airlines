@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
+import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.PasswordTextField
 import com.carlostcdev.ilicitanairlines.ui.enums.ResetPasswordMode

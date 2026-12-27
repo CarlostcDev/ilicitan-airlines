@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
