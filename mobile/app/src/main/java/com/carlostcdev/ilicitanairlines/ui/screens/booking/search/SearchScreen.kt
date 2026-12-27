@@ -10,8 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -49,11 +47,11 @@ import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.GlobalMap
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.PassengerOptions
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.TravelDatesPicker
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -66,26 +64,22 @@ fun SearchScreen(
     onSearchFlights: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val tabs = stringArrayResource(R.array.search_tabs)
 
-    val searchFlights: () -> Unit = search@{
-        if (!viewModel.validate()) return@search
-        val current = viewModel.uiState.value
-        val origin = current.selectedOrigin ?: return@search
-        val destination = current.selectedDestination ?: return@search
-        val departureDate = current.departureDate ?: return@search
-        val arrivalDate = if (current.isRoundTrip) current.arrivalDate ?: return@search else null
+    fun searchFlights() {
+        if (!viewModel.validate()) return
 
-        bookingViewModel.setSearch(
-            origin = origin,
-            destination = destination,
-            outboundDate = departureDate,
-            inboundDate = arrivalDate,
-            travelType = current.selectedTravelType,
-            travelClass = current.selectedCabinClass,
-            adultPassengers = current.passengers,
-            minorPassengers = current.minorPassengers
-        )
+        with(viewModel.uiState.value) {
+            bookingViewModel.setSearch(
+                origin = selectedOrigin ?: return,
+                destination = selectedDestination ?: return,
+                outboundDate = departureDate ?: return,
+                inboundDate = if (isRoundTrip) arrivalDate ?: return else null,
+                travelType = selectedTravelType,
+                travelClass = selectedCabinClass,
+                adultPassengers = passengers,
+                minorPassengers = minorPassengers
+            )
+        }
 
         onSearchFlights()
     }
@@ -100,7 +94,7 @@ fun SearchScreen(
                 Tab(
                     selected = state.selectedTab == tab,
                     onClick = { viewModel.onChangeTab(tab) },
-                    text = { Text(tabs[tab.ordinal]) },
+                    text = { Text(stringResource(tab.tabName)) },
                     selectedContentColor = Palette.primary,
                     unselectedContentColor = Palette.dark
                 )
@@ -146,59 +140,38 @@ fun SearchScreen(
                     Separator()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Bottom,
+                        verticalAlignment = Alignment.Top,
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                     ) {
-                        val stateField = rememberTextFieldState()
-                        val formatter = remember { DateTimeFormatter.ofPattern("dd/MM/uuuu") }
-                        when (state.selectedTravelType) {
-                            TravelType.ROUND_TRIP -> {
-                                AppTextField(
-                                    state = stateField,
-                                    title = "Fechas del viaje",
-                                    placeholder = "Selecciona las fechas",
-                                    rightIcon = R.drawable.ic_calendar,
-                                    modifier = Modifier.weight(1f)
-                                ) { onDismiss ->
-                                    DateSelector(
-                                        type = DateSelectorType.DATE_RANGE,
-                                        minDate = LocalDate.now(),
-                                        maxDate = LocalDate.now().plusMonths(12),
-                                        initialDate = state.departureDate,
-                                        initialEndDate = state.arrivalDate,
-                                        minRangeDays = 1,
-                                        maxRangeDays = LocalDate.now().let { (it.plusMonths(12).toEpochDay() - it.toEpochDay() + 1).toInt() },
-                                        onDismiss = onDismiss
-                                    ) { start, end ->
-                                        if (end != null) {
-                                            viewModel.onDatesSelected(start, end)
-                                            stateField.setTextAndPlaceCursorAtEnd(
-                                                "${start.format(formatter)} - ${end.format(formatter)}"
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                            TravelType.ONE_WAY -> {
-                                AppTextField(
-                                    state = stateField,
-                                    title = "Fechas del viaje",
-                                    placeholder = "Selecciona las fechas",
-                                    rightIcon = R.drawable.ic_calendar,
-                                    modifier = Modifier.weight(1f)
-                                ) { onDismiss ->
-                                    DateSelector(
-                                        type = DateSelectorType.DATE,
-                                        minDate = LocalDate.now(),
-                                        maxDate = LocalDate.now().plusMonths(12),
-                                        initialDate = state.departureDate,
-                                        onDismiss = onDismiss
-                                    ) { start, _ ->
-                                        viewModel.onDatesSelected(start, null)
-                                        stateField.setTextAndPlaceCursorAtEnd(start.format(formatter))
-                                    }
-                                }
-                            }
+                        AppTextField(
+                            state = remember(state.selectedTravelType, state.departureDate, state.arrivalDate) {
+                                TextFieldState(
+                                    initialText = listOfNotNull(state.departureDate, state.arrivalDate)
+                                        .joinToString(" - ", transform = DateTimeFormatter.ofPattern("dd/MM/uuuu")::format)
+                                )
+                            },
+                            title = stringResource(
+                                if (state.isRoundTrip) R.string.travel_dates_title else R.string.departure_date_title
+                            ),
+                            placeholder = stringResource(
+                                if (state.isRoundTrip) R.string.travel_dates_placeholder else R.string.date_sheet_single
+                            ),
+                            errorMsg = (state.departureError ?: state.arrivalError)?.let { stringResource(it) }.orEmpty(),
+                            rightIcon = R.drawable.ic_calendar,
+                            modifier = Modifier.weight(1f)
+                        ) { onDismiss ->
+                            DateSelector(
+                                type = if (state.isRoundTrip) DateSelectorType.DATE_RANGE else DateSelectorType.DATE,
+                                label = stringResource(
+                                    if (state.isRoundTrip) R.string.travel_dates_placeholder else R.string.date_sheet_single
+                                ),
+                                minDate = LocalDate.now(),
+                                maxDate = LocalDate.now().plusMonths(BookingRules.MAX_BOOKING_MONTHS.toLong()),
+                                initialDate = state.departureDate,
+                                initialEndDate = state.arrivalDate,
+                                onDismiss = onDismiss,
+                                onConfirm = viewModel::onDatesSelected
+                            )
                         }
                         AppPopup(
                             count = state.totalPassengers,
@@ -217,7 +190,7 @@ fun SearchScreen(
                     }
                     AppButton(
                         label = stringResource(R.string.search_flights),
-                        onClick = searchFlights
+                        onClick = ::searchFlights
                     )
                 }
 
@@ -247,7 +220,7 @@ fun SearchScreen(
                                     options = TravelType.entries,
                                     selectedOption = state.selectedTravelType,
                                     onOptionSelected = viewModel::onChangeTravelType,
-                                    optionLabel = { tabs[it.index] }
+                                    optionLabel = { stringResource(state.selectedTab.tabName) }
                                 )
                             }
                             AirportTextField(
@@ -268,17 +241,39 @@ fun SearchScreen(
                                 verticalAlignment = Alignment.Top,
                                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                             ) {
-                                TravelDatesPicker(
-                                    travelType = state.selectedTravelType,
-                                    departureDate = state.departureDate,
-                                    arrivalDate = state.arrivalDate,
-                                    onDatesSelected = viewModel::onDatesSelected,
-                                    departureError = state.departureError?.let { stringResource(it) }.orEmpty(),
-                                    arrivalError = state.arrivalError?.let { stringResource(it) }.orEmpty(),
+                                AppTextField(
+                                    state = remember(state.selectedTravelType, state.departureDate, state.arrivalDate) {
+                                        TextFieldState(
+                                            initialText = listOfNotNull(state.departureDate, state.arrivalDate)
+                                                .joinToString(" - ", transform = DateTimeFormatter.ofPattern("dd/MM/uuuu")::format)
+                                        )
+                                    },
+                                    title = stringResource(
+                                        if (state.isRoundTrip) R.string.travel_dates_title else R.string.departure_date_title
+                                    ),
+                                    placeholder = stringResource(
+                                        if (state.isRoundTrip) R.string.travel_dates_placeholder else R.string.date_sheet_single
+                                    ),
+                                    errorMsg = (state.departureError ?: state.arrivalError)?.let { stringResource(it) }.orEmpty(),
+                                    rightIcon = R.drawable.ic_calendar,
                                     modifier = Modifier.weight(1f)
-                                )
+                                ) { onDismiss ->
+                                    DateSelector(
+                                        type = if (state.isRoundTrip) DateSelectorType.DATE_RANGE else DateSelectorType.DATE,
+                                        label = stringResource(
+                                            if (state.isRoundTrip) R.string.travel_dates_placeholder else R.string.date_sheet_single
+                                        ),
+                                        minDate = LocalDate.now(),
+                                        maxDate = LocalDate.now().plusMonths(BookingRules.MAX_BOOKING_MONTHS.toLong()),
+                                        initialDate = state.departureDate,
+                                        initialEndDate = state.arrivalDate,
+                                        onDismiss = onDismiss,
+                                        onConfirm = viewModel::onDatesSelected
+                                    )
+                                }
                                 AppPopup(
-                                    count = state.totalPassengers
+                                    count = state.totalPassengers,
+                                    hasChanged = state.selectedCabinClass != CabinClassType.ECONOMY || state.totalPassengers > 1
                                 ) { onDismiss ->
                                     PassengerOptions(
                                         passengers = state.passengers,
@@ -343,7 +338,7 @@ fun SearchScreen(
                                 }
                                 AppButton(
                                     label = stringResource(R.string.see_all),
-                                    onClick = searchFlights,
+                                    onClick = ::searchFlights,
                                     enabled = state.isSearchCompleted
                                 )
                             }

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -62,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -70,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -90,7 +93,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -99,6 +104,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.enums.DateSelectorType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -106,8 +112,6 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
@@ -118,30 +122,32 @@ import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 private const val WINDOW_RADIUS_MONTHS = 1200L
 private const val MAX_WINDOW_MONTHS = WINDOW_RADIUS_MONTHS * 2L + 1L
 
-private data class MonthScrollRequest(val id: Int, val month: YearMonth)
+private class MonthScrollRequest(val month: YearMonth)
 
 private fun YearMonth.toEpochMonth(): Long = year.toLong() * 12L + (monthValue - 1)
 
-private fun epochMonthToYearMonth(epochMonth: Long): YearMonth {
-    val mod = ((epochMonth % 12L) + 12L) % 12L
-    val year = ((epochMonth - mod) / 12L).toInt()
-    return YearMonth.of(year, mod.toInt() + 1)
-}
+private fun epochMonthToYearMonth(epoch: Long): YearMonth =
+    YearMonth.of(Math.floorDiv(epoch, 12L).toInt(), Math.floorMod(epoch, 12L).toInt() + 1)
 
-private fun findMostVisibleMonth(layoutInfo: LazyListLayoutInfo, windowStartEpoch: Long): YearMonth? {
-    val items = layoutInfo.visibleItemsInfo
+private fun YearMonth.displayName(locale: Locale) = month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+    .replaceFirstChar { it.titlecase(locale) }
+
+private fun LazyListLayoutInfo.mostVisibleIndex(): Int? {
+    val items = visibleItemsInfo
     if (items.isEmpty()) return null
-    val viewportStart = layoutInfo.viewportStartOffset
-    val viewportEnd = layoutInfo.viewportEndOffset
+    val viewportStart = viewportStartOffset
+    val viewportEnd = viewportEndOffset
     val viewportCenter = (viewportStart + viewportEnd) / 2f
     var bestIndex = items[0].index
     var bestVisible = -1
     var bestDistance = Float.MAX_VALUE
-    for (item in items) {
+    for (index in items.indices) {
+        val item = items[index]
         val visibleTop = maxOf(item.offset, viewportStart)
         val visibleBottom = minOf(item.offset + item.size, viewportEnd)
         val visible = (visibleBottom - visibleTop).coerceAtLeast(0)
@@ -153,7 +159,7 @@ private fun findMostVisibleMonth(layoutInfo: LazyListLayoutInfo, windowStartEpoc
             bestIndex = item.index
         }
     }
-    return epochMonthToYearMonth(windowStartEpoch + bestIndex)
+    return bestIndex
 }
 
 @Composable
@@ -168,6 +174,7 @@ fun DateSelector(
     minRangeDays: Int = 1,
     maxRangeDays: Int? = null,
     allowToday: Boolean = true,
+    label: String = stringResource(R.string.date_sheet_single),
     onConfirm: (startDate: LocalDate, endDate: LocalDate?) -> Unit
 ) {
     val today = remember { LocalDate.now() }
@@ -198,24 +205,14 @@ fun DateSelector(
             var closing by remember { mutableStateOf(false) }
 
             LaunchedEffect(Unit) {
-                if (!isPreview) {
-                    progress.animateTo(
-                        targetValue = 0f,
-                        animationSpec = tween(durationMillis = 280, easing = FastOutSlowInEasing)
-                    )
-                }
+                if (!isPreview) progress.animateTo(0f, tween(280, easing = FastOutSlowInEasing))
             }
 
             LaunchedEffect(dismissRequested) {
                 if (dismissRequested && !closing) {
                     closing = true
-                    if (!isPreview) {
-                        progress.animateTo(
-                            targetValue = 1f,
-                            animationSpec = tween(durationMillis = 220, easing = FastOutLinearInEasing)
-                        )
-                    }
-                    pendingConfirm?.let { (start, end) -> currentOnConfirm(start, end) }
+                    if (!isPreview) progress.animateTo(1f, tween(220, easing = FastOutLinearInEasing))
+                    pendingConfirm?.let { [start, end] -> currentOnConfirm(start, end) }
                     currentOnDismiss()
                 }
             }
@@ -223,6 +220,12 @@ fun DateSelector(
             val dragModifier = Modifier.pointerInput(safeHeight, dismissVelocity) {
                 val velocityTracker = VelocityTracker()
                 var totalDrag = 0f
+                fun restore() {
+                    if (!closing) scope.launch {
+                        progress.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+                    }
+                }
+
                 detectVerticalDragGestures(
                     onDragStart = {
                         totalDrag = 0f
@@ -241,34 +244,38 @@ fun DateSelector(
                         val velocityY = velocityTracker.calculateVelocity().y
                         if (progress.value >= 0.22f || velocityY >= dismissVelocity) {
                             dismissRequested = true
-                        } else {
-                            scope.launch {
-                                progress.animateTo(
-                                    targetValue = 0f,
-                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
-                                )
-                            }
-                        }
+                        } else restore()
                     },
-                    onDragCancel = {
-                        if (closing) return@detectVerticalDragGestures
-                        scope.launch {
-                            progress.animateTo(
-                                targetValue = 0f,
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow)
-                            )
-                        }
-                    }
+                    onDragCancel = ::restore
                 )
             }
 
-            Box(
+            val topGap = 40.dp
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .background(Palette.transparentBlack)
+                    .consumeWindowInsets(PaddingValues(top = topGap))
                     .graphicsLayer { translationY = progress.value * safeHeight }
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(topGap)
+                        .then(dragModifier)
+                        .padding(bottom = AppSpacing.p4),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Spacer(
+                        modifier = Modifier
+                            .size(AppDimensions.ic40, AppSpacing.p4)
+                            .background(Palette.lightGray, CircleShape)
+                    )
+                }
+
                 key(type, rules, initialDate, initialEndDate) {
                     CalendarSheet(
+                        label = label,
                         rules = rules,
                         today = today,
                         initialDate = initialDate,
@@ -291,10 +298,7 @@ fun DateSelector(
     } else {
         Dialog(
             onDismissRequest = { dismissRequested = true },
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false
-            )
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
             val view = LocalView.current
             DisposableEffect(view) {
@@ -312,6 +316,7 @@ fun DateSelector(
     }
 }
 
+@Immutable
 private data class DateRules(
     val range: Boolean,
     val min: LocalDate,
@@ -328,48 +333,66 @@ private data class DateRules(
         }
     }
 
-    val minMonth: YearMonth = YearMonth.from(min)
-    val maxMonth: YearMonth = YearMonth.from(max)
+    val minMonth = YearMonth.from(min)
+    val maxMonth = YearMonth.from(max)
+    private val firstMonth = minMonth.toEpochMonth()
+    private val lastMonth = maxMonth.toEpochMonth()
+    val windowCount = minOf(MAX_WINDOW_MONTHS, lastMonth - firstMonth + 1).toInt()
+
+    private val lastEpoch = max.toEpochDay()
+    private val excludedEpoch = excluded?.takeIf { it <= max }?.toEpochDay()
+
+    fun windowStart(anchor: Long) =
+        (anchor - WINDOW_RADIUS_MONTHS).coerceIn(firstMonth, lastMonth - windowCount + 1)
 
     fun firstYearOfPage(year: Int): Int {
-        val anchor = if (min == LocalDate.MIN) 0L else minMonth.year.toLong()
-        val diff = year.toLong() - anchor
-        val mod = ((diff % 12L) + 12L) % 12L
-        return (year.toLong() - mod)
-            .coerceIn(Year.MIN_VALUE.toLong(), (Year.MAX_VALUE - 11).toLong())
-            .toInt()
+        val anchor = if (min == LocalDate.MIN) 0 else minMonth.year
+        return (year - Math.floorMod(year - anchor, 12)).coerceIn(Year.MIN_VALUE, Year.MAX_VALUE - 11)
     }
 
     fun canStart(date: LocalDate): Boolean {
         if (date !in min..max || date == excluded) return false
         if (!range) return true
-        val lastDay = if (excluded != null && excluded > date && excluded <= max) {
-            excluded.toEpochDay() - 1
-        } else max.toEpochDay()
-        return lastDay - date.toEpochDay() + 1 >= minDays
+        val day = date.toEpochDay()
+        val limit = if (excludedEpoch != null && day < excludedEpoch) excludedEpoch - 1 else lastEpoch
+        return limit - day + 1 >= minDays
     }
 
     fun canEnd(start: LocalDate, end: LocalDate): Boolean {
         if (!range || start < min || end < start || end > max) return false
-        if (excluded != null && excluded in start..end) return false
+        if (excluded != null && excluded >= start && excluded <= end) return false
         val days = end.toEpochDay() - start.toEpochDay() + 1
         return days >= minDays && (maxDays == null || days <= maxDays)
     }
 }
 
-private enum class CalendarPage {
-    DAYS,
-    MONTHS,
-    YEARS
+private enum class CalendarPage(val previousLabel: Int, val nextLabel: Int) {
+    DAYS(R.string.date_selector_previous_month, R.string.date_selector_next_month),
+    MONTHS(R.string.date_selector_previous_year, R.string.date_selector_next_year),
+    YEARS(R.string.date_selector_previous_years, R.string.date_selector_next_years)
 }
 
-private enum class RangeSlot {
-    START,
-    END
+private enum class RangeSlot { START, END }
+
+@Immutable
+private data class CalendarSelection(
+    val rules: DateRules,
+    val today: LocalDate,
+    val start: LocalDate?,
+    val end: LocalDate?,
+    val slot: RangeSlot
+) {
+    val canConfirm = start != null && (!rules.range || end != null)
+
+    fun choosingEnd(date: LocalDate) = slot == RangeSlot.END && start != null && date >= start
+
+    fun enabled(date: LocalDate) =
+        if (start != null && choosingEnd(date)) rules.canEnd(start, date) else rules.canStart(date)
 }
 
 @Composable
 private fun CalendarSheet(
+    label: String,
     rules: DateRules,
     today: LocalDate,
     initialDate: LocalDate?,
@@ -382,76 +405,61 @@ private fun CalendarSheet(
     val locale = LocalConfiguration.current.locales[0]
     var start by rememberSaveable { mutableStateOf(initialDate) }
     var end by rememberSaveable { mutableStateOf(initialEndDate) }
-    val startDate = start?.takeIf(rules::canStart)
-    val endDate = end?.takeIf { startDate != null && rules.canEnd(startDate, it) }
-    var activeSlot by rememberSaveable {
-        mutableStateOf(
-            if (rules.range && startDate != null && endDate == null) RangeSlot.END else RangeSlot.START
-        )
+    val startDate = remember(start, rules) { start?.takeIf(rules::canStart) }
+    val endDate = remember(startDate, end, rules) {
+        end?.takeIf { startDate != null && rules.canEnd(startDate, it) }
     }
-    val currentSlot = if (rules.range && startDate != null) activeSlot else RangeSlot.START
+    var activeSlot by rememberSaveable {
+        val needsEnd = rules.range && startDate != null && endDate == null
+        mutableStateOf(if (needsEnd) RangeSlot.END else RangeSlot.START)
+    }
+    val selection = remember(startDate, endDate, activeSlot) {
+        val slot = if (rules.range && startDate != null) activeSlot else RangeSlot.START
+        CalendarSelection(rules, today, startDate, endDate, slot)
+    }
     var month by rememberSaveable {
         mutableStateOf(YearMonth.from(startDate ?: today.coerceIn(rules.min, rules.max)))
     }
     var page by rememberSaveable { mutableStateOf(CalendarPage.DAYS) }
     var firstYear by rememberSaveable { mutableIntStateOf(rules.firstYearOfPage(month.year)) }
-    val canConfirm = startDate != null && (!rules.range || endDate != null)
     val optionsScroll = rememberScrollState()
 
-    val minEpoch = rules.minMonth.toEpochMonth()
-    val maxEpoch = rules.maxMonth.toEpochMonth()
-    val totalMonths = maxEpoch - minEpoch + 1L
-    var windowAnchorEpoch by rememberSaveable { mutableLongStateOf(month.toEpochMonth()) }
-    val windowStartEpoch = if (totalMonths <= MAX_WINDOW_MONTHS) {
-        minEpoch
-    } else {
-        (windowAnchorEpoch - WINDOW_RADIUS_MONTHS)
-            .coerceIn(minEpoch, maxEpoch - (MAX_WINDOW_MONTHS - 1L))
-    }
-    val windowEndEpoch = if (totalMonths <= MAX_WINDOW_MONTHS) {
-        maxEpoch
-    } else {
-        windowStartEpoch + (MAX_WINDOW_MONTHS - 1L)
-    }
-    val windowCount = (windowEndEpoch - windowStartEpoch + 1L).toInt()
+    var windowAnchor by rememberSaveable { mutableLongStateOf(month.toEpochMonth()) }
+    val windowStart = rules.windowStart(windowAnchor)
     var scrollRequest by remember { mutableStateOf<MonthScrollRequest?>(null) }
-    var scrollRequestId by remember { mutableIntStateOf(0) }
 
     fun navigateToMonth(target: YearMonth, animate: Boolean) {
         val clamped = target.coerceIn(rules.minMonth, rules.maxMonth)
-        val targetEpoch = clamped.toEpochMonth()
+        val epoch = clamped.toEpochMonth()
         month = clamped
-        if (targetEpoch !in windowStartEpoch..windowEndEpoch) {
-            windowAnchorEpoch = targetEpoch
-            scrollRequest = null
-        } else if (animate && page == CalendarPage.DAYS) {
-            scrollRequestId += 1
-            scrollRequest = MonthScrollRequest(scrollRequestId, clamped)
-        } else {
-            scrollRequest = null
+        scrollRequest = when {
+            epoch !in windowStart until windowStart + rules.windowCount -> {
+                windowAnchor = epoch
+                null
+            }
+            animate && page == CalendarPage.DAYS -> MonthScrollRequest(clamped)
+            else -> null
         }
     }
 
+    val topShape = RoundedCornerShape(topStart = AppSpacing.p20, topEnd = AppSpacing.p20)
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .clip(topShape)
             .background(Palette.primary)
             .statusBarsPadding()
     ) {
         CalendarHeader(
-            range = rules.range,
-            start = startDate,
-            end = endDate,
-            activeSlot = currentSlot,
+            label = label,
+            selection = selection,
             locale = locale,
             dragModifier = headerDragModifier,
             onSlotClick = { slot ->
-                if (slot == RangeSlot.START) {
-                    activeSlot = RangeSlot.START
-                    if (startDate != null) navigateToMonth(YearMonth.from(startDate), animate = true)
-                } else if (startDate != null) {
-                    activeSlot = RangeSlot.END
-                    navigateToMonth(YearMonth.from(endDate ?: startDate), animate = true)
+                if (slot == RangeSlot.START || startDate != null) {
+                    activeSlot = slot
+                    val target = if (slot == RangeSlot.START) startDate else endDate ?: startDate
+                    target?.let { navigateToMonth(YearMonth.from(it), animate = true) }
                 }
                 page = CalendarPage.DAYS
             },
@@ -459,16 +467,12 @@ private fun CalendarSheet(
         )
 
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = AppSpacing.p20, topEnd = AppSpacing.p20))
+            modifier = Modifier.weight(1f).fillMaxWidth()
+                .clip(topShape)
                 .background(Palette.white)
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
+                modifier = Modifier.weight(1f).fillMaxWidth()
                     .padding(start = AppSpacing.p16, end = AppSpacing.p16, top = AppSpacing.p12)
             ) {
                 CalendarNavigation(
@@ -487,47 +491,25 @@ private fun CalendarSheet(
                             CalendarPage.DAYS -> navigateToMonth(month.plusMonths(step.toLong()), animate = true)
                             CalendarPage.MONTHS -> month = month.plusYears(step.toLong())
                                 .coerceIn(rules.minMonth, rules.maxMonth)
-                            CalendarPage.YEARS -> firstYear = (firstYear.toLong() + step.toLong() * 12L)
-                                .coerceIn(Year.MIN_VALUE.toLong(), (Year.MAX_VALUE - 11).toLong())
-                                .toInt()
+                            CalendarPage.YEARS -> firstYear = (firstYear + step * 12)
+                                .coerceIn(Year.MIN_VALUE, Year.MAX_VALUE - 11)
                         }
                     }
                 )
-
-                Spacer(modifier = Modifier.height(AppSpacing.p8))
-
                 if (page == CalendarPage.DAYS) {
-                    CalendarWeekdayHeader(locale = locale)
+                    CalendarWeekdayHeader(locale)
                     CalendarDaysList(
                         selectedMonth = month,
-                        windowStartEpoch = windowStartEpoch,
-                        windowCount = windowCount,
+                        windowStart = windowStart,
                         scrollRequest = scrollRequest,
-                        today = today,
-                        start = startDate,
-                        end = endDate,
-                        excluded = rules.excluded,
-                        range = rules.range,
+                        selection = selection,
                         locale = locale,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
                         onVisibleMonthChange = { visible -> month = visible },
-                        enabled = { date ->
-                            if (rules.range && currentSlot == RangeSlot.END && startDate != null) {
-                                if (date >= startDate) rules.canEnd(startDate, date) else rules.canStart(date)
-                            } else rules.canStart(date)
-                        },
                         onSelect = { date ->
-                            if (rules.range && currentSlot == RangeSlot.END && startDate != null) {
-                                if (date >= startDate) {
-                                    end = date
-                                    activeSlot = RangeSlot.START
-                                } else {
-                                    start = date
-                                    end = null
-                                    activeSlot = RangeSlot.END
-                                }
+                            if (selection.choosingEnd(date)) {
+                                end = date
+                                activeSlot = RangeSlot.START
                             } else {
                                 start = date
                                 end = null
@@ -537,9 +519,7 @@ private fun CalendarSheet(
                     )
                 } else {
                     Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
+                        modifier = Modifier.weight(1f).fillMaxWidth()
                             .then(if (isPreview) Modifier else Modifier.verticalScroll(optionsScroll))
                             .padding(bottom = AppSpacing.p12)
                     ) {
@@ -558,15 +538,11 @@ private fun CalendarSheet(
                     }
                 }
             }
-
-            TicketPerforationDivider()
-
+            TicketPerforationDivider(modifier = Modifier.padding(horizontal = AppSpacing.p16))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Palette.white)
+                modifier = Modifier.fillMaxWidth().background(Palette.white)
                     .navigationBarsPadding()
-                    .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p12),
+                    .padding(start = AppSpacing.p16, end = AppSpacing.p16, bottom = AppSpacing.p12, top = AppSpacing.p4),
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -584,7 +560,7 @@ private fun CalendarSheet(
                 AppButton(
                     label = stringResource(R.string.date_selector_apply),
                     modifier = Modifier.weight(1f),
-                    enabled = canConfirm && page == CalendarPage.DAYS,
+                    enabled = selection.canConfirm && page == CalendarPage.DAYS,
                     onClick = { startDate?.let { onConfirm(it, endDate) } }
                 )
             }
@@ -594,10 +570,8 @@ private fun CalendarSheet(
 
 @Composable
 private fun CalendarHeader(
-    range: Boolean,
-    start: LocalDate?,
-    end: LocalDate?,
-    activeSlot: RangeSlot,
+    label: String,
+    selection: CalendarSelection,
     locale: Locale,
     dragModifier: Modifier,
     onSlotClick: (RangeSlot) -> Unit,
@@ -606,40 +580,22 @@ private fun CalendarHeader(
     val startLabel = stringResource(R.string.date_selector_start)
     val endLabel = stringResource(R.string.date_selector_end)
     val dateLabel = stringResource(R.string.date_selector_date)
-    val headerTitle = if (range) "$startLabel – $endLabel" else dateLabel
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = Modifier.fillMaxWidth()
             .then(dragModifier)
             .padding(start = AppSpacing.p16, end = AppSpacing.p16, top = AppSpacing.p8, bottom = AppSpacing.p16)
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = AppSpacing.p8),
-            contentAlignment = Alignment.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .width(AppDimensions.ic40)
-                    .height(AppSpacing.p4)
-                    .clip(CircleShape)
-                    .background(Palette.lightGray)
-            )
-        }
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = headerTitle.uppercase(locale),
+                text = label,
                 color = Palette.white,
-                fontSize = AppTextSizes.t12,
+                fontSize = AppTextSizes.t18,
                 fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -648,70 +604,61 @@ private fun CalendarHeader(
             SheetIconButton(
                 icon = R.drawable.ic_close,
                 contentDescription = stringResource(R.string.date_selector_close),
-                pressedColor = Palette.lightGray,
-                contentColor = Palette.white,
-                disabledContentColor = Palette.gray,
-                pressedContentColor = Palette.primary,
+                iconSize = AppDimensions.ic30,
                 onClick = onDismiss
             )
         }
 
         Spacer(modifier = Modifier.height(AppSpacing.p8))
 
-        if (range) {
+        if (selection.rules.range) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = Modifier.fillMaxWidth()
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
             ) {
-                RangeTicketCard(
-                    label = startLabel,
-                    date = start,
-                    active = activeSlot == RangeSlot.START,
-                    enabled = true,
-                    locale = locale,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSlotClick(RangeSlot.START) }
-                )
-
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(Palette.white),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = null,
-                        tint = Palette.primary,
-                        modifier = Modifier
-                            .size(AppDimensions.ic18)
-                            .rotate(180f)
+                RangeSlot.entries.forEach { slot ->
+                    val first = slot == RangeSlot.START
+                    if (!first) {
+                        Box(
+                            modifier = Modifier.size(28.dp).background(Palette.white, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = null,
+                                tint = Palette.primary,
+                                modifier = Modifier.size(AppDimensions.ic18).rotate(180f)
+                            )
+                        }
+                    }
+                    RangeTicketCard(
+                        label = if (first) startLabel else endLabel,
+                        date = if (first) selection.start else selection.end,
+                        active = selection.slot == slot,
+                        enabled = first || selection.start != null,
+                        locale = locale,
+                        modifier = Modifier.weight(1f),
+                        onClick = { onSlotClick(slot) }
                     )
                 }
-
-                RangeTicketCard(
-                    label = endLabel,
-                    date = end,
-                    active = activeSlot == RangeSlot.END,
-                    enabled = start != null,
-                    locale = locale,
-                    modifier = Modifier.weight(1f),
-                    onClick = { onSlotClick(RangeSlot.END) }
-                )
             }
         } else {
             SingleDateTicketCard(
                 label = dateLabel,
-                date = start,
+                date = selection.start,
                 locale = locale,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }
     }
+}
+
+@Composable
+private fun LocalDate?.ticketText(pattern: String, locale: Locale): String? {
+    val formatter = remember(pattern, locale) { DateTimeFormatter.ofPattern(pattern, locale) }
+    return remember(this, formatter) { this?.format(formatter)?.removeSuffix(".") }
 }
 
 @Composable
@@ -724,8 +671,8 @@ private fun RangeTicketCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val dayMonthFormatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM", locale) }
-    val weekdayFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
+    val formatted = date.ticketText("d MMM", locale)
+    val weekday = date.ticketText("EEE", locale)?.uppercase(locale)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val container = when {
@@ -735,17 +682,9 @@ private fun RangeTicketCard(
     }
 
     Column(
-        modifier = modifier
-            .heightIn(min = 68.dp)
-            .clip(AppShapes.b10)
+        modifier = modifier.heightIn(min = 68.dp).clip(AppShapes.b10)
             .background(container)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick
-            )
+            .calendarClick(interaction, enabled, onClick = onClick)
             .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
@@ -758,87 +697,53 @@ private fun RangeTicketCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
             ) {
-                if (active) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(Palette.primary)
-                    )
-                }
-                Text(
+                SheetText(
                     text = label.uppercase(locale),
-                    fontSize = AppTextSizes.t12,
-                    fontWeight = FontWeight.Bold,
-                    color = if (active) Palette.primary else Palette.lightBlack,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    weight = FontWeight.Bold,
+                    color = if (active) Palette.primary else Palette.lightBlack
                 )
             }
-            if (date != null) {
-                Text(
-                    text = date.year.toString(),
-                    fontSize = AppTextSizes.t12,
-                    fontWeight = FontWeight.Medium,
-                    color = Palette.lightBlack,
-                    maxLines = 1
-                )
-            }
+            if (date != null) SheetText(date.year.toString(), overflow = TextOverflow.Clip)
         }
 
-        if (date != null) {
-            val formatted = date.format(dayMonthFormatter).removeSuffix(".")
-            val weekday = date.format(weekdayFormatter).removeSuffix(".").uppercase(locale)
-            Text(
-                text = formatted,
-                fontSize = AppTextSizes.t20,
-                fontWeight = FontWeight.Bold,
-                color = Palette.black,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = weekday,
-                fontSize = AppTextSizes.t12,
-                fontWeight = FontWeight.Medium,
-                color = Palette.lightBlack,
-                maxLines = 1
-            )
+        if (formatted != null && weekday != null) {
+            SheetText(formatted, AppTextSizes.t20, FontWeight.Bold, Palette.black)
+            SheetText(weekday, overflow = TextOverflow.Clip)
         } else {
-            Text(
-                text = stringResource(R.string.date_selector_pick),
-                fontSize = AppTextSizes.t14,
-                fontWeight = FontWeight.Medium,
-                color = Palette.lightBlack,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            SheetText(stringResource(R.string.date_selector_pick), AppTextSizes.t14)
         }
     }
 }
 
 @Composable
-private fun SingleDateTicketCard(
-    label: String,
-    date: LocalDate?,
-    locale: Locale,
-    modifier: Modifier = Modifier
+private fun SheetText(
+    text: String,
+    size: TextUnit = AppTextSizes.t12,
+    weight: FontWeight = FontWeight.Medium,
+    color: Color = Palette.lightBlack,
+    modifier: Modifier = Modifier,
+    overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
-    val formatter = remember(locale) { DateTimeFormatter.ofPattern("d MMM uuuu", locale) }
-    val weekdayFormatter = remember(locale) { DateTimeFormatter.ofPattern("EEE", locale) }
+    Text(
+        text = text,
+        modifier = modifier,
+        fontSize = size,
+        fontWeight = weight,
+        color = color,
+        maxLines = 1,
+        overflow = overflow
+    )
+}
+
+@Composable
+private fun SingleDateTicketCard(label: String, date: LocalDate?, locale: Locale, modifier: Modifier) {
+    val formatted = date.ticketText("d MMM uuuu", locale)
+    val weekday = date.ticketText("EEE", locale)?.uppercase(locale)
 
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(AppShapes.b10)
+        modifier = modifier.fillMaxWidth().clip(AppShapes.b10)
             .background(Palette.white)
             .clipToBounds()
-            .drawBehind {
-                val notchRadius = AppSpacing.p8.toPx()
-                val cy = size.height / 2f
-                drawCircle(color = Palette.primary, radius = notchRadius, center = Offset(0f, cy))
-                drawCircle(color = Palette.primary, radius = notchRadius, center = Offset(size.width, cy))
-            }
             .padding(horizontal = AppSpacing.p20, vertical = AppSpacing.p12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -854,31 +759,22 @@ private fun SingleDateTicketCard(
                 color = Palette.primary,
                 letterSpacing = 0.8.sp
             )
-            Text(
-                text = date?.format(formatter)?.removeSuffix(".") ?: stringResource(R.string.date_selector_pick),
-                fontSize = AppTextSizes.t20,
-                fontWeight = if (date == null) FontWeight.Medium else FontWeight.Bold,
-                color = if (date == null) Palette.lightBlack else Palette.black,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+            SheetText(
+                text = formatted ?: stringResource(R.string.date_selector_pick),
+                size = AppTextSizes.t20,
+                weight = if (date == null) FontWeight.Medium else FontWeight.Bold,
+                color = if (date == null) Palette.lightBlack else Palette.black
             )
         }
-        if (date != null) {
+        if (weekday != null) {
             Spacer(modifier = Modifier.width(AppSpacing.p8))
-            Box(
-                modifier = Modifier
-                    .clip(AppShapes.b10)
-                    .background(Palette.lightGray)
+            SheetText(
+                text = weekday,
+                weight = FontWeight.Bold,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.clip(AppShapes.b10).background(Palette.lightGray)
                     .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p8)
-            ) {
-                Text(
-                    text = date.format(weekdayFormatter).removeSuffix(".").uppercase(locale),
-                    fontSize = AppTextSizes.t12,
-                    fontWeight = FontWeight.Bold,
-                    color = Palette.lightBlack,
-                    maxLines = 1
-                )
-            }
+            )
         }
     }
 }
@@ -903,17 +799,7 @@ private fun CalendarNavigation(
     val next = when (page) {
         CalendarPage.DAYS -> month < rules.maxMonth
         CalendarPage.MONTHS -> month.year < maxYear
-        CalendarPage.YEARS -> firstYear.toLong() + 11L < maxYear.toLong()
-    }
-    val backLabel = when (page) {
-        CalendarPage.DAYS -> R.string.date_selector_previous_month
-        CalendarPage.MONTHS -> R.string.date_selector_previous_year
-        CalendarPage.YEARS -> R.string.date_selector_previous_years
-    }
-    val nextLabel = when (page) {
-        CalendarPage.DAYS -> R.string.date_selector_next_month
-        CalendarPage.MONTHS -> R.string.date_selector_next_year
-        CalendarPage.YEARS -> R.string.date_selector_next_years
+        CalendarPage.YEARS -> firstYear + 11 < maxYear
     }
 
     Row(
@@ -923,11 +809,8 @@ private fun CalendarNavigation(
     ) {
         SheetIconButton(
             icon = R.drawable.ic_arrow_back,
-            contentDescription = stringResource(backLabel),
+            contentDescription = stringResource(page.previousLabel),
             enabled = previous,
-            pressedColor = Palette.lightGray,
-            contentColor = Palette.black,
-            disabledContentColor = Palette.silverGray,
             onClick = { onMove(-1) }
         )
 
@@ -937,8 +820,8 @@ private fun CalendarNavigation(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (page == CalendarPage.YEARS) {
-                val rangeStart = maxOf(firstYear.toLong(), minYear.toLong()).toString()
-                val rangeEnd = minOf(firstYear.toLong() + 11L, maxYear.toLong()).toString()
+                val rangeStart = maxOf(firstYear, minYear).toString()
+                val rangeEnd = minOf(firstYear + 11, maxYear).toString()
                 CalendarMenuPill(
                     text = stringResource(R.string.date_selector_years, rangeStart, rangeEnd),
                     description = stringResource(R.string.date_selector_days),
@@ -946,8 +829,7 @@ private fun CalendarNavigation(
                     onClick = { onPageChange(CalendarPage.DAYS) }
                 )
             } else {
-                val monthName = month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-                    .replaceFirstChar { it.titlecase(locale) }
+                val monthName = remember(month, locale) { month.displayName(locale) }
                 val monthsOpen = page == CalendarPage.MONTHS
                 CalendarMenuPill(
                     text = monthName,
@@ -956,23 +838,20 @@ private fun CalendarNavigation(
                     ),
                     expanded = monthsOpen,
                     modifier = Modifier.weight(1f, fill = false),
-                    onClick = {
-                        onPageChange(if (monthsOpen) CalendarPage.DAYS else CalendarPage.MONTHS)
-                    }
+                    onClick = { onPageChange(if (monthsOpen) CalendarPage.DAYS else CalendarPage.MONTHS) }
                 )
                 if (minYear == maxYear) {
                     Box(
-                        modifier = Modifier
-                            .heightIn(min = AppDimensions.s48)
+                        modifier = Modifier.heightIn(min = AppDimensions.s48)
                             .padding(horizontal = AppSpacing.p12),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        SheetText(
                             text = month.year.toString(),
+                            size = AppTextSizes.t16,
+                            weight = FontWeight.SemiBold,
                             color = Palette.black,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = AppTextSizes.t16,
-                            maxLines = 1
+                            overflow = TextOverflow.Clip
                         )
                     }
                 } else {
@@ -988,11 +867,8 @@ private fun CalendarNavigation(
 
         SheetIconButton(
             icon = R.drawable.ic_arrow_back,
-            contentDescription = stringResource(nextLabel),
+            contentDescription = stringResource(page.nextLabel),
             enabled = next,
-            pressedColor = Palette.lightGray,
-            contentColor = Palette.black,
-            disabledContentColor = Palette.silverGray,
             iconRotation = 180f,
             onClick = { onMove(1) }
         )
@@ -1011,17 +887,9 @@ private fun CalendarMenuPill(
     val pressed by interaction.collectIsPressedAsState()
 
     Row(
-        modifier = modifier
-            .heightIn(min = AppDimensions.s48)
-            .clip(AppShapes.b10)
+        modifier = modifier.heightIn(min = AppDimensions.s48).clip(AppShapes.b10)
             .then(if (pressed) Modifier.background(Palette.lightGray) else Modifier)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                role = Role.Button,
-                onClickLabel = description,
-                onClick = onClick
-            )
+            .calendarClick(interaction, label = description, onClick = onClick)
             .padding(horizontal = AppSpacing.p12),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
@@ -1040,9 +908,7 @@ private fun CalendarMenuPill(
             painter = painterResource(R.drawable.ic_drop_down),
             contentDescription = null,
             tint = Palette.primary,
-            modifier = Modifier
-                .size(AppDimensions.ic18)
-                .rotate(if (expanded) 180f else 0f)
+            modifier = Modifier.size(AppDimensions.ic18).rotate(if (expanded) 180f else 0f)
         )
     }
 }
@@ -1057,7 +923,14 @@ private fun CalendarOptions(
     locale: Locale,
     onSelect: (YearMonth) -> Unit
 ) {
-    val currentMonth = YearMonth.from(today)
+    val currentMonth = remember(today) { YearMonth.from(today) }
+    val labels = remember(years, firstYear, locale) {
+        if (years) List(12) { (firstYear + it).toString() }
+        else Month.entries.map {
+            it.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+                .removeSuffix(".").replaceFirstChar { c -> c.titlecase(locale) }
+        }
+    }
 
     Column(
         modifier = Modifier.padding(vertical = AppSpacing.p8),
@@ -1070,72 +943,20 @@ private fun CalendarOptions(
             ) {
                 repeat(3) { column ->
                     val index = row * 3 + column
-                    val yearLong = firstYear.toLong() + index.toLong()
-                    if (years && yearLong !in Year.MIN_VALUE.toLong()..Year.MAX_VALUE.toLong()) {
-                        Spacer(modifier = Modifier.weight(1f))
-                    } else {
-                        val option = if (years) {
-                            if (yearLong in rules.minMonth.year.toLong()..rules.maxMonth.year.toLong()) {
-                                month.withYear(yearLong.toInt()).coerceIn(rules.minMonth, rules.maxMonth)
-                            } else null
-                        } else month.withMonth(index + 1)
-
-                        val enabled = option != null && option in rules.minMonth..rules.maxMonth
-                        val selected = option != null && option == month
-                        val isCurrent = if (years) yearLong.toInt() == today.year else option == currentMonth
-                        val label = if (years) yearLong.toString() else {
-                            Month.of(index + 1).getDisplayName(TextStyle.SHORT_STANDALONE, locale)
-                                .removeSuffix(".")
-                                .replaceFirstChar { it.titlecase(locale) }
-                        }
-                        val interaction = remember { MutableInteractionSource() }
-                        val pressed by interaction.collectIsPressedAsState()
-                        val backgroundColor = when {
-                            selected -> Palette.primary
-                            !enabled -> Palette.lightGray
-                            pressed -> Palette.lightGray
-                            else -> Palette.white
-                        }
-                        val borderModifier = when {
-                            selected -> Modifier
-                            isCurrent && enabled -> Modifier.border(1.5.dp, Palette.primary, AppShapes.b10)
-                            enabled -> Modifier.border(AppDimensions.bw1, Palette.silverGray, AppShapes.b10)
-                            else -> Modifier
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .heightIn(min = AppDimensions.s56)
-                                .clip(AppShapes.b10)
-                                .background(backgroundColor)
-                                .then(borderModifier)
-                                .selectable(
-                                    selected = selected,
-                                    interactionSource = interaction,
-                                    indication = null,
-                                    enabled = enabled,
-                                    role = Role.Button,
-                                    onClick = { if (option != null) onSelect(option) }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = AppTextSizes.t16,
-                                textAlign = TextAlign.Center,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = if (selected || isCurrent) FontWeight.Bold else FontWeight.Medium,
-                                color = when {
-                                    selected -> Palette.white
-                                    !enabled -> Palette.gray
-                                    isCurrent -> Palette.primary
-                                    else -> Palette.black
-                                }
-                            )
-                        }
+                    val year = firstYear + index
+                    val option = when {
+                        !years -> month.withMonth(index + 1)
+                        year !in rules.minMonth.year..rules.maxMonth.year -> null
+                        else -> month.withYear(year).coerceIn(rules.minMonth, rules.maxMonth)
                     }
+                    CalendarOption(
+                        label = labels[index],
+                        selected = option == month,
+                        enabled = option != null && option >= rules.minMonth && option <= rules.maxMonth,
+                        isCurrent = if (years) year == today.year else option == currentMonth,
+                        modifier = Modifier.weight(1f),
+                        onClick = { if (option != null) onSelect(option) }
+                    )
                 }
             }
         }
@@ -1143,32 +964,69 @@ private fun CalendarOptions(
 }
 
 @Composable
-private fun CalendarWeekdayHeader(locale: Locale) {
-    val weekdays = remember(locale) {
-        List(7) { index ->
-            DayOfWeek.MONDAY.plus(index.toLong())
-                .getDisplayName(TextStyle.SHORT, locale)
-                .removeSuffix(".")
-                .uppercase(locale)
-        }
+private fun CalendarOption(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    isCurrent: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val background = when {
+        selected -> Palette.primary
+        !enabled || pressed -> Palette.lightGray
+        else -> Palette.white
+    }
+    val border = when {
+        selected || !enabled -> Modifier
+        isCurrent -> Modifier.border(1.5.dp, Palette.primary, AppShapes.b10)
+        else -> Modifier.border(AppDimensions.bw1, Palette.silverGray, AppShapes.b10)
     }
 
+    Box(
+        modifier = modifier.heightIn(min = AppDimensions.s56).clip(AppShapes.b10)
+            .background(background)
+            .then(border)
+            .calendarSelectable(interaction, selected, enabled, onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            fontSize = AppTextSizes.t16,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            fontWeight = if (selected || isCurrent) FontWeight.Bold else FontWeight.Medium,
+            color = when {
+                selected -> Palette.white
+                !enabled -> Palette.gray
+                isCurrent -> Palette.primary
+                else -> Palette.black
+            }
+        )
+    }
+}
+
+@Composable
+private fun CalendarWeekdayHeader(locale: Locale) {
+    val weekdays = remember(locale) {
+        DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, locale).removeSuffix(".").uppercase(locale) }
+    }
+    TicketPerforationDivider()
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.b10)
-            .background(Palette.lightGray)
+        modifier = Modifier.fillMaxWidth().clip(AppShapes.b10)
+            .background(Palette.transparent)
             .padding(vertical = AppSpacing.p8)
     ) {
         weekdays.forEach { label ->
             Text(
                 text = label,
-                modifier = Modifier
-                    .weight(1f)
-                    .clearAndSetSemantics { },
+                modifier = Modifier.weight(1f).clearAndSetSemantics { },
                 textAlign = TextAlign.Center,
                 color = Palette.lightBlack,
-                fontSize = AppTextSizes.t12,
+                fontSize = AppTextSizes.t14,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
@@ -1179,42 +1037,36 @@ private fun CalendarWeekdayHeader(locale: Locale) {
 @Composable
 private fun CalendarDaysList(
     selectedMonth: YearMonth,
-    windowStartEpoch: Long,
-    windowCount: Int,
+    windowStart: Long,
     scrollRequest: MonthScrollRequest?,
-    today: LocalDate,
-    start: LocalDate?,
-    end: LocalDate?,
-    excluded: LocalDate?,
-    range: Boolean,
+    selection: CalendarSelection,
     locale: Locale,
     modifier: Modifier = Modifier,
     onVisibleMonthChange: (YearMonth) -> Unit,
-    enabled: (LocalDate) -> Boolean,
     onSelect: (LocalDate) -> Unit
 ) {
-    val formatter = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     val todayLabel = stringResource(R.string.date_selector_today)
     val startLabel = stringResource(R.string.date_selector_start)
     val endLabel = stringResource(R.string.date_selector_end)
+    val labels = remember(locale, todayLabel, startLabel, endLabel) {
+        DayLabels(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale), todayLabel, startLabel, endLabel)
+    }
     val currentOnVisibleMonthChange by rememberUpdatedState(onVisibleMonthChange)
+    val currentOnSelect by rememberUpdatedState(onSelect)
+    val selectDate: (LocalDate) -> Unit = remember { { date -> currentOnSelect(date) } }
+    val windowCount = selection.rules.windowCount
 
-    key(windowStartEpoch) {
-        val initialIndex = (selectedMonth.toEpochMonth() - windowStartEpoch)
-            .coerceIn(0L, (windowCount - 1).toLong())
-            .toInt()
-        val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
-        var isProgrammaticScroll by remember { mutableStateOf(false) }
-        var activeScrollId by remember { mutableIntStateOf(0) }
+    key(windowStart) {
+        fun indexOf(month: YearMonth) = (month.toEpochMonth() - windowStart).coerceIn(0L, windowCount - 1L).toInt()
+
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = indexOf(selectedMonth))
+        var activeScroll by remember { mutableStateOf<MonthScrollRequest?>(null) }
 
         LaunchedEffect(scrollRequest) {
             val request = scrollRequest ?: return@LaunchedEffect
-            val targetIndex = (request.month.toEpochMonth() - windowStartEpoch)
-                .coerceIn(0L, (windowCount - 1).toLong())
-                .toInt()
+            val targetIndex = indexOf(request.month)
             val currentIndex = listState.firstVisibleItemIndex
-            val token = ++activeScrollId
-            isProgrammaticScroll = true
+            activeScroll = request
             try {
                 if (abs(targetIndex - currentIndex) > 18) {
                     listState.scrollToItem(targetIndex)
@@ -1222,26 +1074,24 @@ private fun CalendarDaysList(
                     listState.animateScrollToItem(targetIndex)
                 }
             } finally {
-                if (activeScrollId == token) isProgrammaticScroll = false
+                if (activeScroll === request) activeScroll = null
             }
         }
 
-        LaunchedEffect(listState, windowStartEpoch) {
+        LaunchedEffect(listState, windowStart) {
             var allowSync = false
             snapshotFlow {
-                val scrolling = listState.isScrollInProgress
-                val visible = findMostVisibleMonth(listState.layoutInfo, windowStartEpoch)
-                Triple(scrolling, isProgrammaticScroll, visible)
-            }
-                .distinctUntilChanged()
-                .collect { (scrolling, programmatic, visible) ->
-                    if (programmatic) {
-                        allowSync = false
-                        return@collect
-                    }
-                    if (scrolling) allowSync = true
-                    if (allowSync && visible != null) currentOnVisibleMonthChange(visible)
+                if (activeScroll != null) null
+                else listState.isScrollInProgress to listState.layoutInfo.mostVisibleIndex()
+            }.collect { position ->
+                if (position == null) {
+                    allowSync = false
+                    return@collect
                 }
+                val [scrolling, index] = position
+                if (scrolling) allowSync = true
+                if (allowSync && index != null) currentOnVisibleMonthChange(epochMonthToYearMonth(windowStart + index))
+            }
         }
 
         LazyColumn(
@@ -1250,57 +1100,83 @@ private fun CalendarDaysList(
             contentPadding = PaddingValues(top = AppSpacing.p4, bottom = AppSpacing.p12),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
         ) {
-            items(
-                count = windowCount,
-                key = { index -> windowStartEpoch + index }
-            ) { index ->
-                val itemMonth = epochMonthToYearMonth(windowStartEpoch + index)
+            items(count = windowCount, key = { windowStart + it }) { index ->
+                val itemMonth = remember(windowStart, index) { epochMonthToYearMonth(windowStart + index) }
                 val isSelectedMonth = itemMonth == selectedMonth
-                val monthTitle = remember(itemMonth, locale) {
-                    val name = itemMonth.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
-                        .replaceFirstChar { it.titlecase(locale) }
-                    "$name ${itemMonth.year}"
-                }
+                val monthTitle = remember(itemMonth, locale) { "${itemMonth.displayName(locale)} ${itemMonth.year}" }
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth()
                             .padding(top = AppSpacing.p12, bottom = AppSpacing.p4)
                             .semantics { heading() },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
-                        if (isSelectedMonth) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(Palette.primary)
-                            )
-                        }
-                        Text(
+                        SheetText(
                             text = monthTitle,
-                            fontSize = AppTextSizes.t14,
-                            fontWeight = if (isSelectedMonth) FontWeight.Bold else FontWeight.SemiBold,
-                            color = if (isSelectedMonth) Palette.primary else Palette.lightBlack,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            size = AppTextSizes.t14,
+                            weight = if (isSelectedMonth) FontWeight.Bold else FontWeight.SemiBold,
+                            color = if (isSelectedMonth) Palette.primary else Palette.lightBlack
                         )
                     }
+                    CalendarMonthGrid(itemMonth, selection, labels, selectDate)
+                }
+            }
+        }
+    }
+}
 
-                    CalendarMonthGrid(
-                        month = itemMonth,
-                        today = today,
-                        start = start,
-                        end = end,
-                        excluded = excluded,
-                        range = range,
-                        formatter = formatter,
-                        todayLabel = todayLabel,
-                        startLabel = startLabel,
-                        endLabel = endLabel,
-                        enabled = enabled,
+@Immutable
+private data class DayLabels(
+    val formatter: DateTimeFormatter,
+    val today: String,
+    val start: String,
+    val end: String
+)
+
+@Composable
+private fun CalendarMonthGrid(
+    month: YearMonth,
+    selection: CalendarSelection,
+    labels: DayLabels,
+    onSelect: (LocalDate) -> Unit
+) {
+    val dates = remember(month) { List(month.lengthOfMonth()) { month.atDay(it + 1) } }
+    val start = selection.start
+    val end = selection.end
+    val offset = dates.first().dayOfWeek.value - DayOfWeek.MONDAY.value
+    val rows = (offset + dates.size + 6) / 7
+
+    repeat(rows) { row ->
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = AppDimensions.s48),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val cell = Modifier.weight(1f).heightIn(min = AppDimensions.s48)
+            repeat(7) { column ->
+                val index = row * 7 + column - offset
+                val date = dates.getOrNull(index)
+                if (date == null) {
+                    Spacer(modifier = cell)
+                } else {
+                    val inRange = start != null && end != null && date >= start && date <= end
+                    val band = if (inRange && start != end) rangeBand(
+                        previous = date != start && column > 0 && index > 0,
+                        next = date != end && column < 6 && index < dates.lastIndex,
+                        edge = date == start || date == end
+                    ) else Modifier
+                    CalendarDay(
+                        date = date,
+                        labels = labels,
+                        isToday = date == selection.today,
+                        isExcluded = date == selection.rules.excluded,
+                        isStart = date == start,
+                        isEnd = date == end,
+                        inRange = inRange,
+                        range = selection.rules.range,
+                        isEnabled = selection.enabled(date),
+                        modifier = cell.then(band),
                         onSelect = onSelect
                     )
                 }
@@ -1310,300 +1186,246 @@ private fun CalendarDaysList(
 }
 
 @Composable
-private fun CalendarMonthGrid(
-    month: YearMonth,
-    today: LocalDate,
-    start: LocalDate?,
-    end: LocalDate?,
-    excluded: LocalDate?,
+private fun CalendarDay(
+    date: LocalDate,
+    labels: DayLabels,
+    isToday: Boolean,
+    isExcluded: Boolean,
+    isStart: Boolean,
+    isEnd: Boolean,
+    inRange: Boolean,
     range: Boolean,
-    formatter: DateTimeFormatter,
-    todayLabel: String,
-    startLabel: String,
-    endLabel: String,
-    enabled: (LocalDate) -> Boolean,
+    isEnabled: Boolean,
+    modifier: Modifier,
     onSelect: (LocalDate) -> Unit
 ) {
-    val offset = month.atDay(1).dayOfWeek.value - DayOfWeek.MONDAY.value
-    val days = month.lengthOfMonth()
-    val rows = (offset + days + 6) / 7
+    val interaction = remember { MutableInteractionSource() }
+    val pressed = interaction.collectIsPressedAsState().value && isEnabled
+    val isEdge = isStart || isEnd
+    val fullDate = remember(date, labels) { date.format(labels.formatter) }
+    val description = if (!isToday && !isEdge) fullDate else buildString {
+        append(fullDate)
+        if (isToday) append(", ").append(labels.today)
+        if (range && isStart) append(", ").append(labels.start)
+        if (isEnd) append(", ").append(labels.end)
+    }
 
-    repeat(rows) { row ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = AppDimensions.s48),
-            verticalAlignment = Alignment.CenterVertically
+    Box(
+        modifier = modifier
+            .calendarSelectable(interaction, isEdge || inRange, isEnabled) { onSelect(date) }
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center
+    ) {
+        val todayColor = if (inRange) Palette.white else Palette.primary
+        val circleModifier = when {
+            !isEnabled -> Modifier.background(Palette.lightGray, CircleShape)
+            range && isStart && isEnd -> Modifier
+                .border(1.5.dp, Palette.primary, CircleShape)
+                .padding(2.dp)
+                .background(Palette.primary, CircleShape)
+            isEdge -> Modifier.background(Palette.primary, CircleShape)
+            pressed -> Modifier.background(Palette.lightGray, CircleShape)
+            isToday -> Modifier.border(1.5.dp, todayColor, CircleShape)
+            else -> Modifier
+        }
+
+        Column(
+            modifier = Modifier.widthIn(max = AppDimensions.ic40).fillMaxWidth()
+                .aspectRatio(1f)
+                .then(circleModifier)
+                .then(if (isExcluded && !isEdge) excludedDay else Modifier),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            repeat(7) { column ->
-                val number = row * 7 + column - offset + 1
-                if (number !in 1..days) {
-                    Spacer(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = AppDimensions.s48)
-                    )
-                } else {
-                    val date = month.atDay(number)
-                    val isToday = date == today
-                    val isExcluded = date == excluded
-                    val isStart = date == start
-                    val isEnd = date == end
-                    val isEdge = isStart || isEnd
-                    val inRange = start != null && end != null && date in start..end
-                    val isSameDayRange = range && start != null && start == end && isStart
-                    val isEnabled = enabled(date)
-                    val interaction = remember { MutableInteractionSource() }
-                    val pressed by interaction.collectIsPressedAsState()
-                    val description = buildString {
-                        append(date.format(formatter))
-                        if (isToday) append(", ").append(todayLabel)
-                        if (range && isStart) append(", ").append(startLabel)
-                        if (isEnd) append(", ").append(endLabel)
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = AppDimensions.s48)
-                            .drawBehind {
-                                if (inRange && start != end) {
-                                    val rtl = layoutDirection == LayoutDirection.Rtl
-                                    val bandHeight = minOf(size.width, AppDimensions.ic40.toPx())
-                                    val top = (size.height - bandHeight) / 2f
-                                    val radius = bandHeight / 2f
-                                    val hasPrev = !isStart && column > 0 && number > 1
-                                    val hasNext = !isEnd && column < 6 && number < days
-                                    if (!hasPrev && !hasNext) {
-                                        if (!isEdge) {
-                                            drawCircle(
-                                                color = Palette.primary,
-                                                radius = radius,
-                                                center = Offset(size.width / 2f, size.height / 2f)
-                                            )
-                                        }
-                                    } else {
-                                        val extendsLeft = if (rtl) hasNext else hasPrev
-                                        val extendsRight = if (rtl) hasPrev else hasNext
-                                        val left = if (extendsLeft) 0f else (size.width - bandHeight) / 2f
-                                        val right = if (extendsRight) size.width else (size.width + bandHeight) / 2f
-                                        val leftRadius = if (extendsLeft) CornerRadius.Zero else CornerRadius(radius, radius)
-                                        val rightRadius = if (extendsRight) CornerRadius.Zero else CornerRadius(radius, radius)
-                                        val path = Path().apply {
-                                            addRoundRect(
-                                                RoundRect(
-                                                    left = left,
-                                                    top = top,
-                                                    right = right,
-                                                    bottom = top + bandHeight,
-                                                    topLeftCornerRadius = leftRadius,
-                                                    topRightCornerRadius = rightRadius,
-                                                    bottomRightCornerRadius = rightRadius,
-                                                    bottomLeftCornerRadius = leftRadius
-                                                )
-                                            )
-                                        }
-                                        drawPath(path = path, color = Palette.primary)
-                                    }
-                                }
-                            }
-                            .selectable(
-                                selected = isEdge || inRange,
-                                interactionSource = interaction,
-                                indication = null,
-                                enabled = isEnabled,
-                                role = Role.Button,
-                                onClick = { onSelect(date) }
-                            )
-                            .semantics { contentDescription = description },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val todayColor = if (inRange) Palette.white else Palette.primary
-                        val circleModifier = when {
-                            isSameDayRange -> Modifier
-                                .border(1.5.dp, Palette.primary, CircleShape)
-                                .padding(2.dp)
-                                .background(Palette.primary, CircleShape)
-                            isEdge -> Modifier.background(Palette.primary, CircleShape)
-                            pressed && isEnabled -> Modifier.background(Palette.lightGray, CircleShape)
-                            isToday && isEnabled -> Modifier.border(1.5.dp, todayColor, CircleShape)
-                            else -> Modifier
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .widthIn(max = AppDimensions.ic40)
-                                .fillMaxWidth()
-                                .aspectRatio(1f)
-                                .then(circleModifier)
-                                .drawBehind {
-                                    if (isExcluded && !isEdge) {
-                                        val inset = size.minDimension * 0.24f
-                                        drawLine(
-                                            color = Palette.silverGray,
-                                            start = Offset(inset, size.height - inset),
-                                            end = Offset(size.width - inset, inset),
-                                            strokeWidth = AppDimensions.bw1.toPx(),
-                                            cap = StrokeCap.Round
-                                        )
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = number.toString(),
-                                    modifier = Modifier.clearAndSetSemantics { },
-                                    fontWeight = when {
-                                        isEdge -> FontWeight.Bold
-                                        inRange || isToday -> FontWeight.SemiBold
-                                        else -> FontWeight.Normal
-                                    },
-                                    color = when {
-                                        isEdge -> Palette.white
-                                        pressed && isEnabled -> if (isToday) Palette.primary else Palette.black
-                                        !isEnabled -> if (inRange) Palette.silverGray else Palette.gray
-                                        inRange -> Palette.white
-                                        isToday -> Palette.primary
-                                        else -> Palette.black
-                                    },
-                                    fontSize = AppTextSizes.t14,
-                                    maxLines = 1
-                                )
-                                if (isToday && !isEdge && isEnabled) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(4.dp)
-                                            .clip(CircleShape)
-                                            .background(if (pressed) Palette.primary else todayColor)
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+            Text(
+                text = date.dayOfMonth.toString(),
+                modifier = Modifier.clearAndSetSemantics { },
+                fontWeight = when {
+                    isEdge -> FontWeight.Bold
+                    inRange || isToday -> FontWeight.SemiBold
+                    else -> FontWeight.Normal
+                },
+                color = when {
+                    !isEnabled -> Palette.darkGray
+                    isEdge -> Palette.white
+                    inRange && !pressed -> Palette.white
+                    isToday -> Palette.primary
+                    else -> Palette.black
+                },
+                fontSize = AppTextSizes.t14,
+                maxLines = 1
+            )
+            if (isToday && !isEdge && isEnabled) {
+                val dot = if (pressed) Palette.primary else todayColor
+                Spacer(modifier = Modifier.size(4.dp).background(dot, CircleShape))
             }
         }
     }
 }
 
+private val selectionDot = Modifier.size(6.dp).background(Palette.primary, CircleShape)
+
+private val excludedDay = Modifier.drawBehind {
+    val inset = size.minDimension * 0.24f
+    drawLine(
+        color = Palette.silverGray,
+        start = Offset(inset, size.height - inset),
+        end = Offset(size.width - inset, inset),
+        strokeWidth = AppDimensions.bw1.toPx(),
+        cap = StrokeCap.Round
+    )
+}
+
+private fun rangeBand(previous: Boolean, next: Boolean, edge: Boolean) = when {
+    previous && next -> middleBand
+    previous -> lastBand
+    next -> firstBand
+    edge -> Modifier
+    else -> isolatedBand
+}
+
+private val isolatedBand = Modifier.drawBehind {
+    drawCircle(Palette.primary, minOf(size.width, AppDimensions.ic40.toPx()) / 2f)
+}
+
+private val middleBand = band(previous = true, next = true)
+private val firstBand = band(previous = false, next = true)
+private val lastBand = band(previous = true, next = false)
+
+private fun band(previous: Boolean, next: Boolean): Modifier = Modifier.drawWithCache {
+    val rtl = layoutDirection == LayoutDirection.Rtl
+    val left = if (rtl) next else previous
+    val right = if (rtl) previous else next
+    val height = minOf(size.width, AppDimensions.ic40.toPx())
+    val top = (size.height - height) / 2f
+    val inset = (size.width - height) / 2f
+    val radius = CornerRadius(height / 2f, height / 2f)
+    val startRadius = if (left) CornerRadius.Zero else radius
+    val endRadius = if (right) CornerRadius.Zero else radius
+    val shape = RoundRect(
+        left = if (left) 0f else inset,
+        top = top,
+        right = if (right) size.width else (size.width + height) / 2f,
+        bottom = top + height,
+        topLeftCornerRadius = startRadius,
+        topRightCornerRadius = endRadius,
+        bottomRightCornerRadius = endRadius,
+        bottomLeftCornerRadius = startRadius
+    )
+    val path = Path().apply { addRoundRect(shape) }
+    onDrawBehind { drawPath(path, Palette.primary) }
+}
+
+private fun Modifier.calendarClick(
+    interaction: MutableInteractionSource,
+    enabled: Boolean = true,
+    label: String? = null,
+    onClick: () -> Unit
+) = clickable(
+    interactionSource = interaction,
+    indication = null,
+    enabled = enabled,
+    role = Role.Button,
+    onClickLabel = label,
+    onClick = onClick
+)
+
+private fun Modifier.calendarSelectable(
+    interaction: MutableInteractionSource,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) = selectable(
+    selected = selected,
+    interactionSource = interaction,
+    indication = null,
+    enabled = enabled,
+    role = Role.Button,
+    onClick = onClick
+)
+
 @Composable
-private fun TicketPerforationDivider() {
-    Canvas(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(AppSpacing.p20)
+private fun TicketPerforationDivider(
+    modifier: Modifier = Modifier
+) {
+    Spacer(
+        modifier = modifier.fillMaxWidth().height(AppSpacing.p20)
             .background(Palette.white)
             .clipToBounds()
-    ) {
-        val cy = size.height / 2f
-        val radius = AppSpacing.p8.toPx()
-        drawLine(
-            color = Palette.silverGray,
-            start = Offset(radius + AppSpacing.p8.toPx(), cy),
-            end = Offset(size.width - radius - AppSpacing.p8.toPx(), cy),
-            strokeWidth = AppDimensions.bw1.toPx(),
-            cap = StrokeCap.Round,
-            pathEffect = PathEffect.dashPathEffect(
-                floatArrayOf(AppSpacing.p8.toPx(), AppSpacing.p4.toPx()),
-                0f
-            )
-        )
-        drawCircle(color = Palette.primary, radius = radius, center = Offset(0f, cy))
-        drawCircle(color = Palette.primary, radius = radius, center = Offset(size.width, cy))
-    }
+            .drawWithCache {
+                val dash = AppSpacing.p8.toPx()
+                val effect = PathEffect.dashPathEffect(floatArrayOf(dash, AppSpacing.p4.toPx()), 0f)
+                onDrawBehind {
+                    drawLine(
+                        color = Palette.silverGray,
+                        start = Offset(0f, center.y),
+                        end = Offset(size.width, center.y),
+                        strokeWidth = AppDimensions.bw1.toPx(),
+                        cap = StrokeCap.Round,
+                        pathEffect = effect
+                    )
+                }
+            }
+    )
 }
 
 @Composable
 private fun SheetIconButton(
     icon: Int,
     contentDescription: String,
-    pressedColor: Color,
-    contentColor: Color,
-    disabledContentColor: Color,
-    pressedContentColor: Color = contentColor,
     enabled: Boolean = true,
+    iconSize: Dp = AppDimensions.ic20,
     iconRotation: Float = 0f,
     onClick: () -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val iconTint = when {
-        !enabled -> disabledContentColor
-        pressed -> pressedContentColor
-        else -> contentColor
+        !enabled -> Palette.silverGray
+        icon != R.drawable.ic_close -> Palette.black
+        pressed -> Palette.primary
+        else -> Palette.white
     }
 
     Box(
-        modifier = Modifier
-            .sizeIn(minWidth = AppDimensions.s48, minHeight = AppDimensions.s48)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClickLabel = contentDescription,
-                onClick = onClick
-            ),
+        modifier = Modifier.sizeIn(minWidth = AppDimensions.s48, minHeight = AppDimensions.s48)
+            .calendarClick(interaction, enabled, contentDescription, onClick),
         contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier
-                .size(AppDimensions.ic40)
-                .clip(CircleShape)
-                .then(if (pressed && enabled) Modifier.background(pressedColor) else Modifier),
+            modifier = Modifier.size(AppDimensions.ic40).clip(CircleShape)
+                .then(if (pressed && enabled) Modifier.background(Palette.lightGray) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = contentDescription,
                 tint = iconTint,
-                modifier = Modifier
-                    .size(AppDimensions.ic20)
-                    .rotate(iconRotation)
+                modifier = Modifier.size(iconSize).rotate(iconRotation)
             )
         }
     }
 }
 
 @Composable
-private fun SheetActionButton(
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
+private fun SheetActionButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val backgroundColor = when {
-        !enabled -> Palette.lightGray
-        pressed -> Palette.silverGray
-        else -> Palette.lightGray
-    }
+    val backgroundColor = if (pressed && enabled) Palette.silverGray else Palette.lightGray
 
     Box(
-        modifier = Modifier
-            .heightIn(min = AppDimensions.s48)
-            .clip(AppShapes.b10)
+        modifier = Modifier.heightIn(min = AppDimensions.s48).clip(AppShapes.b10)
             .background(backgroundColor)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick
-            )
+            .calendarClick(interaction, enabled, onClick = onClick)
             .padding(horizontal = AppSpacing.p16),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        SheetText(
             text = label,
+            size = AppTextSizes.t14,
+            weight = FontWeight.SemiBold,
             color = if (enabled) Palette.primary else Palette.gray,
-            fontSize = AppTextSizes.t14,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
+            overflow = TextOverflow.Clip
         )
     }
 }
@@ -1653,3 +1475,6 @@ private fun DateSelectorFreePreview() {
         )
     }
 }
+
+
+

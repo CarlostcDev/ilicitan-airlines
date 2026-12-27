@@ -17,4 +17,5 @@
     <string name="date_selector_year">Cambiar año</string>
     <string name="date_selector_days">Volver a los días</string>
     <string name="date_selector_years">%1$s – %2$s</string>
+    <string name="date_sheet_single">Selecciona una fecha</string>
 </resources>

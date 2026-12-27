@@ -37,14 +37,20 @@ class SearchViewModel @Inject constructor(
 
     fun onChangeTab(tab: SearchTab) {
         if (_uiState.value.selectedTab == tab) return
+
         _uiState.update {
+            val travelType = tab.travelType ?: it.selectedTravelType
+            val typeChanged = travelType != it.selectedTravelType
+
             it.copy(
                 selectedTab = tab,
-                selectedTravelType = tab.travelType ?: it.selectedTravelType,
+                selectedTravelType = travelType,
                 selectedDestination = if (tab == SearchTab.GLOBAL) null else it.selectedDestination,
-                arrivalDate = null,
+                departureDate = if (typeChanged) null else it.departureDate,
+                arrivalDate = if (typeChanged) null else it.arrivalDate,
                 originError = null,
                 destinationError = null,
+                departureError = null,
                 arrivalError = null
             )
         }

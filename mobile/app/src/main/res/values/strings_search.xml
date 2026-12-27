@@ -18,12 +18,13 @@
     <string name="airports">aeropuertos</string>
     <string name="search_airport">Busca un aeropuerto</string>
 
-    <string-array name="search_tabs">
-        <item>Ida y vuelta</item>
-        <item>Solo ida</item>
-        <item>Vista global</item>
-    </string-array>
+    <string name="search_tab_round_trip">Ida y vuelta</string>
+    <string name="search_tab_one_way">Solo ida</string>
+    <string name="search_tab_global">Vista global</string>
 
     <string name="outbound">Ida</string>
     <string name="inbound">Vuelta</string>
+
+    <string name="travel_dates_title">Fechas del viaje</string>
+    <string name="travel_dates_placeholder">Selecciona las fechas</string>
 </resources>
