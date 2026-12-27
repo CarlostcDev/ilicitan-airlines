@@ -21,7 +21,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components.PassengerDocumentForm
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components.PassengerForm
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing

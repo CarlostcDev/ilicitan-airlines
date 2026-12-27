@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.buttons
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -84,6 +83,11 @@ fun AppButton(
                 )
             }
     }
+}
+
+enum class AppButtonType {
+    PRIMARY,
+    SECONDARY
 }
 
 @Preview(showBackground = true)

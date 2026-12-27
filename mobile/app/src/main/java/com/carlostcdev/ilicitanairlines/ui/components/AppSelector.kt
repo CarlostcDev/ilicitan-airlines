@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -278,7 +279,7 @@ private fun AppSelectorPreview() {
                 options = TravelType.entries,
                 selectedOption = TravelType.ROUND_TRIP,
                 onOptionSelected = {},
-                optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+                optionLabel = { stringResource(R.string.search_tab_one_way) }
             )
 
             AppSelector(
@@ -286,7 +287,7 @@ private fun AppSelectorPreview() {
                 options = TravelType.entries,
                 selectedOption = TravelType.ROUND_TRIP,
                 onOptionSelected = {},
-                optionLabel = { stringArrayResource(R.array.search_tabs)[it.index] }
+                optionLabel = { stringResource(R.string.search_tab_global) }
             )
 
             AppSelector(

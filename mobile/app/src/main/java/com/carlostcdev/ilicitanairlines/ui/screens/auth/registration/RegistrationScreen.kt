@@ -38,7 +38,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.Separator

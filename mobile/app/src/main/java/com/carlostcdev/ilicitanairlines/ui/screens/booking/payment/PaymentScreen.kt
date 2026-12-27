@@ -33,7 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.FareSummaryCard
 import com.carlostcdev.ilicitanairlines.ui.components.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.StatusText
@@ -134,9 +134,7 @@ fun PaymentScreen(
         }
     } else null
 
-    val selectedPaymentOption = if (element != null) {
-        element.paymentOption.collectAsStateWithLifecycle().value
-    } else null
+    val selectedPaymentOption = element?.paymentOption?.collectAsStateWithLifecycle()?.value
 
     var configuration by remember(element) {
         mutableStateOf<EmbeddedPaymentElement.ConfigureResult?>(null)

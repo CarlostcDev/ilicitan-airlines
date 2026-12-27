@@ -28,10 +28,10 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
-import com.carlostcdev.ilicitanairlines.ui.components.ActionButton
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
-import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
-import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing

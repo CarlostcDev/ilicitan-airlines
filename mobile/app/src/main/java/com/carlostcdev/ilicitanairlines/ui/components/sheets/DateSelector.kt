@@ -72,7 +72,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -103,9 +102,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.sheets.enums.DateSelectorType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -314,6 +311,12 @@ fun DateSelector(
             sheetContent()
         }
     }
+}
+
+enum class DateSelectorType {
+    DATE,
+    DATE_RANGE,
+    NONE
 }
 
 @Immutable
@@ -1262,8 +1265,6 @@ private fun CalendarDay(
         }
     }
 }
-
-private val selectionDot = Modifier.size(6.dp).background(Palette.primary, CircleShape)
 
 private val excludedDay = Modifier.drawBehind {
     val inset = size.minDimension * 0.24f

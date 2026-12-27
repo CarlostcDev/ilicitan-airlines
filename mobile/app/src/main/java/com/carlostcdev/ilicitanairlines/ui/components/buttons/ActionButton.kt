@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.buttons
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -17,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.enums.ActionButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -39,41 +40,13 @@ fun ActionButton(
     actionButtonType: ActionButtonType = ActionButtonType.PRIMARY,
     enabled: Boolean = true
 ) {
-    val buttonColors = when (actionButtonType) {
-        ActionButtonType.PRIMARY -> ButtonDefaults.buttonColors(
-            containerColor = Palette.lightGray,
-            contentColor = Palette.black,
-            disabledContainerColor = Palette.silverGray,
-            disabledContentColor = Palette.darkGray
-        )
-        ActionButtonType.SECONDARY -> ButtonDefaults.buttonColors(
-            containerColor = Palette.primary,
-            contentColor = Palette.white,
-            disabledContainerColor = Palette.transparentPrimary,
-            disabledContentColor = Palette.white
-        )
-        ActionButtonType.TERTIARY -> ButtonDefaults.buttonColors(
-            containerColor = Palette.black,
-            contentColor = Palette.white,
-            disabledContainerColor = Palette.transparentBlack,
-            disabledContentColor = Palette.white
-        )
-        ActionButtonType.WARNING -> ButtonDefaults.buttonColors(
-            containerColor = Palette.error,
-            contentColor = Palette.white,
-            disabledContainerColor = Palette.transparentError,
-            disabledContentColor = Palette.white
-
-        )
-    }
-
-    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides AppSpacing.p0) {
         Button(
             onClick = onClick,
             enabled = enabled,
             modifier = modifier,
             shape = AppShapes.b15,
-            colors = buttonColors,
+            colors = actionButtonType.buttonColors,
             contentPadding = PaddingValues(AppSpacing.p10)
         ) {
             Row(
@@ -94,6 +67,40 @@ fun ActionButton(
             }
         }
     }
+}
+
+enum class ActionButtonType(
+    private val containerColor: Color,
+    private val disabledContainerColor: Color,
+    private val contentColor: Color = Palette.white,
+    private val disabledContentColor: Color = Palette.white
+) {
+    PRIMARY(
+        containerColor = Palette.lightGray,
+        disabledContainerColor = Palette.silverGray,
+        contentColor = Palette.black,
+        disabledContentColor = Palette.darkGray
+    ),
+    SECONDARY(
+        containerColor = Palette.primary,
+        disabledContainerColor = Palette.transparentPrimary
+    ),
+    TERTIARY(
+        containerColor = Palette.black,
+        disabledContainerColor = Palette.transparentBlack
+    ),
+    WARNING(
+        containerColor = Palette.error,
+        disabledContainerColor = Palette.transparentError
+    );
+
+    val buttonColors: ButtonColors
+        @Composable get() = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = disabledContainerColor,
+            disabledContentColor = disabledContentColor
+        )
 }
 
 @Preview(showBackground = true)

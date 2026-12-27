@@ -22,9 +22,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
-import com.carlostcdev.ilicitanairlines.ui.components.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.enums.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.components.BaggageListCard
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions

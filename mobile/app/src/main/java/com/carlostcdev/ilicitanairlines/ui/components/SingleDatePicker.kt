@@ -470,11 +470,6 @@ private fun SingleDatePickerPreview() {
                 date = LocalDate.of(2032, 5, 15),
                 onDateSelected = {}
             )
-
-            DatePicker(
-                date = LocalDate.now().plusDays(3),
-                onDateSelected = {}
-            )
         }
     }
 }
