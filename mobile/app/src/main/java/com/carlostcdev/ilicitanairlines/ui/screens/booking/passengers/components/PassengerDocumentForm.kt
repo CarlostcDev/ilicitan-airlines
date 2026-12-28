@@ -106,14 +106,32 @@ fun PassengerDocumentForm(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
                         items(state.savedDocuments, key = { it.id }) { savedDocument ->
-                            DocumentOption(
-                                text = "${stringResource(savedDocument.documentType.documentName)} · ${savedDocument.maskedDocumentNumber}",
-                                selected = savedDocument.id == state.savedDocumentId,
-                                onClick = {
-                                    onSelectDocument(savedDocument.id)
-                                    closeSheet()
-                                }
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(AppShapes.b5)
+                                    .selectable(selected = savedDocument.id == state.savedDocumentId, role = Role.RadioButton, onClick = {
+                                        onSelectDocument(savedDocument.id)
+                                        closeSheet()
+                                    })
+                                    .padding(AppSpacing.p12),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${stringResource(savedDocument.documentType.documentName)} · ${savedDocument.maskedDocumentNumber}",
+                                    fontSize = AppTextSizes.t16,
+                                    color = if (savedDocument.id == state.savedDocumentId) Palette.primary else Palette.black,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                RadioButton(
+                                    selected = savedDocument.id == state.savedDocumentId,
+                                    onClick = null,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = Palette.primary,
+                                        unselectedColor = Palette.gray
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -144,14 +162,32 @@ fun PassengerDocumentForm(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
                         items(DocumentType.entries, key = { it.name }) { type ->
-                            DocumentOption(
-                                text = stringResource(type.documentName),
-                                selected = type == document.documentType,
-                                onClick = {
-                                    onChangeDocument(document.copy(documentType = type))
-                                    closeSheet()
-                                }
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(AppShapes.b5)
+                                    .selectable(selected = type == document.documentType, role = Role.RadioButton, onClick = {
+                                        onChangeDocument(document.copy(documentType = type))
+                                        closeSheet()
+                                    })
+                                    .padding(AppSpacing.p12),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(type.documentName),
+                                    fontSize = AppTextSizes.t16,
+                                    color = if (type == document.documentType) Palette.primary else Palette.black,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                RadioButton(
+                                    selected = type == document.documentType,
+                                    onClick = null,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = Palette.primary,
+                                        unselectedColor = Palette.gray
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -220,36 +256,5 @@ fun PassengerDocumentForm(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun DocumentOption(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(AppShapes.b5)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(AppSpacing.p12),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = text,
-            fontSize = AppTextSizes.t16,
-            color = if (selected) Palette.primary else Palette.black,
-            modifier = Modifier.weight(1f)
-        )
-        RadioButton(
-            selected = selected,
-            onClick = null,
-            colors = RadioButtonDefaults.colors(
-                selectedColor = Palette.primary,
-                unselectedColor = Palette.gray
-            )
-        )
     }
 }
