@@ -3,30 +3,40 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
-import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -92,25 +102,74 @@ fun PassengerForm(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
             ) {
                 if (savedPassengers.isNotEmpty() || state.savedPassengerId != null) {
-                    AppSelector(
+                    SelectorField(
+                        text = savedPassengers.firstOrNull { it.id == state.savedPassengerId }?.let {
+                            "${it.firstName} ${it.lastName}"
+                        }.orEmpty(),
                         title = stringResource(R.string.select_saved_passenger),
-                        options = savedPassengers,
-                        selectedOption = savedPassengers.firstOrNull { it.id == state.savedPassengerId },
-                        optionLabel = { "${it.firstName} ${it.lastName}" },
-                        onOptionSelected = onSelectPassenger,
-                        actionIcon = R.drawable.ic_user,
-                        footer = { onDismiss ->
-                            AppTextButton(
-                                text = stringResource(R.string.clear_passenger_form),
-                                color = Palette.error,
-                                fontSize = AppTextSizes.t14,
-                                onClick = {
-                                    onClear()
-                                    onDismiss()
+                        style = SelectorFieldStyle.SECONDARY,
+                        leftIcon = R.drawable.ic_user
+                    ) { onDismiss ->
+                        SheetTemplate(
+                            onDismiss = onDismiss
+                        ) { closeSheet ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(AppSpacing.p20),
+                                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                            ) {
+                                LazyColumn(
+                                    modifier = Modifier.weight(1f, fill = false),
+                                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                                ) {
+                                    items(savedPassengers, key = { it.id }) { passenger ->
+                                        val selected = passenger.id == state.savedPassengerId
+
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(AppShapes.b5)
+                                                .selectable(
+                                                    selected = selected,
+                                                    role = Role.RadioButton,
+                                                    onClick = {
+                                                        onSelectPassenger(passenger)
+                                                        closeSheet()
+                                                    }
+                                                )
+                                                .padding(AppSpacing.p12),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = "${passenger.firstName} ${passenger.lastName}",
+                                                fontSize = AppTextSizes.t16,
+                                                color = if (selected) Palette.primary else Palette.black,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            RadioButton(
+                                                selected = selected,
+                                                onClick = null,
+                                                colors = RadioButtonDefaults.colors(
+                                                    selectedColor = Palette.primary,
+                                                    unselectedColor = Palette.gray
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
-                            )
+                                AppTextButton(
+                                    text = stringResource(R.string.clear_passenger_form),
+                                    color = Palette.error,
+                                    fontSize = AppTextSizes.t14,
+                                    onClick = {
+                                        onClear()
+                                        closeSheet()
+                                    }
+                                )
+                            }
                         }
-                    )
+                    }
                 }
 
                 Text(
@@ -152,22 +211,54 @@ fun PassengerForm(
                     errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
                 )
 
-                AppSelector(
+                SelectorField(
+                    text = state.gender?.let { stringResource(it.genderName) }.orEmpty(),
                     title = stringResource(R.string.gender),
-                    options = Gender.entries,
-                    selectedOption = state.gender,
-                    optionLabel = {
-                        stringResource(
-                            when (it) {
-                                Gender.MALE -> R.string.gender_male
-                                Gender.FEMALE -> R.string.gender_female
-                                Gender.UNSPECIFIED -> R.string.gender_unspecified
-                            }
-                        )
-                    },
-                    onOptionSelected = onChangeGender,
                     errorMsg = state.errors.gender?.let { stringResource(it) }.orEmpty()
-                )
+                ) { onDismiss ->
+                    SheetTemplate(
+                        onDismiss = onDismiss
+                    ) { closeSheet ->
+                        LazyColumn(
+                            contentPadding = PaddingValues(AppSpacing.p20),
+                            verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                        ) {
+                            items(Gender.entries, key = { it.name }) { gender ->
+                                val selected = gender == state.gender
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(AppShapes.b5)
+                                        .selectable(
+                                            selected = selected,
+                                            role = Role.RadioButton,
+                                            onClick = {
+                                                onChangeGender(gender)
+                                                closeSheet()
+                                            }
+                                        )
+                                        .padding(AppSpacing.p12),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(gender.genderName),
+                                        fontSize = AppTextSizes.t16,
+                                        color = if (selected) Palette.primary else Palette.black,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    RadioButton(
+                                        selected = selected,
+                                        onClick = null,
+                                        colors = RadioButtonDefaults.colors(
+                                            selectedColor = Palette.primary,
+                                            unselectedColor = Palette.gray
+                                        )
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
 
                 Separator()
                 documentContent()

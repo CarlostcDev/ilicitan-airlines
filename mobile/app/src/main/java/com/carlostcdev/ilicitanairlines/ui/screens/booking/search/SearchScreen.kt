@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -37,15 +38,17 @@ import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
-import com.carlostcdev.ilicitanairlines.ui.components.AppSheet
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.ObjectField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DropdownTemplate
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.PersistentSheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.PopupTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
@@ -271,22 +274,41 @@ fun SearchScreen(
                         selectedDestination = state.selectedDestination.takeIf { state.isGlobalViewCompleted },
                         onDestinationSelected = viewModel::onDestinationSelected
                     )
-                    AppSheet(
+                    PersistentSheetTemplate(
                         position = SheetType.TOP,
                         initiallyExpanded = true
                     ) { onCollapse ->
                         Column(
+                            modifier = Modifier.padding(AppSpacing.p12),
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                         ) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                             ) {
-                                AppSelector(
-                                    options = TravelType.entries,
-                                    selectedOption = state.selectedTravelType,
-                                    onOptionSelected = viewModel::onChangeTravelType,
-                                    optionLabel = { stringResource(SearchTab.fromTravelType(it).tabName) }
-                                )
+                                SelectorField(
+                                    text = stringResource(SearchTab.fromTravelType(state.selectedTravelType).tabName),
+                                    style = SelectorFieldStyle.TERTIARY
+                                ) { onDismiss ->
+                                    DropdownTemplate(
+                                        onDismiss = onDismiss
+                                    ) { closeDropdown ->
+                                        TravelType.entries.forEach { travelType ->
+                                            DropdownMenuItem(
+                                                text = {
+                                                    Text(
+                                                        text = stringResource(SearchTab.fromTravelType(travelType).tabName),
+                                                        fontSize = AppTextSizes.t14,
+                                                        color = if (travelType == state.selectedTravelType) Palette.primary else Palette.black
+                                                    )
+                                                },
+                                                onClick = {
+                                                    viewModel.onChangeTravelType(travelType)
+                                                    closeDropdown()
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
                             }
                             ObjectField(
                                 title = stringResource(R.string.origin_input_title),
@@ -401,11 +423,12 @@ fun SearchScreen(
                     }
 
                     if (state.isSearchCompleted) {
-                        AppSheet(
+                        PersistentSheetTemplate(
                             position = SheetType.BOTTOM,
                             initiallyExpanded = true
                         ) {
                             Column(
+                                modifier = Modifier.padding(AppSpacing.p12),
                                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                             ) {
                                 Box(
@@ -418,8 +441,7 @@ fun SearchScreen(
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(100.dp)
-                                            .clip(AppShapes.b15),
+                                            .height(100.dp),
                                         loading = {
                                             ShimmerPlaceholder(
                                                 modifier = Modifier.fillMaxSize()
@@ -442,8 +464,7 @@ fun SearchScreen(
                                 }
                                 AppButton(
                                     label = stringResource(R.string.see_all),
-                                    onClick = ::searchFlights,
-                                    enabled = state.isSearchCompleted
+                                    onClick = ::searchFlights
                                 )
                             }
                         }

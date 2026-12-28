@@ -2,24 +2,38 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.AppSelector
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
+import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -77,17 +91,59 @@ fun PassengerDocumentForm(
         }
 
         if (state.savedDocuments.isNotEmpty()) {
-            AppSelector(
-                title = stringResource(R.string.select_saved_document),
-                options = state.savedDocuments,
-                selectedOption = state.selectedSavedDocument,
-                optionLabel = {
+            SelectorField(
+                text = state.selectedSavedDocument?.let {
                     "${documentLabel(it.documentType)} · ${it.maskedDocumentNumber}"
-                },
-                onOptionSelected = { onSelectDocument(it.id) },
+                }.orEmpty(),
+                title = stringResource(R.string.select_saved_document),
+                style = SelectorFieldStyle.SECONDARY,
                 enabled = state.documentDetailsStatus != RequestStatus.Loading,
-                actionIcon = R.drawable.ic_id_card
-            )
+                leftIcon = R.drawable.ic_id_card
+            ) { onDismiss ->
+                SheetTemplate(
+                    onDismiss = onDismiss
+                ) { closeSheet ->
+                    LazyColumn(
+                        contentPadding = PaddingValues(AppSpacing.p20),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                    ) {
+                        items(state.savedDocuments, key = { it.id }) { document ->
+                            val selected = document.id == state.selectedSavedDocument?.id
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(AppShapes.b5)
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            onSelectDocument(document.id)
+                                            closeSheet()
+                                        }
+                                    )
+                                    .padding(AppSpacing.p12),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "${documentLabel(document.documentType)} · ${document.maskedDocumentNumber}",
+                                    fontSize = AppTextSizes.t16,
+                                    color = if (selected) Palette.primary else Palette.black,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = null,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = Palette.primary,
+                                        unselectedColor = Palette.gray
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         if (state.documentDetailsStatus == RequestStatus.Loading) {
@@ -101,16 +157,55 @@ fun PassengerDocumentForm(
                 )
             }
 
-            AppSelector(
+            SelectorField(
+                text = document.documentType?.let { documentLabel(it) }.orEmpty(),
                 title = stringResource(R.string.select_document_type),
-                options = DocumentType.entries,
-                selectedOption = document.documentType,
-                optionLabel = documentLabel,
-                onOptionSelected = {
-                    onChangeDocument(document.copy(documentType = it))
-                },
                 errorMsg = errors.documentType?.let { stringResource(it) }.orEmpty()
-            )
+            ) { onDismiss ->
+                SheetTemplate(
+                    onDismiss = onDismiss
+                ) { closeSheet ->
+                    LazyColumn(
+                        contentPadding = PaddingValues(AppSpacing.p20),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                    ) {
+                        items(DocumentType.entries, key = { it.name }) { type ->
+                            val selected = type == document.documentType
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(AppShapes.b5)
+                                    .selectable(
+                                        selected = selected,
+                                        role = Role.RadioButton,
+                                        onClick = {
+                                            onChangeDocument(document.copy(documentType = type))
+                                            closeSheet()
+                                        }
+                                    )
+                                    .padding(AppSpacing.p12),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = documentLabel(type),
+                                    fontSize = AppTextSizes.t16,
+                                    color = if (selected) Palette.primary else Palette.black,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = null,
+                                    colors = RadioButtonDefaults.colors(
+                                        selectedColor = Palette.primary,
+                                        unselectedColor = Palette.gray
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            }
 
             AppTextField(
                 state = document.documentNumber,
