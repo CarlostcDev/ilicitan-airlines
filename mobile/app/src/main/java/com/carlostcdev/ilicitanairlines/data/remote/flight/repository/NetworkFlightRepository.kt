@@ -10,11 +10,9 @@ import javax.inject.Inject
 class NetworkFlightRepository @Inject constructor(
     private val flightApiService: FlightApiService
 ) : FlightRepository {
-    override suspend fun searchFlights(request: FlightSearchRequest): FlightSearchResponse {
-        return flightApiService.searchFlights(request)
-    }
+    override suspend fun searchFlights(request: FlightSearchRequest): FlightSearchResponse =
+        flightApiService.searchFlights(request)
 
-    override suspend fun searchGlobalFlights(request: GlobalFlightSearchRequest): List<GlobalFlightDestinationResponse> {
-        return flightApiService.searchGlobalFlights(request)
-    }
+    override suspend fun searchGlobalFlights(request: GlobalFlightSearchRequest): List<GlobalFlightDestinationResponse> =
+        flightApiService.searchGlobalFlights(request)
 }

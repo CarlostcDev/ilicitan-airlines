@@ -44,8 +44,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.formatInputDate
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun PassengerDocumentForm(
@@ -227,7 +227,7 @@ fun PassengerDocumentForm(
             AppTextField(
                 state = remember(document.documentExpiryDate) {
                     TextFieldState(
-                        initialText = document.documentExpiryDate?.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")).orEmpty()
+                        initialText = document.documentExpiryDate?.formatInputDate().orEmpty()
                     )
                 },
                 title = stringResource(R.string.document_expiry_date),

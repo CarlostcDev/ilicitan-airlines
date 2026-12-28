@@ -103,7 +103,7 @@ class ResetPasswordViewModel @Inject constructor(
             try {
                 val result = if (mode == ResetPasswordMode.CHANGE) {
                     request(onError = onError) {
-                        userAccountRepository.changePassword(currentPassword, newPassword)
+                        userAccountRepository.changePassword(currentPassword, newPassword, sessionId)
                     }
                 } else {
                     if (activity == null) {
@@ -123,7 +123,7 @@ class ResetPasswordViewModel @Inject constructor(
                     }
 
                     request(onError = onError) {
-                        userAccountRepository.setPassword(credential.idToken, newPassword)
+                        userAccountRepository.setPassword(credential.idToken, newPassword, sessionId)
                     }
                 }
 

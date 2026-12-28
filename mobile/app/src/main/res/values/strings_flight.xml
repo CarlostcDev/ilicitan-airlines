@@ -9,4 +9,11 @@
 
     <string name="flight_error_found">No se pudieron cargar los vuelos.</string>
     <string name="not_found">No se encontraron vuelos disponibles.</string>
+    <string name="fare_basic">Basic</string>
+    <string name="fare_flex">Flex</string>
+    <string name="fare_plus">Plus</string>
+    <string name="flight_boarding">Embarcando</string>
+    <string name="flight_departed">En vuelo</string>
+    <string name="flight_arrived">Llegado</string>
+    <string name="flight_status_unknown">Estado desconocido</string>
 </resources>

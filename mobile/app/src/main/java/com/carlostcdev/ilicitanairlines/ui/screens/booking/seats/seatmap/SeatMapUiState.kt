@@ -6,5 +6,8 @@ import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 data class SeatMapUiState(
     val seatMapStatus: RequestStatus<SeatMapResponse> = RequestStatus.Idle,
-    val selectedSeat: SeatResponse? = null
-)
+    val selectedSeat: SeatResponse? = null,
+    val excludedSeatIds: Set<Long> = emptySet()
+) {
+    val availableSeats: List<SeatResponse> get() = seatMapStatus.dataOrNull()?.seats.orEmpty().filter { it.available && it.id !in excludedSeatIds }
+}

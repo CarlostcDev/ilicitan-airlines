@@ -200,7 +200,7 @@ private fun SeatMapCardPreview() {
             if (row == 26) continue
             for (letter in 'A'..'K') {
                 if ((row + letter.code) % 3 != 0) {
-                    add(SeatResponse(id++, row, letter, "$row$letter"))
+                    add(SeatResponse(id++, row, letter, "$row$letter", 19.99, true))
                 }
             }
         }

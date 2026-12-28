@@ -16,25 +16,22 @@ import javax.inject.Inject
 class NetworkAuthRepository @Inject constructor(
     private val authApiService: AuthApiService
 ) : AuthRepository {
-    override suspend fun requestGoogleChallenge(): OAuthChallengeResponse {
-        return authApiService.requestGoogleChallenge()
-    }
+    override suspend fun requestGoogleChallenge(): OAuthChallengeResponse =
+        authApiService.requestGoogleChallenge()
 
-    override suspend fun loginWithGoogle(idToken: String): AuthResponse {
-        return authApiService.loginWithGoogle(GoogleLoginRequest(idToken))
-    }
+    override suspend fun loginWithGoogle(idToken: String): AuthResponse =
+        authApiService.loginWithGoogle(GoogleLoginRequest(idToken))
 
-    override suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse {
-        return authApiService.linkGoogleAccount(GoogleLinkRequest(idToken, password))
-    }
+    override suspend fun linkGoogleAccount(idToken: String, password: String): AuthResponse =
+        authApiService.linkGoogleAccount(GoogleLinkRequest(idToken, password))
 
-    override suspend fun refreshToken(refreshToken: String): AuthResponse {
-        return authApiService.refreshToken(RefreshTokenRequest(refreshToken))
-    }
+    override suspend fun refreshToken(refreshToken: String): AuthResponse =
+        authApiService.refreshToken(RefreshTokenRequest(refreshToken))
 
-    override suspend fun login(email: String, password: String): AuthResponse {
-        return authApiService.login(LoginRequest(email, password, "MOBILE"))
-    }
+    override suspend fun logout(refreshToken: String) = authApiService.logout(RefreshTokenRequest(refreshToken))
+
+    override suspend fun login(email: String, password: String): AuthResponse =
+        authApiService.login(LoginRequest(email, password, "MOBILE"))
 
     override suspend fun requestEmailVerification(email: String) {
         authApiService.requestEmailVerification(EmailVerificationRequest(email))

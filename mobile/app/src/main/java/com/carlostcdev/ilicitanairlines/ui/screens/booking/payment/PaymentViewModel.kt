@@ -13,10 +13,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.payment.dto.response.Payment
 import com.carlostcdev.ilicitanairlines.data.remote.payment.repository.PaymentRepository
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.request.CreateReservationRequest
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationRepository
-import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
-import com.carlostcdev.ilicitanairlines.model.Flight
-import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
+import com.carlostcdev.ilicitanairlines.util.mappers.toReservationRequest
 import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
@@ -66,19 +64,12 @@ class PaymentViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            sessionManager.session.map(::getSessionKey).distinctUntilChanged().collect { key ->
+            sessionManager.session.map { it?.sessionKey }.distinctUntilChanged().collect { key ->
                 resetInternal()
                 activeSessionKey = key
                 if (key != null) recoverCheckout()
             }
         }
-    }
-
-    fun initializeContact(user: UserAccountResponse?) {
-        val state = _uiState.value
-        if (state.hasAttempt || user == null) return
-        if (state.email.text.isEmpty()) state.email.edit { append(user.email) }
-        if (state.phone.text.isEmpty()) state.phone.edit { append(user.phone.orEmpty()) }
     }
 
     fun createReservation(booking: BookingUiState) {
@@ -89,7 +80,8 @@ class PaymentViewModel @Inject constructor(
             .firstOrNull { it.passengerNumber == 1 }
             ?.email.orEmpty().trim()
 
-        val emailError = if (email.length > 255) R.string.error_email_invalid else AuthValidator.validateEmail(email)
+        val session = sessionManager.session.value
+        val emailError = if (session is StoredSession.Authenticated) null else AuthValidator.validateEmail(email)
 
         if (emailError != null) {
             _uiState.update {
@@ -101,15 +93,14 @@ class PaymentViewModel @Inject constructor(
             return
         }
 
-        val session = sessionManager.session.value
-        val key = getSessionKey(session) ?: return
+        val key = session?.sessionKey ?: return
         if (key != activeSessionKey) return
 
         val bytes = ByteArray(32).also(secureRandom::nextBytes)
         val token = Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
         val current = PaymentAttempt(token, (session as? StoredSession.Authenticated)?.sessionId, key)
 
-        pendingRequest = buildReservationRequest(booking, token, email, null)
+        pendingRequest = booking.toReservationRequest(token, if (session is StoredSession.Authenticated) null else email, null)
         attempt = current
         _uiState.update { it.copy(hasAttempt = true) }
         submitReservation(current)
@@ -318,7 +309,7 @@ class PaymentViewModel @Inject constructor(
 
             try {
                 val stored = sessionStorage.getCheckout()
-                if (activeSessionKey != key || getSessionKey(sessionManager.session.value) != key) return@launch
+                if (activeSessionKey != key || sessionManager.session.value?.sessionKey != key) return@launch
 
                 if (stored != null && stored.sessionKey == key) {
                     val session = sessionManager.session.value
@@ -402,61 +393,8 @@ class PaymentViewModel @Inject constructor(
         _uiState.value = PaymentUiState()
     }
 
-    private fun getSessionKey(session: StoredSession?): String? = when (session) {
-        StoredSession.Guest -> "guest"
-        is StoredSession.Authenticated -> session.sessionId
-        null -> null
-    }
-
     private fun isActive(current: PaymentAttempt): Boolean =
         attempt === current && activeSessionKey == current.sessionKey &&
-                getSessionKey(sessionManager.session.value) == current.sessionKey
+                sessionManager.session.value?.sessionKey == current.sessionKey
 
-    private fun buildReservationRequest(
-        booking: BookingUiState,
-        token: String,
-        email: String,
-        phone: String?
-    ): CreateReservationRequest {
-        fun segment(flight: Flight, flightType: FlightType) = CreateReservationRequest.Segment(
-            fareId = flight.fareId,
-            passengers = booking.confirmedPassengers.map { passenger ->
-                CreateReservationRequest.PassengerSelection(
-                    passengerNumber = passenger.passengerNumber,
-                    flightSeatId = booking.seats[flightType].getValue(passenger.passengerNumber)?.flightSeatId,
-                    baggageOptionIds = booking.baggages[flightType].getValue(passenger.passengerNumber)
-                        .filterNot { it.included || it.price == 0.0 }
-                        .map { it.id }
-                        .distinct()
-                        .sorted()
-                )
-            }
-        )
-
-        return CreateReservationRequest(
-            checkoutToken = token,
-            contactEmail = email,
-            contactPhone = phone,
-            adultPassengers = booking.adultPassengers,
-            minorPassengers = booking.minorPassengers,
-            passengers = booking.confirmedPassengers.map {
-                CreateReservationRequest.Passenger(
-                    passengerNumber = it.passengerNumber,
-                    firstName = it.firstName,
-                    lastName = it.lastName,
-                    birthDate = it.birthDate,
-                    gender = it.gender,
-                    nationalityCountry = it.nationalityCountry,
-                    documentType = it.documentType,
-                    documentNumber = it.documentNumber,
-                    issuingCountry = it.issuingCountry,
-                    documentExpiryDate = it.documentExpiryDate
-                )
-            },
-            segments = buildList {
-                add(segment(requireNotNull(booking.outboundFlight), FlightType.OUTBOUND))
-                if (booking.isRoundTrip) add(segment(requireNotNull(booking.inboundFlight), FlightType.INBOUND))
-            }
-        )
-    }
 }

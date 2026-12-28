@@ -1,7 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.payment
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.text.input.TextFieldState
 import com.carlostcdev.ilicitanairlines.data.remote.payment.dto.response.PaymentStatusResponse
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.ReservationCheckoutResponse
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
@@ -9,11 +8,7 @@ import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 data class PaymentUiState(
-    val email: TextFieldState = TextFieldState(),
-    val phone: TextFieldState = TextFieldState(),
-    @StringRes val emailError: Int? = null,
-    @StringRes val phoneError: Int? = null,
-    @StringRes val error: Int? = null,
+    @param:StringRes val error: Int? = null,
     val reservationStatus: RequestStatus<ReservationCheckoutResponse> = RequestStatus.Idle,
     val paymentStatus: RequestStatus<PaymentStatusResponse> = RequestStatus.Idle,
     val lastPayment: PaymentStatusResponse? = null,

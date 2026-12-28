@@ -72,6 +72,15 @@ class SessionManager @Inject constructor(
         persistSession(StoredSession.Guest)
     }
 
+    suspend fun logout() = mutex.withLock {
+        val current = _session.value as? StoredSession.Authenticated
+        try {
+            if (current != null) authRepository.logout(current.refreshToken)
+        } finally {
+            clearStoredSession()
+        }
+    }
+
     suspend fun clearSession() = mutex.withLock {
         clearStoredSession()
     }
@@ -81,8 +90,9 @@ class SessionManager @Inject constructor(
         clearStoredSession()
     }
 
-    suspend fun getValidSession(): StoredSession.Authenticated? = mutex.withLock {
+    suspend fun getValidSession(sessionId: String): StoredSession.Authenticated? = mutex.withLock {
         val current = _session.value as? StoredSession.Authenticated ?: return@withLock null
+        if (current.sessionId != sessionId) return@withLock null
         when {
             current.isRefreshTokenExpired -> {
                 clearStoredSession()

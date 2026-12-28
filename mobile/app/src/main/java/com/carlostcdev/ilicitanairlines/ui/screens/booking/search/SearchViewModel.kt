@@ -15,7 +15,6 @@ import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import com.carlostcdev.ilicitanairlines.util.validation.SearchValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,12 +22,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+import javax.inject.Inject
 
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val airportRepository: AirportRepository,
     private val flightRepository: FlightRepository
-): ViewModel() {
+) : ViewModel() {
     private var arrivalAirportsJob: Job? = null
     private var globalSearchJob: Job? = null
     private val _uiState = MutableStateFlow(SearchUiState())
@@ -179,6 +179,7 @@ class SearchViewModel @Inject constructor(
     }
 
     fun loadGlobalDestinations(): Boolean {
+        if (_uiState.value.globalDestinationsStatus == RequestStatus.Loading) return false
         if (!_uiState.value.isGlobalView || !validate(requireDestination = false)) return false
 
         clearGlobalDestinations()
@@ -222,7 +223,8 @@ class SearchViewModel @Inject constructor(
             )
         }
 
-        return originError == null && destinationError == null && departureError == null && arrivalError == null
+        return originError == null && destinationError == null && departureError == null && arrivalError == null &&
+                BookingRules.isValidPassengerCount(current.passengers, current.minorPassengers)
     }
 
     private fun clearGlobalDestinations() {

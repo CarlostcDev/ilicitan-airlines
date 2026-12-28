@@ -6,6 +6,7 @@ import com.carlostcdev.ilicitanairlines.model.BookingPassenger
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.SeatAssignments
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
@@ -26,6 +27,11 @@ data class BookingUiState(
     val seats: SeatAssignments = SeatAssignments(),
     val confirmedPassengers: List<BookingPassenger> = emptyList(),
 ) {
+    operator fun get(flightType: FlightType): Flight? = when (flightType) {
+        FlightType.OUTBOUND -> outboundFlight
+        FlightType.INBOUND -> inboundFlight
+    }
+
     val totalPassengers: Int get() = adultPassengers + minorPassengers
     val isRoundTrip: Boolean get() = travelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = travelType == TravelType.ONE_WAY

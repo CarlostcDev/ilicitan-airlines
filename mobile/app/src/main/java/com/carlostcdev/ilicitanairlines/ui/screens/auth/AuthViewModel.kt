@@ -110,7 +110,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun login(email: String, password: String) {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isBusy) return
         _uiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
@@ -261,7 +261,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun continueAsGuest() {
-        if (_uiState.value.isLoading) return
+        if (_uiState.value.isBusy) return
         _uiState.update { it.copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
@@ -348,6 +348,25 @@ class AuthViewModel @Inject constructor(
                 verificationResendAvailableAt = 0L,
                 error = null
             )
+        }
+    }
+
+    fun logout() {
+        if (_uiState.value.isBusy) return
+        _uiState.update { it.copy(isLoading = true, error = null) }
+
+        viewModelScope.launch {
+            try {
+                sessionManager.logout()
+            } catch (_: HttpException) {
+                notifyRequestError(R.string.auth_error)
+            } catch (_: IOException) {
+                notifyRequestError(R.string.auth_network_error)
+            } catch (_: GeneralSecurityException) {
+                notifyRequestError(R.string.auth_storage_error)
+            } finally {
+                _uiState.update { it.copy(isLoading = false) }
+            }
         }
     }
 

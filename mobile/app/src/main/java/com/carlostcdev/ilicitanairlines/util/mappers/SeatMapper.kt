@@ -4,7 +4,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.seat.dto.response.SeatRespon
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 
-fun SeatResponse.toSeat(cabinClass: CabinClassType, price: Double): Seat =
+fun SeatResponse.toSeat(cabinClass: CabinClassType): Seat =
     Seat(
         flightSeatId = id,
         number = number,

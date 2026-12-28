@@ -44,11 +44,11 @@ fun BookingHeaderBar(
     @DrawableRes icon: Int? = null,
 ) {
     val steps = listOf(
-        "Vuelos" to (currentKey is Flights),
-        "Equipaje" to (currentKey is Baggages),
-        "Asientos" to (currentKey is Seats || currentKey is SeatMap),
-        "Pasajeros" to (currentKey is Passengers),
-        "Pago" to (currentKey is Payment)
+        stringResource(R.string.booking_step_flights) to (currentKey is Flights),
+        stringResource(R.string.baggage_title) to (currentKey is Baggages),
+        stringResource(R.string.seats) to (currentKey is Seats || currentKey is SeatMap),
+        stringResource(R.string.passengers) to (currentKey is Passengers),
+        stringResource(R.string.booking_step_payment) to (currentKey is Payment)
     )
 
     TopAppBar(

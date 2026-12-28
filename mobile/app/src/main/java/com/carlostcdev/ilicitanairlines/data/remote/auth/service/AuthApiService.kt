@@ -26,6 +26,9 @@ interface AuthApiService {
     @POST("auth/refresh")
     suspend fun refreshToken(@Body request: RefreshTokenRequest): AuthResponse
 
+    @POST("auth/logout")
+    suspend fun logout(@Body request: RefreshTokenRequest)
+
     @POST("auth/login")
     suspend fun login(@Body request: LoginRequest): AuthResponse
 

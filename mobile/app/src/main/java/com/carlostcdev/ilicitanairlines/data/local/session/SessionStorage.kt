@@ -3,6 +3,7 @@ package com.carlostcdev.ilicitanairlines.data.local.session
 import android.content.Context
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -28,7 +29,8 @@ class StoredCheckout(
 @Singleton
 class SessionStorage @Inject constructor(
     @ApplicationContext context: Context,
-    private val sessionCrypto: SessionCrypto
+    private val sessionCrypto: SessionCrypto,
+    private val json: Json
 ) {
     private companion object {
         const val PERSIST_SESSION = true
@@ -42,20 +44,10 @@ class SessionStorage @Inject constructor(
     )
 
     suspend fun saveSession(session: StoredSession) {
-        if (!PERSIST_SESSION) return
-        val encrypted = withContext(Dispatchers.IO) {
-            sessionCrypto.encrypt(Json.encodeToString<StoredSession>(session))
-        }
-        dataStore.edit { it[SESSION_KEY] = encrypted }
+        if (PERSIST_SESSION) save(SESSION_KEY, session)
     }
 
-    suspend fun getSession(): StoredSession? {
-        if (!PERSIST_SESSION) return null
-        val encrypted = dataStore.data.first()[SESSION_KEY] ?: return null
-        return withContext(Dispatchers.IO) {
-            Json.decodeFromString<StoredSession>(sessionCrypto.decrypt(encrypted))
-        }
-    }
+    suspend fun getSession(): StoredSession? = if (PERSIST_SESSION) read(SESSION_KEY) else null
 
     suspend fun clearSession() {
         dataStore.edit {
@@ -64,21 +56,25 @@ class SessionStorage @Inject constructor(
         }
     }
 
-    suspend fun saveCheckout(checkout: StoredCheckout) {
-        val encrypted = withContext(Dispatchers.IO) {
-            sessionCrypto.encrypt(Json.encodeToString(checkout))
-        }
-        dataStore.edit { it[CHECKOUT_KEY] = encrypted }
-    }
+    suspend fun saveCheckout(checkout: StoredCheckout) = save(CHECKOUT_KEY, checkout)
 
-    suspend fun getCheckout(): StoredCheckout? {
-        val encrypted = dataStore.data.first()[CHECKOUT_KEY] ?: return null
-        return withContext(Dispatchers.IO) {
-            Json.decodeFromString<StoredCheckout>(sessionCrypto.decrypt(encrypted))
-        }
-    }
+    suspend fun getCheckout(): StoredCheckout? = read(CHECKOUT_KEY)
 
     suspend fun clearCheckout() {
         dataStore.edit { it.remove(CHECKOUT_KEY) }
+    }
+
+    private suspend inline fun <reified T> save(key: Preferences.Key<String>, value: T) {
+        val encrypted = withContext(Dispatchers.IO) {
+            sessionCrypto.encrypt(json.encodeToString(value))
+        }
+        dataStore.edit { it[key] = encrypted }
+    }
+
+    private suspend inline fun <reified T> read(key: Preferences.Key<String>): T? {
+        val encrypted = dataStore.data.first()[key] ?: return null
+        return withContext(Dispatchers.IO) {
+            json.decodeFromString<T>(sessionCrypto.decrypt(encrypted))
+        }
     }
 }

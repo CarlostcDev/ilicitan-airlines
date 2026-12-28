@@ -3,7 +3,6 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
-import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.BaggageAssignments
 import com.carlostcdev.ilicitanairlines.model.BookingPassenger
@@ -29,13 +28,7 @@ class BookingViewModel @Inject constructor(sessionManager: SessionManager) : Vie
 
     init {
         viewModelScope.launch {
-            sessionManager.session.map {
-                when (it) {
-                    StoredSession.Guest -> "guest"
-                    is StoredSession.Authenticated -> it.sessionId
-                    null -> null
-                }
-            }.distinctUntilChanged().collect { reset() }
+            sessionManager.session.map { it?.sessionKey }.distinctUntilChanged().collect { reset() }
         }
     }
 
@@ -59,6 +52,14 @@ class BookingViewModel @Inject constructor(sessionManager: SessionManager) : Vie
             adultPassengers = adultPassengers,
             minorPassengers = minorPassengers
         )
+    }
+
+    fun selectFlight(flight: Flight, commercialFareId: Long, isReturn: Boolean = false) {
+        val selected = flight.withCommercialFare(commercialFareId)
+        if (isReturn) {
+            val outbound = _uiState.value.outboundFlight ?: return
+            setFlights(outbound, selected)
+        } else setFlights(selected, null)
     }
 
     fun setFlights(outbound: Flight, inbound: Flight?) {

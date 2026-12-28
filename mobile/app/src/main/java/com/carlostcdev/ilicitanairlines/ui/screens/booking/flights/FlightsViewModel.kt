@@ -6,21 +6,22 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.FlightSea
 import com.carlostcdev.ilicitanairlines.data.remote.flight.repository.FlightRepository
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.util.mappers.toFlights
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class FlightsViewModel @Inject constructor(
     private val flightRepository: FlightRepository
-): ViewModel() {
+) : ViewModel() {
     private var searchJob: Job? = null
     private var currentSearch: FlightSearchRequest? = null
     private val _uiState = MutableStateFlow(FlightsUiState())
@@ -30,6 +31,7 @@ class FlightsViewModel @Inject constructor(
         val origin = booking.originAirport ?: return null
         val destination = booking.destinationAirport ?: return null
         val departureDate = booking.outboundDate ?: return null
+        if (!BookingRules.isValidPassengerCount(booking.adultPassengers, booking.minorPassengers) || origin.id == destination.id) return null
         val returnDate = if (booking.isRoundTrip) booking.inboundDate ?: return null else null
 
         return FlightSearchRequest(

@@ -6,6 +6,7 @@ import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.security.GeneralSecurityException
 import javax.net.ssl.SSLException
 
 suspend fun <T> request(
@@ -35,6 +36,8 @@ suspend fun <T> request(
         }
 
         RequestStatus.Error(type, e.code())
+    } catch (_: GeneralSecurityException) {
+        RequestStatus.Error(RequestErrorType.UNKNOWN)
     } catch (_: SerializationException) {
         RequestStatus.Error(RequestErrorType.INVALID_RESPONSE)
     }

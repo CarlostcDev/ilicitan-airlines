@@ -21,17 +21,17 @@ class AuthInterceptor @Inject constructor(
             throw IOException("Destino de autenticación no permitido")
         }
 
-        val expectedSession = request.tag(SessionTag::class.java)
+        val expectedSession = request.tag(SessionTag::class.java) ?: throw IOException("La petición no está asociada a una sesión")
 
         val session = try {
-            runBlocking { sessionManager.getValidSession() }
+            runBlocking { sessionManager.getValidSession(expectedSession.sessionId) }
         } catch (e: HttpException) {
             throw IOException("No se ha podido renovar la sesión", e)
         } catch (e: GeneralSecurityException) {
             throw IOException("No se ha podido acceder a la sesión", e)
         } ?: throw IOException("No existe una sesión autenticada")
 
-        if (expectedSession != null && expectedSession.sessionId != session.sessionId) {
+        if (expectedSession.sessionId != session.sessionId) {
             throw IOException("La sesión de la petición ya no está disponible")
         }
 

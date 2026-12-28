@@ -9,7 +9,7 @@ import java.time.LocalDate
 @Serializable
 data class CreateReservationRequest(
     val checkoutToken: String,
-    val contactEmail: String,
+    val contactEmail: String? = null,
     val contactPhone: String? = null,
     val adultPassengers: Int,
     val minorPassengers: Int,
@@ -35,13 +35,14 @@ data class CreateReservationRequest(
     @Serializable
     data class Segment(
         val fareId: Long,
+        val commercialFareId: Long,
         val passengers: List<PassengerSelection>
     )
 
     @Serializable
     data class PassengerSelection(
         val passengerNumber: Int,
-        val flightSeatId: Long? = null,
+        val seatId: Long? = null,
         val baggageOptionIds: List<Long>
     )
 }

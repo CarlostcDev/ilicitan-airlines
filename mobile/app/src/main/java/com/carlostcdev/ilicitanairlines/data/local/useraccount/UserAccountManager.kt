@@ -45,7 +45,7 @@ class UserAccountManager @Inject constructor(
                     _state.value = UserAccountState.Loading
 
                     val result = try {
-                        UserAccountState.Success(userAccountRepository.getCurrentUser())
+                        UserAccountState.Success(userAccountRepository.getCurrentUser(sessionId))
                     } catch (_: IOException) {
                         UserAccountState.NetworkError
                     } catch (_: HttpException) {

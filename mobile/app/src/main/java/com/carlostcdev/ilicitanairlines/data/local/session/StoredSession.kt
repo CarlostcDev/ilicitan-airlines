@@ -6,6 +6,12 @@ import java.util.UUID
 
 @Serializable
 sealed interface StoredSession {
+    val sessionKey: String
+        get() = when (this) {
+            Guest -> "guest"
+            is Authenticated -> sessionId
+        }
+
     @Serializable
     data object Guest: StoredSession
 

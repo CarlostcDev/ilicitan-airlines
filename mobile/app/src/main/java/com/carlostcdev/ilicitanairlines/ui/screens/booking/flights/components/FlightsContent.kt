@@ -38,9 +38,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.CommercialFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
+import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
@@ -256,10 +258,10 @@ fun FlightsContent(
 @Composable
 private fun FlightsContentPreview() {
     val fare = FlightFareOptionResponse(
-        id = 1, fareCode = "ECONOMY", cabinClassCode = "ECONOMY",
+        id = 1, cabinClassCode = "ECONOMY",
         cabinClassName = "Economy", availableSeats = 8, basePrice = 434.99,
         totalBasePrice = 434.99, baggageAllowance = 7.0,
-        refundable = false, changeable = true
+        commercialFares = listOf(CommercialFareOptionResponse(1L, CommercialFareType.BASIC, 0.0, 434.99, 434.99, false, false, false, false, false))
     )
 
     val flight = Flight(

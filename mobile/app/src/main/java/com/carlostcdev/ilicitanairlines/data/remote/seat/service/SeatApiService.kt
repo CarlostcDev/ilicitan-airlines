@@ -7,5 +7,5 @@ import retrofit2.http.Query
 
 interface SeatApiService {
     @GET("flight-seats/{flightId}")
-    suspend fun getSeatMap(@Path("flightId") flightId: Long, @Query("cabinClass") cabinClass: String): SeatMapResponse
+    suspend fun getSeatMap(@Path("flightId") flightId: Long, @Query("cabinClass") cabinClass: String, @Query("commercialFareId") commercialFareId: Long): SeatMapResponse
 }

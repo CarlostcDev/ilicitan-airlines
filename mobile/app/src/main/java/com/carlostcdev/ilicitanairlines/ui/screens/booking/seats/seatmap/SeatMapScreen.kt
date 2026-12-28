@@ -54,17 +54,14 @@ fun SeatMapScreen(
     val booking by bookingViewModel.uiState.collectAsStateWithLifecycle()
     val seatsState by seatsViewModel.uiState.collectAsStateWithLifecycle()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val flight = when (flightType) {
-        FlightType.OUTBOUND -> booking.outboundFlight
-        FlightType.INBOUND -> booking.inboundFlight
-    } ?: return
+    val flight = booking[flightType] ?: return
     val previousSeat = seatsState.seats[flightType][passengerNumber]
     val occupiedSeatIds = seatsState.seats[flightType].filterKeys { it != passengerNumber }.values.filterNotNull().map { it.flightSeatId }.toSet()
     val cabinClass = booking.travelClass
     val color = seatsState.getColor(cabinClass)
 
-    LaunchedEffect(flight.id, cabinClass, passengerNumber) {
-        viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
+    LaunchedEffect(flight.id, flight.commercialFareId, passengerNumber, occupiedSeatIds) {
+        viewModel.getSeatMap(flight, previousSeat?.flightSeatId, occupiedSeatIds)
     }
 
     Column(
@@ -88,14 +85,14 @@ fun SeatMapScreen(
                     AppButton(
                         label = stringResource(R.string.retry),
                         onClick = {
-                            viewModel.getSeatMap(flight.id, cabinClass, previousSeat?.flightSeatId)
+                            viewModel.getSeatMap(flight, previousSeat?.flightSeatId, occupiedSeatIds)
                         }
                     )
                 }
             }
             is RequestStatus.Success -> {
                 val seatMap = status.data
-                val selectedSeat = state.selectedSeat?.takeUnless { it.id in occupiedSeatIds }
+                val selectedSeat = state.selectedSeat
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.b15,
@@ -110,7 +107,7 @@ fun SeatMapScreen(
                     ) {
                         listOf(
                             Triple(stringResource(cabinClass.title), seatMap.price, color),
-                            Triple("Ocupado", 0.0, Palette.silverGray)
+                            Triple(stringResource(R.string.seat_occupied), 0.0, Palette.silverGray)
                         ).forEach { [name, price, seatColor] ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -136,7 +133,7 @@ fun SeatMapScreen(
                     }
                 }
                 SeatMapCard(
-                    seats = seatMap.seats.filterNot { it.id in occupiedSeatIds },
+                    seats = state.availableSeats,
                     minRow = seatMap.minRow,
                     maxRow = seatMap.maxRow,
                     maxColumn = seatMap.maxColumn,
@@ -172,7 +169,7 @@ fun SeatMapScreen(
                                 color = Palette.primary
                             )
                             Text(
-                                text = stringResource(R.string.price_added, seatMap.price)
+                                text = stringResource(R.string.price_added, seat.price)
                             )
                         }
                     }
@@ -182,7 +179,7 @@ fun SeatMapScreen(
                     enabled = state.selectedSeat != null,
                     onClick = {
                         state.selectedSeat?.let {
-                            onConfirm(it.toSeat(cabinClass, seatMap.price))
+                            onConfirm(it.toSeat(cabinClass))
                         }
                     }
                 )

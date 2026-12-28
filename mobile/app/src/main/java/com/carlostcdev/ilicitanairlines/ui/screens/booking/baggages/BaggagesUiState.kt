@@ -16,10 +16,11 @@ data class BaggagesUiState(
             selectedReturnBaggageIds.values.any { ids -> ids.any { it !in includedIds } }
 
     fun toAssignments(totalPassengers: Int, isRoundTrip: Boolean): BaggageAssignments {
+        val included = includedIds
         fun createAssignments(selectedIds: Map<Int, Set<Long>>): Map<Int, Set<Baggage>> {
             return (1..totalPassengers).associateWith { passengerNumber ->
                 baggages.filter {
-                    it.id in includedIds || it.id in selectedIds[passengerNumber].orEmpty()
+                    it.id in included || it.id in selectedIds[passengerNumber].orEmpty()
                 }.toSet()
             }
         }

@@ -1,6 +1,7 @@
 package com.carlostcdev.ilicitanairlines.model
 
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 
 data class BaggageAssignments(
     val outbound: Map<Int, Set<Baggage>> = emptyMap(),
@@ -12,7 +13,7 @@ data class BaggageAssignments(
     }
 
     fun isComplete(totalPassengers: Int, isRoundTrip: Boolean): Boolean {
-        if (totalPassengers !in 1..8) return false
+        if (totalPassengers !in BookingRules.MIN_PASSENGERS..BookingRules.MAX_PASSENGERS) return false
         val expected = (1..totalPassengers).toSet()
 
         fun isValid(baggages: Map<Int, Set<Baggage>>): Boolean {

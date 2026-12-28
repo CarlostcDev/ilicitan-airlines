@@ -11,8 +11,9 @@ class LoginViewModel : ViewModel() {
     val uiState = _uiState.asStateFlow()
 
     fun validate(): Boolean {
-        val emailError = AuthValidator.validateEmail(_uiState.value.email.text.toString())
-        val passwordError = AuthValidator.validatePassword(_uiState.value.password.text.toString())
+        val state = _uiState.value
+        val emailError = AuthValidator.validateEmail(state.email.text.toString())
+        val passwordError = AuthValidator.validatePassword(state.password.text.toString())
         _uiState.update {
             it.copy(
                 emailError = emailError,

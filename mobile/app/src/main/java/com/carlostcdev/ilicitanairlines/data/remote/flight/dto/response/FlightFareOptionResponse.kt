@@ -5,13 +5,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FlightFareOptionResponse(
     val id: Long,
-    val fareCode: String,
     val cabinClassCode: String,
     val cabinClassName: String,
     val availableSeats: Int,
     val basePrice: Double,
     val totalBasePrice: Double,
     val baggageAllowance: Double,
-    val refundable: Boolean,
-    val changeable: Boolean
+    val commercialFares: List<CommercialFareOptionResponse>
 )

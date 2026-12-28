@@ -18,4 +18,6 @@
     <string name="flight_status">Estado del vuelo</string>
     <string name="help_contact">Ayuda y contacto</string>
     <string name="boarding_passes">Tarjetas de embarque</string>
+    <string name="booking_step_flights">Vuelos</string>
+    <string name="booking_step_payment">Pago</string>
 </resources>

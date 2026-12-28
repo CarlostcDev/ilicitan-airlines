@@ -12,13 +12,11 @@ class NetworkPaymentRepository @Inject constructor(
     private val paymentApiService: PaymentApiService,
     @param:Authenticated private val authenticatedPaymentApiService: PaymentApiService
 ) : PaymentRepository {
-    override suspend fun createCheckout(request: CreatePaymentCheckoutRequest, sessionId: String?): PaymentCheckoutResponse {
-        return getApiService(sessionId).createCheckout(request, sessionId?.let(::SessionTag))
-    }
+    override suspend fun createCheckout(request: CreatePaymentCheckoutRequest, sessionId: String?): PaymentCheckoutResponse =
+        getApiService(sessionId).createCheckout(request, sessionId?.let(::SessionTag))
 
-    override suspend fun getPaymentStatus(reservationId: Long, checkoutToken: String, sessionId: String?): PaymentStatusResponse {
-        return getApiService(sessionId).getPaymentStatus(reservationId, checkoutToken, sessionId?.let(::SessionTag))
-    }
+    override suspend fun getPaymentStatus(reservationId: Long, checkoutToken: String, sessionId: String?): PaymentStatusResponse =
+        getApiService(sessionId).getPaymentStatus(reservationId, checkoutToken, sessionId?.let(::SessionTag))
 
     private fun getApiService(sessionId: String?): PaymentApiService {
         return if (sessionId == null) paymentApiService else authenticatedPaymentApiService

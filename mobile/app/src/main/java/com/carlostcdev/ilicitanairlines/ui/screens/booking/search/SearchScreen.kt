@@ -38,13 +38,13 @@ import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.ObjectField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DropdownTemplate
@@ -61,10 +61,10 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.formatInputDate
 import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun SearchScreen(
@@ -206,7 +206,7 @@ fun SearchScreen(
                         state = remember(state.selectedTravelType, state.departureDate, state.arrivalDate) {
                             TextFieldState(
                                 initialText = listOfNotNull(state.departureDate, state.arrivalDate)
-                                    .joinToString(" - ", transform = DateTimeFormatter.ofPattern("dd/MM/uuuu")::format)
+                                    .joinToString(" - ", transform = LocalDate::formatInputDate)
                             )
                         },
                         title = stringResource(
@@ -359,7 +359,7 @@ fun SearchScreen(
                                     state = remember(state.selectedTravelType, state.departureDate, state.arrivalDate) {
                                         TextFieldState(
                                             initialText = listOfNotNull(state.departureDate, state.arrivalDate)
-                                                .joinToString(" - ", transform = DateTimeFormatter.ofPattern("dd/MM/uuuu")::format)
+                                                .joinToString(" - ", transform = LocalDate::formatInputDate)
                                         )
                                     },
                                     title = stringResource(

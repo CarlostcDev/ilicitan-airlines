@@ -29,10 +29,13 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.CommercialFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
+import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
+import com.carlostcdev.ilicitanairlines.model.enums.FlightStatus
 import com.carlostcdev.ilicitanairlines.ui.components.containers.FlightRouteTimeline
 import com.carlostcdev.ilicitanairlines.ui.components.containers.IataFlight
 import com.carlostcdev.ilicitanairlines.ui.components.containers.StatusText
@@ -74,12 +77,7 @@ fun FlightCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     StatusText(
-                        text = when (flight.status) {
-                            "SCHEDULED" -> stringResource(R.string.flight_scheduled)
-                            "DELAYED" -> stringResource(R.string.flight_delayed)
-                            "CANCELLED" -> stringResource(R.string.flight_cancelled)
-                            else -> flight.status
-                        },
+                        text = stringResource(FlightStatus.entries.firstOrNull { it.name == flight.status }?.title ?: R.string.flight_status_unknown),
                         status = StatusTextType.fromStatus(flight.status)
                     )
                     IataFlight(
@@ -181,15 +179,13 @@ fun FlightCard(
 private fun FlightCardPreview() {
     val fare = FlightFareOptionResponse(
         id = 1,
-        fareCode = "ECONOMY",
         cabinClassCode = "ECONOMY",
         cabinClassName = "Economy",
         availableSeats = 8,
         basePrice = 649.99,
         totalBasePrice = 1949.97,
         baggageAllowance = 7.0,
-        refundable = false,
-        changeable = true
+        commercialFares = listOf(CommercialFareOptionResponse(1L, CommercialFareType.BASIC, 0.0, 649.99, 1949.97, false, false, false, false, false))
     )
 
     val sampleFlight = Flight(

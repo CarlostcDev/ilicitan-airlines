@@ -37,11 +37,11 @@ fun FlightsScreen(
         onFlightSelected = { flight ->
             if (search.isReturn) {
                 bookingViewModel.uiState.value.outboundFlight?.let {
-                    bookingViewModel.setFlights(it, flight)
+                    bookingViewModel.selectFlight(flight, flight.commercialFareId, isReturn = true)
                     onNavigateToBaggages()
                 }
             } else {
-                bookingViewModel.setFlights(flight, null)
+                bookingViewModel.selectFlight(flight, flight.commercialFareId)
                 if (booking.isRoundTrip) onNavigateToReturn()
                 else onNavigateToBaggages()
             }

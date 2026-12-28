@@ -33,11 +33,11 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
-import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.CountrySelector
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
@@ -50,8 +50,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.formatInputDate
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun PassengerForm(
@@ -210,7 +210,7 @@ fun PassengerForm(
                 AppTextField(
                     state = remember(state.birthDate) {
                         TextFieldState(
-                            initialText = state.birthDate?.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")).orEmpty()
+                            initialText = state.birthDate?.formatInputDate().orEmpty()
                         )
                     },
                     title = stringResource(R.string.birth_date),

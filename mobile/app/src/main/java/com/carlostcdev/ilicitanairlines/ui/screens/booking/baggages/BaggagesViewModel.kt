@@ -10,17 +10,17 @@ import com.carlostcdev.ilicitanairlines.util.mappers.toBaggage
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class BaggagesViewModel @Inject constructor(
     private val baggageRepository: BaggageRepository
-): ViewModel() {
+) : ViewModel() {
     private var baggageJob: Job? = null
     private val _uiState = MutableStateFlow(BaggagesUiState())
     val uiState = _uiState.asStateFlow()

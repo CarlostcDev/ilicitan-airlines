@@ -28,24 +28,21 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideJson(): Json {
-        return Json { ignoreUnknownKeys = true }
-    }
+    fun provideJson(): Json = Json { ignoreUnknownKeys = true }
+
+    private fun clientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+
+    private fun createRetrofit(json: Json, client: OkHttpClient): Retrofit = Retrofit.Builder()
+        .baseUrl(BASE_URL)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
 
     @Provides
     @Singleton
-    fun provideRetrofit(json: Json): Retrofit {
-        val client = OkHttpClient.Builder()
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .build()
-
-        return Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-    }
+    fun provideRetrofit(json: Json): Retrofit = createRetrofit(json, clientBuilder().build())
 
     @Provides
     @Singleton
@@ -54,80 +51,53 @@ object NetworkModule {
         json: Json,
         authInterceptor: AuthInterceptor,
         tokenAuthenticator: TokenAuthenticator
-    ): Retrofit {
-        val client = OkHttpClient.Builder()
+    ): Retrofit = createRetrofit(
+        json,
+        clientBuilder()
             .addInterceptor(authInterceptor)
             .authenticator(tokenAuthenticator)
-            .followRedirects(false)
-            .followSslRedirects(false)
             .build()
-
-        return Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-    }
+    )
 
     @Provides
     @Singleton
-    fun provideAirportApiService(retrofit: Retrofit): AirportApiService {
-        return retrofit.create(AirportApiService::class.java)
-    }
+    fun provideAirportApiService(retrofit: Retrofit): AirportApiService = retrofit.create(AirportApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideFlightApiService(retrofit: Retrofit): FlightApiService {
-        return retrofit.create(FlightApiService::class.java)
-    }
+    fun provideFlightApiService(retrofit: Retrofit): FlightApiService = retrofit.create(FlightApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideBaggageOptionApiService(retrofit: Retrofit): BaggageOptionApiService {
-        return retrofit.create(BaggageOptionApiService::class.java)
-    }
+    fun provideBaggageOptionApiService(retrofit: Retrofit): BaggageOptionApiService = retrofit.create(BaggageOptionApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideSeatApiService(retrofit: Retrofit): SeatApiService {
-        return retrofit.create(SeatApiService::class.java)
-    }
+    fun provideSeatApiService(retrofit: Retrofit): SeatApiService = retrofit.create(SeatApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideAuthApiService(retrofit: Retrofit): AuthApiService {
-        return retrofit.create(AuthApiService::class.java)
-    }
+    fun provideAuthApiService(retrofit: Retrofit): AuthApiService = retrofit.create(AuthApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideUserAccountApiService(@Authenticated retrofit: Retrofit): UserAccountApiService {
-        return retrofit.create(UserAccountApiService::class.java)
-    }
+    fun provideUserAccountApiService(@Authenticated retrofit: Retrofit): UserAccountApiService = retrofit.create(UserAccountApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideReservationApiService(retrofit: Retrofit): ReservationApiService {
-        return retrofit.create(ReservationApiService::class.java)
-    }
+    fun provideReservationApiService(retrofit: Retrofit): ReservationApiService = retrofit.create(ReservationApiService::class.java)
 
     @Provides
     @Singleton
     @Authenticated
-    fun provideAuthenticatedReservationApiService(@Authenticated retrofit: Retrofit): ReservationApiService {
-        return retrofit.create(ReservationApiService::class.java)
-    }
+    fun provideAuthenticatedReservationApiService(@Authenticated retrofit: Retrofit): ReservationApiService = retrofit.create(ReservationApiService::class.java)
 
     @Provides
     @Singleton
-    fun providePaymentApiService(retrofit: Retrofit): PaymentApiService {
-        return retrofit.create(PaymentApiService::class.java)
-    }
+    fun providePaymentApiService(retrofit: Retrofit): PaymentApiService = retrofit.create(PaymentApiService::class.java)
 
     @Provides
     @Singleton
     @Authenticated
-    fun provideAuthenticatedPaymentApiService(@Authenticated retrofit: Retrofit): PaymentApiService {
-        return retrofit.create(PaymentApiService::class.java)
-    }
+    fun provideAuthenticatedPaymentApiService(@Authenticated retrofit: Retrofit): PaymentApiService = retrofit.create(PaymentApiService::class.java)
 }

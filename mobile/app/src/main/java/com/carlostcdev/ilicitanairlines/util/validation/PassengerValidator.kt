@@ -10,16 +10,16 @@ import java.util.Locale
 object PassengerValidator {
     private val countries = Locale.getISOCountries().toSet()
 
-    fun validate(form: PassengerFormState, passengerType: PassengerType, travelStartDate: LocalDate, travelEndDate: LocalDate): PassengerFormErrors {
+    fun validate(form: PassengerFormState, passengerType: PassengerType, travelStartDate: LocalDate, travelEndDate: LocalDate, accountEmail: String? = null): PassengerFormErrors {
         val firstName = form.firstName.text.toString().trim()
         val lastName = form.lastName.text.toString().trim()
-        val email = form.email.text.toString().trim()
+        val email = accountEmail ?: form.email.text.toString().trim()
         val document = form.document
         val documentNumber = document.documentNumber.text.toString().trim()
 
         return PassengerFormErrors(
-            firstName = if (firstName.length > 50) R.string.error_first_name_invalid else AuthValidator.validateFirstName(firstName),
-            lastName = if (lastName.length > 100) R.string.error_last_name_invalid else AuthValidator.validateLastName(lastName),
+            firstName = AuthValidator.validateFirstName(firstName),
+            lastName = AuthValidator.validateLastName(lastName),
             email = AuthValidator.validateEmail(email),
             birthDate = validateBirthDate(form.birthDate, passengerType, travelStartDate),
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
@@ -43,7 +43,8 @@ object PassengerValidator {
         forms: List<PassengerFormState>,
         passengerTypes: List<PassengerType>,
         travelStartDate: LocalDate,
-        travelEndDate: LocalDate
+        travelEndDate: LocalDate,
+        accountEmail: String? = null
     ): List<PassengerFormErrors> {
         require(forms.size == passengerTypes.size)
 
@@ -57,7 +58,7 @@ object PassengerValidator {
         val documentCounts = documentKeys.groupingBy { it }.eachCount()
 
         return forms.mapIndexed { index, form ->
-            val errors = validate(form, passengerTypes[index], travelStartDate, travelEndDate)
+            val errors = validate(form, passengerTypes[index], travelStartDate, travelEndDate, accountEmail)
             val duplicated = documentCounts.getValue(documentKeys[index]) > 1
 
             if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {

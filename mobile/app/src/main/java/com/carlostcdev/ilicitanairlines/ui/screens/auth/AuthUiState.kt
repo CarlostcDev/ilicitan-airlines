@@ -11,7 +11,7 @@ data class AuthUiState(
     val verificationResendAvailableAt: Long = 0L,
     val isLoading: Boolean = false,
     val isSelectingGoogleAccount: Boolean = false,
-    @StringRes val error: Int? = null
+    @param:StringRes val error: Int? = null
 ) {
     val isInitializing: Boolean get() = accountType == AccountType.INITIALIZING
     val isGuest: Boolean get() = accountType == AccountType.GUEST

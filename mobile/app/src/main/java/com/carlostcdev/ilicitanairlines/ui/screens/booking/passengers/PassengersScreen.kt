@@ -53,8 +53,8 @@ fun PassengersScreen(
         viewModel.loadPassengers(isLogged)
     }
 
-    LaunchedEffect(passengerCount) {
-        viewModel.initializePassengers(passengerCount, confirmedPassengers)
+    LaunchedEffect(passengerCount, user?.email, isLogged) {
+        viewModel.initializePassengers(passengerCount, confirmedPassengers, user?.email?.takeIf { isLogged })
     }
 
     LazyColumn(

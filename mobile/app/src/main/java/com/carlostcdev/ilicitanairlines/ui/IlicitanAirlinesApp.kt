@@ -173,7 +173,7 @@ fun IlicitanAirlinesApp(
                     isLogged = authState.isLogged,
                     onNavigateToLogin = { navigateFrom(Home, Login) },
                     onProfile = { navigateToSection(Profile) },
-                    onLogout = {}
+                    onLogout = authViewModel::logout
                 )
             },
             bottomBar = {

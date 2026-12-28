@@ -37,7 +37,9 @@ data class SearchUiState(
     val isRoundTrip: Boolean get() = selectedTravelType == TravelType.ROUND_TRIP
     val isOneWay: Boolean get() = selectedTravelType == TravelType.ONE_WAY
     val isGlobalView: Boolean get() = selectedTab == SearchTab.GLOBAL
-    val isGlobalViewCompleted: Boolean get() = selectedOrigin != null && departureDate != null && (isOneWay || arrivalDate != null)
+    val isGlobalViewCompleted: Boolean get() = selectedOrigin != null && departureDate != null &&
+            (isOneWay || (arrivalDate != null && !arrivalDate.isBefore(departureDate))) &&
+            BookingRules.isValidPassengerCount(passengers, minorPassengers)
     val isSearchCompleted: Boolean get() = isGlobalViewCompleted && selectedDestination != null
     val totalPassengers: Int get() = passengers + minorPassengers
 }

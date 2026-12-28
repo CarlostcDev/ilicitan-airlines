@@ -35,8 +35,8 @@ import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.containers.FareSummaryCard
-import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.containers.StatusText
+import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.enums.StatusTextType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
@@ -141,7 +141,9 @@ fun PaymentScreen(
     }
     var retry by remember(element) { mutableIntStateOf(0) }
 
-    LaunchedEffect(element, reservation?.reservationId, retry) {
+    val merchantName = stringResource(R.string.app_name)
+
+    LaunchedEffect(element, reservation?.reservationId, retry, merchantName) {
         if (element == null || reservation == null) return@LaunchedEffect
 
         configuration = null
@@ -154,7 +156,7 @@ fun PaymentScreen(
                     captureMethod = PaymentSheet.IntentConfiguration.CaptureMethod.Automatic
                 )
             ),
-            configuration = EmbeddedPaymentElement.Configuration.Builder("Ilicitan Airlines")
+            configuration = EmbeddedPaymentElement.Configuration.Builder(merchantName)
                 .googlePay(
                     PaymentSheet.GooglePayConfiguration(
                         environment = PaymentSheet.GooglePayConfiguration.Environment.Test,
