@@ -1,19 +1,23 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,15 +26,18 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
-import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
-import com.carlostcdev.ilicitanairlines.ui.components.DocumentExpiryDatePicker
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.CountrySelector
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DropdownTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.countryName
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerDocumentFormState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -38,6 +45,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun PassengerDocumentForm(
@@ -49,16 +57,6 @@ fun PassengerDocumentForm(
 ) {
     val document = state.document
     val errors = state.errors
-
-    val documentLabel: @Composable (DocumentType) -> String = {
-        stringResource(
-            when (it) {
-                DocumentType.PASSPORT -> R.string.passport
-                DocumentType.ID_CARD -> R.string.id_card
-                DocumentType.OTHER -> R.string.other_document
-            }
-        )
-    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -93,7 +91,7 @@ fun PassengerDocumentForm(
         if (state.savedDocuments.isNotEmpty()) {
             SelectorField(
                 text = state.selectedSavedDocument?.let {
-                    "${documentLabel(it.documentType)} · ${it.maskedDocumentNumber}"
+                    "${stringResource(it.documentType.documentName)} · ${it.maskedDocumentNumber}"
                 }.orEmpty(),
                 title = stringResource(R.string.select_saved_document),
                 style = SelectorFieldStyle.SECONDARY,
@@ -107,39 +105,15 @@ fun PassengerDocumentForm(
                         contentPadding = PaddingValues(AppSpacing.p20),
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
-                        items(state.savedDocuments, key = { it.id }) { document ->
-                            val selected = document.id == state.selectedSavedDocument?.id
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(AppShapes.b5)
-                                    .selectable(
-                                        selected = selected,
-                                        role = Role.RadioButton,
-                                        onClick = {
-                                            onSelectDocument(document.id)
-                                            closeSheet()
-                                        }
-                                    )
-                                    .padding(AppSpacing.p12),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "${documentLabel(document.documentType)} · ${document.maskedDocumentNumber}",
-                                    fontSize = AppTextSizes.t16,
-                                    color = if (selected) Palette.primary else Palette.black,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                RadioButton(
-                                    selected = selected,
-                                    onClick = null,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = Palette.primary,
-                                        unselectedColor = Palette.gray
-                                    )
-                                )
-                            }
+                        items(state.savedDocuments, key = { it.id }) { savedDocument ->
+                            DocumentOption(
+                                text = "${stringResource(savedDocument.documentType.documentName)} · ${savedDocument.maskedDocumentNumber}",
+                                selected = savedDocument.id == state.savedDocumentId,
+                                onClick = {
+                                    onSelectDocument(savedDocument.id)
+                                    closeSheet()
+                                }
+                            )
                         }
                     }
                 }
@@ -158,7 +132,7 @@ fun PassengerDocumentForm(
             }
 
             SelectorField(
-                text = document.documentType?.let { documentLabel(it) }.orEmpty(),
+                text = document.documentType?.let { stringResource(it.documentName) }.orEmpty(),
                 title = stringResource(R.string.select_document_type),
                 errorMsg = errors.documentType?.let { stringResource(it) }.orEmpty()
             ) { onDismiss ->
@@ -170,38 +144,14 @@ fun PassengerDocumentForm(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
                         items(DocumentType.entries, key = { it.name }) { type ->
-                            val selected = type == document.documentType
-
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(AppShapes.b5)
-                                    .selectable(
-                                        selected = selected,
-                                        role = Role.RadioButton,
-                                        onClick = {
-                                            onChangeDocument(document.copy(documentType = type))
-                                            closeSheet()
-                                        }
-                                    )
-                                    .padding(AppSpacing.p12),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = documentLabel(type),
-                                    fontSize = AppTextSizes.t16,
-                                    color = if (selected) Palette.primary else Palette.black,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                RadioButton(
-                                    selected = selected,
-                                    onClick = null,
-                                    colors = RadioButtonDefaults.colors(
-                                        selectedColor = Palette.primary,
-                                        unselectedColor = Palette.gray
-                                    )
-                                )
-                            }
+                            DocumentOption(
+                                text = stringResource(type.documentName),
+                                selected = type == document.documentType,
+                                onClick = {
+                                    onChangeDocument(document.copy(documentType = type))
+                                    closeSheet()
+                                }
+                            )
                         }
                     }
                 }
@@ -214,22 +164,52 @@ fun PassengerDocumentForm(
                 errorMsg = errors.documentNumber?.let { stringResource(it) }.orEmpty()
             )
 
-            CountryPicker(
-                countryCode = document.issuingCountry,
-                title = stringResource(R.string.issuing_country),
-                onCountrySelected = {
-                    onChangeDocument(document.copy(issuingCountry = it))
-                },
-                errorMsg = errors.issuingCountry?.let { stringResource(it) }.orEmpty()
-            )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val fieldWidth = maxWidth
 
-            DocumentExpiryDatePicker(
-                date = document.documentExpiryDate,
-                errorMsg = errors.documentExpiryDate?.let { stringResource(it) }.orEmpty(),
-                onDateSelected = {
-                    onChangeDocument(document.copy(documentExpiryDate = it))
+                SelectorField(
+                    text = countryName(document.issuingCountry),
+                    title = stringResource(R.string.issuing_country),
+                    errorMsg = errors.issuingCountry?.let { stringResource(it) }.orEmpty()
+                ) { onDismiss ->
+                    DropdownTemplate(
+                        onDismiss = onDismiss,
+                        modifier = Modifier.width(fieldWidth)
+                    ) { closeDropdown ->
+                        CountrySelector(
+                            selectedCountry = document.issuingCountry,
+                            modifier = Modifier.width(fieldWidth),
+                            onCountrySelected = {
+                                onChangeDocument(document.copy(issuingCountry = it))
+                                closeDropdown()
+                            }
+                        )
+                    }
                 }
-            )
+            }
+
+            AppTextField(
+                state = remember(document.documentExpiryDate) {
+                    TextFieldState(
+                        initialText = document.documentExpiryDate?.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")).orEmpty()
+                    )
+                },
+                title = stringResource(R.string.document_expiry_date),
+                placeholder = stringResource(R.string.document_expiry_date),
+                errorMsg = errors.documentExpiryDate?.let { stringResource(it) }.orEmpty(),
+                rightIcon = R.drawable.ic_calendar,
+                writable = false
+            ) { onDismiss ->
+                DateSelector(
+                    type = DateSelectorType.DATE,
+                    label = stringResource(R.string.document_expiry_date),
+                    initialDate = document.documentExpiryDate,
+                    onDismiss = onDismiss,
+                    onConfirm = { date, _ ->
+                        onChangeDocument(document.copy(documentExpiryDate = date))
+                    }
+                )
+            }
 
             if (document.documentExpiryDate != null) {
                 AppTextButton(
@@ -240,5 +220,36 @@ fun PassengerDocumentForm(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun DocumentOption(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(AppShapes.b5)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(AppSpacing.p12),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = text,
+            fontSize = AppTextSizes.t16,
+            color = if (selected) Palette.primary else Palette.black,
+            modifier = Modifier.weight(1f)
+        )
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            colors = RadioButtonDefaults.colors(
+                selectedColor = Palette.primary,
+                unselectedColor = Palette.gray
+            )
+        )
     }
 }

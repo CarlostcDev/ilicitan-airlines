@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,15 +10,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,14 +33,17 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
-import com.carlostcdev.ilicitanairlines.ui.components.BirthDatePicker
-import com.carlostcdev.ilicitanairlines.ui.components.CountryPicker
 import com.carlostcdev.ilicitanairlines.ui.components.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorFieldStyle
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.CountrySelector
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelector
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DateSelectorType
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.DropdownTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.countryName
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.passengers.PassengerFormState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -44,6 +51,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 @Composable
 fun PassengerForm(
@@ -199,17 +207,52 @@ fun PassengerForm(
                     errorMsg = state.errors.email?.let { stringResource(it) }.orEmpty()
                 )
 
-                BirthDatePicker(
-                    date = state.birthDate,
-                    onDateSelected = onChangeBirthDate,
-                    errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty()
-                )
+                AppTextField(
+                    state = remember(state.birthDate) {
+                        TextFieldState(
+                            initialText = state.birthDate?.format(DateTimeFormatter.ofPattern("dd/MM/uuuu")).orEmpty()
+                        )
+                    },
+                    title = stringResource(R.string.birth_date),
+                    placeholder = stringResource(R.string.birth_date),
+                    errorMsg = state.errors.birthDate?.let { stringResource(it) }.orEmpty(),
+                    rightIcon = R.drawable.ic_calendar,
+                    writable = false
+                ) { onDismiss ->
+                    DateSelector(
+                        type = DateSelectorType.DATE,
+                        label = stringResource(R.string.birth_date),
+                        minDate = LocalDate.of(1900, 1, 1),
+                        maxDate = LocalDate.now(),
+                        initialDate = state.birthDate,
+                        onDismiss = onDismiss,
+                        onConfirm = { date, _ -> onChangeBirthDate(date) }
+                    )
+                }
 
-                CountryPicker(
-                    countryCode = state.nationalityCountry,
-                    onCountrySelected = onChangeNationality,
-                    errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
-                )
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val fieldWidth = maxWidth
+
+                    SelectorField(
+                        text = countryName(state.nationalityCountry),
+                        title = stringResource(R.string.nationality),
+                        errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
+                    ) { onDismiss ->
+                        DropdownTemplate(
+                            onDismiss = onDismiss,
+                            modifier = Modifier.width(fieldWidth)
+                        ) { closeDropdown ->
+                            CountrySelector(
+                                selectedCountry = state.nationalityCountry,
+                                modifier = Modifier.width(fieldWidth),
+                                onCountrySelected = {
+                                    onChangeNationality(it)
+                                    closeDropdown()
+                                }
+                            )
+                        }
+                    }
+                }
 
                 SelectorField(
                     text = state.gender?.let { stringResource(it.genderName) }.orEmpty(),
