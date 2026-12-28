@@ -1,5 +1,7 @@
 package com.ilicitan_airlines.backend.global.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import com.ilicitan_airlines.backend.payment.service.PaymentReconciliationService;
 import com.nimbusds.jose.shaded.gson.JsonParser;
 import com.nimbusds.jose.shaded.gson.JsonSyntaxException;
@@ -30,6 +32,7 @@ public class PaymentWebhookController {
     private String webhookSecret;
 
     @PostMapping(value = "/webhook", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(summary = "Recibir un evento firmado de Stripe Test")
     public ResponseEntity<Void> receiveWebhook(
             @RequestBody byte[] payload,
             @RequestHeader("Stripe-Signature") String signature

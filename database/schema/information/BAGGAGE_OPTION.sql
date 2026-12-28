@@ -13,4 +13,4 @@ CREATE TABLE baggage_option (
     CONSTRAINT uk_baggage_option_type UNIQUE (type),
     CONSTRAINT chk_baggage_option_weight CHECK (weight_kg > 0),
     CONSTRAINT chk_baggage_option_price CHECK (price_amount >= 0)
-);
+) ENGINE=InnoDB;

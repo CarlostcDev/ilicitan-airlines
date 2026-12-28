@@ -16,13 +16,13 @@ public record FlightOptionResponse(
         @Schema(description = "Código IATA del aeropuerto de origen", example = "ALC")
         String originIata,
 
-        @Schema(description = "Código IATA del aeropuerto de destino", example = "NRT")
+        @Schema(description = "Código IATA del aeropuerto de destino", example = "MAD")
         String destinationIata,
 
         @Schema(description = "Fecha y hora local programada de salida", example = "2027-06-15T10:30:00")
         LocalDateTime departureTime,
 
-        @Schema(description = "Fecha y hora local programada de llegada", example = "2027-06-16T08:45:00")
+        @Schema(description = "Fecha y hora local programada de llegada", example = "2027-06-15T11:35:00")
         LocalDateTime arrivalTime,
 
         @Schema(description = "Fecha y hora local estimada de salida")
@@ -31,7 +31,7 @@ public record FlightOptionResponse(
         @Schema(description = "Fecha y hora local estimada de llegada")
         LocalDateTime estimatedArrivalTime,
 
-        @Schema(description = "Duración programada del vuelo en minutos", example = "780")
+        @Schema(description = "Duración programada del vuelo en minutos", example = "65")
         Long durationMinutes,
 
         @Schema(description = "Estado actual del vuelo", example = "SCHEDULED")

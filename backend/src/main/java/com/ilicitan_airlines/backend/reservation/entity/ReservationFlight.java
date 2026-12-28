@@ -1,5 +1,6 @@
 package com.ilicitan_airlines.backend.reservation.entity;
 
+import com.ilicitan_airlines.backend.flight.entity.CommercialFare;
 import com.ilicitan_airlines.backend.flight.entity.Flight;
 import com.ilicitan_airlines.backend.flight.entity.FlightFare;
 import com.ilicitan_airlines.backend.reservation.enums.ReservationFlightStatus;
@@ -35,6 +36,10 @@ public class ReservationFlight {
     @JoinColumn(name = "flight_fare_id", nullable = false)
     private FlightFare flightFare;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "commercial_fare_id", nullable = false)
+    private CommercialFare commercialFare;
+
     @NotNull
     @Positive
     @Column(name = "segment_number", nullable = false)
@@ -51,14 +56,20 @@ public class ReservationFlight {
     private BigDecimal priceAmount;
 
     @Builder
-    public ReservationFlight(Reservation reservation, Flight flight, FlightFare flightFare, Byte segmentNumber,
+    public ReservationFlight(Reservation reservation, Flight flight, FlightFare flightFare, CommercialFare commercialFare, Byte segmentNumber,
                              ReservationFlightStatus status, BigDecimal priceAmount) {
         this.reservation = reservation;
         this.flight = flight;
         this.flightFare = flightFare;
+        this.commercialFare = commercialFare;
         this.segmentNumber = segmentNumber;
         this.status = status != null ? status : ReservationFlightStatus.PENDING;
         this.priceAmount = priceAmount;
+    }
+
+    public void cancelConfirmed() {
+        if (status != ReservationFlightStatus.CONFIRMED) throw new IllegalStateException("El trayecto no está confirmado");
+        status = ReservationFlightStatus.CANCELLED;
     }
 
     public void cancelPending() {

@@ -18,7 +18,7 @@ public class Flight {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "flight_iata", insertable = false, updatable = false)
+    @Column(name = "flight_iata", length = 5, insertable = false, updatable = false)
     private String flightIata;
 
     @NotBlank
@@ -84,5 +84,10 @@ public class Flight {
         this.estimatedDepartureUtc = estimatedDepartureUtc;
         this.estimatedArrivalUtc = estimatedArrivalUtc;
         this.status = status != null ? status : FlightStatus.CANCELLED;
+    }
+
+    public void startBoarding() {
+        if (status != FlightStatus.SCHEDULED && status != FlightStatus.DELAYED) throw new IllegalStateException("El vuelo no admite embarque");
+        status = FlightStatus.BOARDING;
     }
 }

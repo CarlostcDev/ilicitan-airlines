@@ -16,8 +16,8 @@ public class FlightSeatController {
     private final FlightSeatService flightSeatService;
 
     @GetMapping("/{flightId}")
-    @Operation(summary = "Get the seat map of a flight by cabin class")
-    public ResponseEntity<SeatMapResponse> getSeatMap(@PathVariable Long flightId, @RequestParam String cabinClass) {
-        return ResponseEntity.ok(flightSeatService.getSeatMap(flightId, cabinClass));
+    @Operation(summary = "Consultar el mapa de asientos", description = "Devuelve los asientos físicos y su precio de selección según la tarifa comercial")
+    public ResponseEntity<SeatMapResponse> getSeatMap(@PathVariable Long flightId, @RequestParam String cabinClass, @RequestParam Long commercialFareId) {
+        return ResponseEntity.ok(flightSeatService.getSeatMap(flightId, cabinClass, commercialFareId));
     }
 }

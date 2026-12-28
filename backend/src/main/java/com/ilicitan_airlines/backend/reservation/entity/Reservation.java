@@ -88,6 +88,11 @@ public class Reservation {
         return status == ReservationStatus.PENDING && checkoutExpiresAt != null && !checkoutExpiresAt.isAfter(now);
     }
 
+    public void cancelConfirmed() {
+        if (status != ReservationStatus.CONFIRMED) throw new IllegalStateException("La reserva no está confirmada");
+        status = ReservationStatus.CANCELLED;
+    }
+
     public void cancelPending() {
         if (status != ReservationStatus.PENDING) {
             throw new IllegalStateException("La reserva no está pendiente");

@@ -70,6 +70,11 @@ public class Payment {
         this.paidAt = paidAt;
     }
 
+    public void markFullyRefunded() {
+        if (status != PaymentStatus.COMPLETED) throw new IllegalStateException("El pago no admite reembolso completo");
+        status = PaymentStatus.REFUNDED;
+    }
+
     public void startCheckout() {
         if (!canExpireLocally()) {
             throw new IllegalStateException("El proceso de pago ya se ha iniciado");

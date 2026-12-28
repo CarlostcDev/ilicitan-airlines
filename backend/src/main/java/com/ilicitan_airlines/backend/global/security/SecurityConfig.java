@@ -58,17 +58,29 @@ public class SecurityConfig {
                                 "/auth/logout",
                                 "/flights/search",
                                 "/flights/search/global",
-                                "/reservations"
+                                "/reservations",
+                                "/reservations/access",
+                                "/reservations/*/cancel",
+                                "/reservations/*/flights/*/checkin"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/reservations").authenticated()
                         .requestMatchers(HttpMethod.GET,
                                 "/payments/*/status",
                                 "/payments/return",
                                 "/airports/departures",
                                 "/airports/departures/*",
                                 "/baggage-options",
-                                "/flight-seats/*"
+                                "/flight-seats/*",
+                                "/reservations/*",
+                                "/reservations/*/flights",
+                                "/reservations/*/flights/*",
+                                "/reservations/*/flights/*/checkin",
+                                "/reservations/*/flights/*/boarding-passes",
+                                "/reservations/*/tickets/*/api-data"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/reservations/*/tickets/*/api-data").permitAll()
                         .requestMatchers(
+                                "/admin/boarding-passes/scan",
                                 "/admin/aircrafts/**",
                                 "/admin/aircraft-models/**",
                                 "/admin/airports/**",
@@ -154,7 +166,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of("https://ilicitan-airlines.com", "https://api.ilicitan-airlines.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-CSRF-TOKEN", "X-Checkout-Token"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-CSRF-TOKEN", "X-Checkout-Token", "X-Reservation-Token"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);

@@ -18,6 +18,7 @@ public class PassengerDocumentCryptoService {
     private static final String ALGORITHM = "AES/GCM/NoPadding";
     private static final byte VERSION = 1;
     private static final byte RESERVATION_CONTEXT = 2;
+    private static final byte API_CONTEXT = 3;
     private static final int IV_LENGTH = 12;
     private static final int TAG_LENGTH = 128;
 
@@ -48,6 +49,18 @@ public class PassengerDocumentCryptoService {
 
     public String decryptReservationDocument(byte[] content, Long reservationId, byte passengerNumber) {
         return decrypt(content, reservationAssociatedData(reservationId, passengerNumber));
+    }
+
+    public byte[] encryptApiDocument(String documentNumber, Long ticketId) {
+        return encrypt(documentNumber, apiAssociatedData(ticketId));
+    }
+
+    public String decryptApiDocument(byte[] content, Long ticketId) {
+        return decrypt(content, apiAssociatedData(ticketId));
+    }
+
+    private byte[] apiAssociatedData(Long ticketId) {
+        return ByteBuffer.allocate(2 + Long.BYTES).put(VERSION).put(API_CONTEXT).putLong(ticketId).array();
     }
 
     private byte[] encrypt(String documentNumber, byte[] associatedData) {

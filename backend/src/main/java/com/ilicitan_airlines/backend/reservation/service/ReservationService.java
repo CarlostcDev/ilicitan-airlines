@@ -1,9 +1,12 @@
 package com.ilicitan_airlines.backend.reservation.service;
 
+import com.ilicitan_airlines.backend.flight.entity.CommercialFare;
 import com.ilicitan_airlines.backend.flight.entity.FlightFare;
 import com.ilicitan_airlines.backend.flight.repository.FlightFareRepository;
 import com.ilicitan_airlines.backend.flight.repository.FlightRepository;
 import com.ilicitan_airlines.backend.flight.repository.FlightSeatRepository;
+import com.ilicitan_airlines.backend.flight.service.CommercialFareService;
+import com.ilicitan_airlines.backend.flight.service.FlightSeatService;
 import com.ilicitan_airlines.backend.identify.entity.UserAccount;
 import com.ilicitan_airlines.backend.identify.enums.UserAccountStatus;
 import com.ilicitan_airlines.backend.identify.repository.UserAccountRepository;
@@ -13,6 +16,7 @@ import com.ilicitan_airlines.backend.information.entity.Baggage;
 import com.ilicitan_airlines.backend.information.entity.BaggageOption;
 import com.ilicitan_airlines.backend.information.entity.Ticket;
 import com.ilicitan_airlines.backend.information.enums.BaggageStatus;
+import com.ilicitan_airlines.backend.information.enums.BaggageType;
 import com.ilicitan_airlines.backend.information.enums.TicketStatus;
 import com.ilicitan_airlines.backend.information.repository.BaggageOptionRepository;
 import com.ilicitan_airlines.backend.information.repository.BaggageRepository;
@@ -60,6 +64,8 @@ public class ReservationService {
     private final FlightRepository flightRepository;
     private final FlightFareRepository flightFareRepository;
     private final FlightSeatRepository flightSeatRepository;
+    private final FlightSeatService flightSeatService;
+    private final CommercialFareService commercialFareService;
     private final BaggageOptionRepository baggageOptionRepository;
     private final BaggageRepository baggageRepository;
     private final TicketRepository ticketRepository;
@@ -76,6 +82,9 @@ public class ReservationService {
         ReservationServiceValidator.validateRequest(request);
 
         UserAccount user = resolveUser(userId);
+        if (user == null && (request.contactEmail() == null || request.contactEmail().isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El correo de contacto es obligatorio para invitados");
+        }
         byte[] checkoutTokenHash = tokenService.hashOpaqueToken(request.checkoutToken());
 
         var existing = findExistingCheckout(checkoutTokenHash, userId);
@@ -91,6 +100,10 @@ public class ReservationService {
         ReservationServiceValidator.validateItinerary(request, fares, checkoutExpiresAt);
 
         List<BaggageOption> activeBaggages = baggageOptionRepository.findAllByStatusOrderByIdAsc(BaggageStatus.ACTIVE);
+        if (activeBaggages.stream().noneMatch(baggage -> baggage.getType() == BaggageType.PERSONAL_ITEM
+                && baggage.getPrice().signum() == 0 && baggage.getWeight().compareTo(BigDecimal.valueOf(7)) == 0)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No está configurada la mochila básica gratuita de 7 kg");
+        }
         List<PricedSegment> pricedSegments = new ArrayList<>();
         int totalPassengers = request.passengers().size();
 
@@ -112,7 +125,7 @@ public class ReservationService {
                             .userAccount(user)
                             .bookingReference(generateBookingReference())
                             .status(ReservationStatus.PENDING)
-                            .contactEmail(request.contactEmail().trim())
+                            .contactEmail(user == null ? request.contactEmail().trim() : user.getEmail())
                             .contactPhone(request.contactPhone())
                             .totalAmount(totalAmount)
                             .checkoutTokenHash(checkoutTokenHash)
@@ -238,38 +251,40 @@ public class ReservationService {
                 .findFirst()
                 .orElse(null);
 
+        CommercialFare commercialFare = commercialFareService.getById(segment.commercialFareId());
         var seatMap = flightSeatRepository.findSeatMap(flightId, cabinClass);
 
         ReservationServiceValidator.validateAvailability(segment, totalPassengers, availability, seatMap, activeBaggages);
 
         Map<Long, FlightSeatRepository.SeatMapRow> seats = seatMap.stream()
-                .collect(Collectors.toMap(FlightSeatRepository.SeatMapRow::getId, seat -> seat));
+                .collect(Collectors.toMap(FlightSeatRepository.SeatMapRow::getSeatId, seat -> seat));
 
         List<PricedPassengerSelection> selections = new ArrayList<>();
 
         for (var passenger : segment.passengers()) {
-            Long seatId = passenger.flightSeatId();
+            Long seatId = passenger.seatId();
 
-            BigDecimal seatPrice = seatId != null ? seats.get(seatId).getPrice() : BigDecimal.ZERO;
+            BigDecimal seatPrice = seatId != null ? commercialFare.seatPrice(seats.get(seatId).getPrice()) : BigDecimal.ZERO;
+            BigDecimal baseFare = commercialFare.priceFor(fare.getBasePrice());
 
             List<BaggageOption> baggages = activeBaggages.stream()
-                    .filter(baggage -> baggage.getPrice().signum() == 0 || passenger.baggageOptionIds().contains(baggage.getId()))
+                    .filter(baggage -> baggage.getType() == BaggageType.PERSONAL_ITEM || passenger.baggageOptionIds().contains(baggage.getId()))
                     .toList();
 
             BigDecimal baggagePrice = baggages.stream()
                     .map(BaggageOption::getPrice)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-            BigDecimal totalAmount = fare.getBasePrice().add(seatPrice).add(baggagePrice);
+            BigDecimal totalAmount = baseFare.add(seatPrice).add(baggagePrice);
 
-            selections.add(new PricedPassengerSelection(passenger.passengerNumber(), seatId, baggages, totalAmount));
+            selections.add(new PricedPassengerSelection(passenger.passengerNumber(), seatId, baggages, baseFare, seatPrice, totalAmount));
         }
 
         BigDecimal totalAmount = selections.stream()
                 .map(PricedPassengerSelection::totalAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new PricedSegment(fare, selections, totalAmount);
+        return new PricedSegment(fare, commercialFare, selections, totalAmount);
     }
 
     private Map<Integer, ReservationPassenger> savePassengers(Reservation reservation,
@@ -314,6 +329,7 @@ public class ReservationService {
                         .reservation(reservation)
                         .flight(fare.getFlight())
                         .flightFare(fare)
+                        .commercialFare(segment.commercialFare())
                         .segmentNumber(segmentNumber)
                         .status(ReservationFlightStatus.PENDING)
                         .priceAmount(segment.totalAmount())
@@ -325,12 +341,13 @@ public class ReservationService {
                     Ticket.builder()
                             .reservationFlight(reservationFlight)
                             .reservationPassenger(passengers.get(selection.passengerNumber()))
-                            .flightSeat(selection.flightSeatId() != null
-                                    ? flightSeatRepository.getReferenceById(selection.flightSeatId())
+                            .flightSeat(selection.seatId() != null
+                                    ? flightSeatService.materializeSeat(fare.getFlight().getId(), selection.seatId())
                                     : null)
                             .ticketNumber(generateTicketNumber())
                             .status(TicketStatus.PENDING)
-                            .baseFare(fare.getBasePrice())
+                            .baseFare(selection.baseFare())
+                            .seatSelectionPrice(selection.seatPrice())
                             .taxes(BigDecimal.ZERO)
                             .build()
             );
@@ -342,6 +359,7 @@ public class ReservationService {
                                 .baggageOption(baggage)
                                 .quantity((byte) 1)
                                 .weight(baggage.getWeight())
+                                .unitPrice(baggage.getPrice())
                                 .build()
                 );
             }
@@ -387,13 +405,16 @@ public class ReservationService {
 
     private record PricedPassengerSelection(
             Integer passengerNumber,
-            Long flightSeatId,
+            Long seatId,
             List<BaggageOption> baggages,
+            BigDecimal baseFare,
+            BigDecimal seatPrice,
             BigDecimal totalAmount
     ) {}
 
     private record PricedSegment(
             FlightFare fare,
+            CommercialFare commercialFare,
             List<PricedPassengerSelection> passengers,
             BigDecimal totalAmount
     ) {}

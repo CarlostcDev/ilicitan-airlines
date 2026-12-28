@@ -1,5 +1,7 @@
 package com.ilicitan_airlines.backend.logging.controller.admin;
 
+import io.swagger.v3.oas.annotations.Operation;
+
 import com.ilicitan_airlines.backend.logging.dto.admin.response.ActivityLogsResponse;
 import com.ilicitan_airlines.backend.logging.enums.LogLevelFilter;
 import com.ilicitan_airlines.backend.logging.service.ActivityLogsService;
@@ -27,6 +29,7 @@ public class ActivityLogsAdminController {
     private final ActivityLogsService activityLogsService;
 
     @GetMapping("/global")
+    @Operation(summary = "Consultar los registros de actividad de administración")
     public ActivityLogsResponse getLogs(
             @RequestParam(defaultValue = "1000") @Min(1) @Max(1000) int lines,
             @RequestParam(defaultValue = "ALL") LogLevelFilter level,

@@ -7,6 +7,7 @@ import com.ilicitan_airlines.backend.flight.dto.user.response.FlightOptionRespon
 import com.ilicitan_airlines.backend.flight.dto.user.response.FlightSearchResponse;
 import com.ilicitan_airlines.backend.flight.dto.user.response.GlobalFlightDestinationResponse;
 import com.ilicitan_airlines.backend.flight.entity.Flight;
+import com.ilicitan_airlines.backend.flight.mapper.FlightFareMapper;
 import com.ilicitan_airlines.backend.flight.enums.FlightStatus;
 import com.ilicitan_airlines.backend.flight.repository.FlightFareRepository;
 import com.ilicitan_airlines.backend.flight.repository.FlightRepository;
@@ -40,6 +41,21 @@ public class FlightService {
     private final FlightRepository flightRepository;
     private final FlightFareRepository flightFareRepository;
     private final AirportRepository airportRepository;
+    private final CommercialFareService commercialFareService;
+
+    @Transactional
+    public void startBoarding(Long flightId) {
+        Flight flight = flightRepository.findByIdForUpdate(flightId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vuelo no encontrado"));
+        if (flight.getStatus() == FlightStatus.BOARDING) return;
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime departure = flight.getEstimatedDepartureUtc() != null ? flight.getEstimatedDepartureUtc() : flight.getScheduledDepartureUtc();
+        if ((flight.getStatus() != FlightStatus.SCHEDULED && flight.getStatus() != FlightStatus.DELAYED)
+                || now.isBefore(flight.getScheduledDepartureUtc().minusHours(1)) || !now.isBefore(departure)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El embarque solo puede empezar tras el cierre del check-in y antes de la salida");
+        }
+        flight.startBoarding();
+    }
 
     @Transactional(readOnly = true)
     public FlightSearchResponse searchFlights(FlightSearchRequest request) {
@@ -92,12 +108,15 @@ public class FlightService {
                 .filter(fare -> fare.getAvailableSeats() >= passengers)
                 .collect(Collectors.groupingBy(FlightFareRepository.FareAvailability::getFlightId));
 
+        var commercialFares = commercialFareService.getAll();
+        if (commercialFares.isEmpty()) return List.of();
+
         List<FlightOptionResponse> results = new ArrayList<>();
 
         for (Flight flight : flights) {
             List<FlightFareOptionResponse> fares = faresByFlight.getOrDefault(flight.getId(), List.of())
                     .stream()
-                    .map(fare -> toFlightFareOptionResponse(fare, passengers))
+                    .map(fare -> FlightFareMapper.toResponse(fare, passengers, commercialFares, flight.getAircraft().getStarlink()))
                     .toList();
 
             if (!fares.isEmpty()) {
@@ -125,21 +144,6 @@ public class FlightService {
                 flight.getStatus(),
                 flight.getAircraft().getAircraftModel().getManufacturer() + " " + flight.getAircraft().getAircraftModel().getModel(),
                 fares
-        );
-    }
-
-    private FlightFareOptionResponse toFlightFareOptionResponse(FlightFareRepository.FareAvailability fare, Integer passengers) {
-        return new FlightFareOptionResponse(
-                fare.getId(),
-                fare.getFareCode(),
-                fare.getCabinClassCode(),
-                fare.getCabinClassName(),
-                fare.getAvailableSeats(),
-                fare.getBasePrice(),
-                fare.getBasePrice().multiply(BigDecimal.valueOf(passengers)),
-                fare.getBaggageAllowance(),
-                fare.getRefundable() == 1,
-                fare.getChangeable() == 1
         );
     }
 
@@ -194,12 +198,16 @@ public class FlightService {
                 .distinct()
                 .toList();
 
+        var commercialFares = commercialFareService.getAll();
+        if (commercialFares.isEmpty()) return List.of();
+        var minSurcharge = commercialFares.getFirst().getSurcharge();
+
         Map<Long, BigDecimal> prices = flightFareRepository.findAvailableFares(flightIds, request.cabinClass())
                 .stream()
                 .filter(fare -> fare.getAvailableSeats() >= request.passengers())
                 .collect(Collectors.toMap(
                         FlightFareRepository.FareAvailability::getFlightId,
-                        fare -> fare.getBasePrice().multiply(BigDecimal.valueOf(request.passengers())),
+                        fare -> fare.getBasePrice().add(minSurcharge).multiply(BigDecimal.valueOf(request.passengers())),
                         BigDecimal::min
                 ));
 

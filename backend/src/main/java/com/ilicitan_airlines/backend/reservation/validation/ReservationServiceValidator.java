@@ -71,7 +71,7 @@ public final class ReservationServiceValidator {
             Set<Long> selectedSeats = new HashSet<>();
 
             for (var passenger : segment.passengers()) {
-                if (passenger.flightSeatId() != null && !selectedSeats.add(passenger.flightSeatId())) {
+                if (passenger.seatId() != null && !selectedSeats.add(passenger.seatId())) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Existen asientos duplicados");
                 }
 
@@ -153,15 +153,15 @@ public final class ReservationServiceValidator {
         }
 
         Map<Long, FlightSeatRepository.SeatMapRow> seats = seatMap.stream()
-                .collect(Collectors.toMap(FlightSeatRepository.SeatMapRow::getId, seat -> seat));
+                .collect(Collectors.toMap(FlightSeatRepository.SeatMapRow::getSeatId, seat -> seat));
 
         Set<Long> baggageIds = activeBaggages.stream()
                 .map(BaggageOption::getId)
                 .collect(Collectors.toSet());
 
         for (var passenger : segment.passengers()) {
-            if (passenger.flightSeatId() != null) {
-                var seat = seats.get(passenger.flightSeatId());
+            if (passenger.seatId() != null) {
+                var seat = seats.get(passenger.seatId());
 
                 if (seat == null) {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El asiento no pertenece a la tarifa seleccionada");

@@ -5,6 +5,7 @@ import com.ilicitan_airlines.backend.information.enums.BaggageType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
@@ -16,7 +17,7 @@ public record BaggageOptionUpdateAdminRequest(
         @Schema(description = "Tipo del equipaje", example = "CABIN")
         BaggageType type,
 
-        @Schema(description = "Límite del peso del equipaje", example = "7")
+        @Schema(description = "Límite de peso del equipaje en kg", example = "7")
         @Positive BigDecimal weight,
 
         @Schema(description = "Límite de profundidad del equipaje", example = "40")
@@ -28,8 +29,8 @@ public record BaggageOptionUpdateAdminRequest(
         @Schema(description = "Límite de altura del equipaje", example = "20")
         @Positive Short height,
 
-        @Schema(description = "Precio del equipaje", example = "23.99")
-        @Positive BigDecimal price,
+        @Schema(description = "Precio del equipaje en EUR; la mochila básica es gratuita", example = "23.99")
+        @PositiveOrZero BigDecimal price,
 
         @Schema(description = "Estado del equipaje", example = "ACTIVE")
         BaggageStatus status

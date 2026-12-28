@@ -3,6 +3,7 @@ package com.ilicitan_airlines.backend.aircraft.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import java.math.BigDecimal;
 
 @Entity
 @Getter
@@ -24,9 +25,15 @@ public class CabinClass {
     @Column(name = "name", nullable = false, length = 50)
     private String name;
 
+    @NotNull
+    @PositiveOrZero
+    @Column(name = "seat_selection_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal seatSelectionPrice;
+
     @Builder
-    public CabinClass(String code, String name) {
+    public CabinClass(String code, String name, BigDecimal seatSelectionPrice) {
         this.code = code;
         this.name = name;
+        this.seatSelectionPrice = seatSelectionPrice != null ? seatSelectionPrice : BigDecimal.ZERO;
     }
 }

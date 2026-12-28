@@ -3,9 +3,14 @@ package com.ilicitan_airlines.backend.reservation.controller.user;
 import com.ilicitan_airlines.backend.global.enums.RateLimitScope;
 import com.ilicitan_airlines.backend.global.service.RateLimitService;
 import com.ilicitan_airlines.backend.reservation.dto.user.request.CreateReservationRequest;
-import com.ilicitan_airlines.backend.reservation.dto.user.response.ReservationCheckoutResponse;
+import com.ilicitan_airlines.backend.reservation.dto.user.request.ReservationAccessRequest;
+import com.ilicitan_airlines.backend.reservation.dto.user.response.*;
+import com.ilicitan_airlines.backend.reservation.service.ReservationAccessService;
+import com.ilicitan_airlines.backend.reservation.service.ReservationQueryService;
+import com.ilicitan_airlines.backend.reservation.service.ReservationCancellationService;
 import com.ilicitan_airlines.backend.reservation.service.ReservationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -28,6 +33,9 @@ import java.util.Locale;
 @Tag(name = "Reservations", description = "Management and viewing of a user's reservations")
 public class ReservationController {
     private final ReservationService reservationService;
+    private final ReservationAccessService accessService;
+    private final ReservationQueryService queryService;
+    private final ReservationCancellationService cancellationService;
     private final RateLimitService rateLimitService;
 
     @Value("${reservation.create.max-requests-per-ip}")
@@ -41,6 +49,35 @@ public class ReservationController {
 
     @Value("${reservation.create.window-minutes}")
     private long windowMinutes;
+
+    @GetMapping
+    @Operation(summary = "Obtener reservas de la cuenta autenticada", description = "Lista paginada de reservas propias, incluidos todos sus trayectos", security = @SecurityRequirement(name = "bearerAuth"))
+    public ResponseEntity<ReservationPageResponse> getReservations(@AuthenticationPrincipal Jwt jwt,
+                                                                  @RequestParam(defaultValue = "0") int page,
+                                                                  @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(queryService.getReservations(jwt, page, size));
+    }
+
+    @PostMapping("/access")
+    @Operation(summary = "Añadir una reserva mediante localizador y pasajero", description = "Verifica los datos y emite una credencial temporal específica de la reserva")
+    public ResponseEntity<ReservationAccessResponse> openReservation(@Valid @RequestBody ReservationAccessRequest request,
+                                                                      @Parameter(hidden = true) @RequestHeader("CF-Connecting-IP") String ip) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(accessService.open(request, ip));
+    }
+
+    @GetMapping("/{reservationId}")
+    @Operation(summary = "Consultar una reserva", description = "Requiere ser propietario autenticado o presentar la credencial de la reserva", security = {@SecurityRequirement(name = "bearerAuth"), @SecurityRequirement(name = "reservationAccess")})
+    public ResponseEntity<ReservationDetailResponse> getReservation(@AuthenticationPrincipal Jwt jwt, @PathVariable Long reservationId,
+                                                                    @RequestHeader(value = "X-Reservation-Token", required = false) String token) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(queryService.getReservation(reservationId, jwt, token));
+    }
+
+    @PostMapping("/{reservationId}/cancel")
+    @Operation(summary = "Cancelar una reserva completa", description = "Solo antes de realizar cualquier check-in; solicita el reembolso de los segmentos reembolsables", security = {@SecurityRequirement(name = "bearerAuth"), @SecurityRequirement(name = "reservationAccess")})
+    public ResponseEntity<ReservationCancellationResponse> cancelReservation(@AuthenticationPrincipal Jwt jwt, @PathVariable Long reservationId,
+                                                                             @RequestHeader(value = "X-Reservation-Token", required = false) String token) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(cancellationService.cancel(reservationId, jwt, token));
+    }
 
     @PostMapping
     @Operation(summary = "Crear una reserva pendiente de pago")
@@ -66,6 +103,9 @@ public class ReservationController {
                 throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
             }
         } else {
+            if (request.contactEmail() == null || request.contactEmail().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El correo de contacto es obligatorio para invitados");
+            }
             String email = request.contactEmail().trim().toLowerCase(Locale.ROOT);
 
             if (!rateLimitService.tryAcquire(RateLimitScope.RESERVATION_CREATE_EMAIL, email, maxRequestsPerEmail, window)) {

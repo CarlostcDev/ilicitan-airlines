@@ -10,6 +10,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import org.hibernate.annotations.Generated;
 
 @Entity
 @Getter
@@ -45,6 +46,7 @@ public class BoardingPass {
     @Column(name = "boarding_zone", length = 20)
     private String boardingZone;
 
+    @Generated
     @Column(name = "issued_at_utc", insertable = false, updatable = false, nullable = false)
     private LocalDateTime issuedAt;
 
@@ -56,5 +58,10 @@ public class BoardingPass {
         this.gate = gate;
         this.boardingGroup = boardingGroup;
         this.boardingZone = boardingZone;
+    }
+
+    public void replaceLegacyTestCode(String code) {
+        if (!qrToken.startsWith("ILBP-") || !qrToken.endsWith("-TEST")) throw new IllegalStateException("Tarjeta no migrable");
+        qrToken = code;
     }
 }

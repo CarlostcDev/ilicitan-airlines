@@ -10,6 +10,8 @@ import com.ilicitan_airlines.backend.reservation.entity.Reservation;
 import com.ilicitan_airlines.backend.reservation.entity.ReservationFlight;
 import com.ilicitan_airlines.backend.reservation.enums.ReservationStatus;
 import com.ilicitan_airlines.backend.reservation.repository.ReservationFlightRepository;
+import com.ilicitan_airlines.backend.reservation.service.ReservationMailService.ReservationConfirmedEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import com.ilicitan_airlines.backend.reservation.repository.ReservationRepository;
 import com.stripe.StripeClient;
 import com.stripe.exception.StripeException;
@@ -41,6 +43,7 @@ public class PaymentReconciliationService {
     private final ReservationFlightRepository reservationFlightRepository;
     private final TicketRepository ticketRepository;
     private final PlatformTransactionManager transactionManager;
+    private final ApplicationEventPublisher eventPublisher;
 
     public void reconcileSession(String sessionId, boolean asynchronousFailure) throws StripeException {
         if (sessionId == null || !sessionId.startsWith("cs_test_")) return;
@@ -475,6 +478,7 @@ public class PaymentReconciliationService {
 
         payment.completeCheckout(method, LocalDateTime.now(ZoneOffset.UTC));
         reservation.confirmPending();
+        eventPublisher.publishEvent(new ReservationConfirmedEvent(reservation.getId(), reservation.getContactEmail(), reservation.getBookingReference()));
     }
 
     private void cancelReservation(Reservation reservation, Payment payment, PaymentStatus finalStatus) {

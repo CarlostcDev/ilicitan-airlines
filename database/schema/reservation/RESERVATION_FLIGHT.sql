@@ -12,5 +12,6 @@ CREATE TABLE reservation_flight (
     CONSTRAINT fk_reservation_flight_reservation FOREIGN KEY (reservation_id) REFERENCES reservation(id) ON DELETE CASCADE,
     CONSTRAINT fk_reservation_flight_flight FOREIGN KEY (flight_id) REFERENCES flight(id),
     CONSTRAINT fk_reservation_flight_fare FOREIGN KEY (flight_fare_id, flight_id) REFERENCES flight_fare(id, flight_id),
-    CONSTRAINT fk_reservation_flight_commercial_fare FOREIGN KEY (commercial_fare_id) REFERENCES commercial_fare(id)
+    CONSTRAINT fk_reservation_flight_commercial_fare FOREIGN KEY (commercial_fare_id) REFERENCES commercial_fare(id),
+    CONSTRAINT chk_reservation_flight_segment CHECK (segment_number > 0)
 ) ENGINE=InnoDB;

@@ -55,6 +55,11 @@ public class Ticket {
     @Column(name = "taxes", nullable = false, precision = 10, scale = 2)
     private BigDecimal taxes;
 
+    @NotNull
+    @PositiveOrZero
+    @Column(name = "seat_selection_price", nullable = false, precision = 10, scale = 2)
+    private BigDecimal seatSelectionPrice;
+
     @PositiveOrZero
     @Column(name = "total_amount", insertable = false, updatable = false, nullable = false)
     private BigDecimal totalAmount;
@@ -64,7 +69,7 @@ public class Ticket {
 
     @Builder
     public Ticket(ReservationFlight reservationFlight, ReservationPassenger reservationPassenger, FlightSeat flightSeat,
-                  String ticketNumber, TicketStatus status, BigDecimal baseFare, BigDecimal taxes) {
+                  String ticketNumber, TicketStatus status, BigDecimal baseFare, BigDecimal taxes, BigDecimal seatSelectionPrice) {
         this.reservationFlight = reservationFlight;
         this.reservationPassenger = reservationPassenger;
         this.flightSeat = flightSeat;
@@ -72,7 +77,30 @@ public class Ticket {
         this.status = status != null ? status : TicketStatus.PENDING;
         this.baseFare = baseFare != null ? baseFare : BigDecimal.ZERO;
         this.taxes = taxes != null ? taxes : BigDecimal.ZERO;
+        this.seatSelectionPrice = seatSelectionPrice != null ? seatSelectionPrice : BigDecimal.ZERO;
+    }
 
+    public void assignSeat(FlightSeat seat) {
+        if (status != TicketStatus.CONFIRMED || flightSeat != null || seat == null) {
+            throw new IllegalStateException("No se puede asignar el asiento al billete");
+        }
+        this.flightSeat = seat;
+        this.seatSelectionPrice = BigDecimal.ZERO;
+    }
+
+    public void checkIn() {
+        if (status != TicketStatus.CONFIRMED || flightSeat == null) throw new IllegalStateException("El billete no admite check-in");
+        status = TicketStatus.CHECKED_IN;
+    }
+
+    public void board() {
+        if (status != TicketStatus.CHECKED_IN) throw new IllegalStateException("El billete no admite embarque");
+        status = TicketStatus.BOARDED;
+    }
+
+    public void cancelConfirmed() {
+        if (status != TicketStatus.CONFIRMED) throw new IllegalStateException("El billete no admite cancelación");
+        status = TicketStatus.CANCELLED;
     }
 
     public void cancelPending() {

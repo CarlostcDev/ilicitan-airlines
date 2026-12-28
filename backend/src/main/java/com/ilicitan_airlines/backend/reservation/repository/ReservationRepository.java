@@ -5,6 +5,7 @@ import com.ilicitan_airlines.backend.reservation.entity.Reservation;
 import com.ilicitan_airlines.backend.reservation.enums.ReservationStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +17,10 @@ import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
     boolean existsByBookingReference(String bookingReference);
+
+    Optional<Reservation> findByBookingReference(String bookingReference);
+
+    Page<Reservation> findAllByUserAccount_Id(Long userId, Pageable pageable);
 
     Optional<Reservation> findByCheckoutTokenHash(byte[] checkoutTokenHash);
 

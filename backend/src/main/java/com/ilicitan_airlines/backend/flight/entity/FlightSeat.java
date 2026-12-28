@@ -1,5 +1,6 @@
 package com.ilicitan_airlines.backend.flight.entity;
 
+import com.ilicitan_airlines.backend.aircraft.entity.Aircraft;
 import com.ilicitan_airlines.backend.aircraft.entity.Seat;
 import com.ilicitan_airlines.backend.flight.enums.FlightSeatStatus;
 import jakarta.persistence.*;
@@ -24,21 +25,25 @@ public class FlightSeat {
     @JoinColumn(name = "seat_id", nullable = false)
     private Seat seat;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "aircraft_id", nullable = false)
+    private Aircraft aircraft;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private FlightSeatStatus status;
 
-    @NotNull
     @PositiveOrZero
-    @Column(name = "extra_price", nullable = false, precision = 10, scale = 2)
+    @Column(name = "extra_price", precision = 10, scale = 2)
     private BigDecimal extraPrice;
 
     @Builder
     public FlightSeat(Flight flight, Seat seat, FlightSeatStatus status, BigDecimal extraPrice) {
         this.flight = flight;
         this.seat = seat;
-        this.status = status != null ? status : FlightSeatStatus.BLOCKED;
-        this.extraPrice = extraPrice != null ? extraPrice : BigDecimal.ZERO;
+        this.aircraft = flight.getAircraft();
+        this.status = status != null ? status : FlightSeatStatus.AVAILABLE;
+        this.extraPrice = extraPrice;
     }
 }

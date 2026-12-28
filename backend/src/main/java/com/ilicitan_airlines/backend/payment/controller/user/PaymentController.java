@@ -104,6 +104,7 @@ public class PaymentController {
 
     @Hidden
     @GetMapping(value = "/return", produces = MediaType.TEXT_PLAIN_VALUE)
+    @Operation(summary = "Retorno del cliente tras finalizar el proceso de pago")
     public ResponseEntity<String> returnFromCheckout() {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())

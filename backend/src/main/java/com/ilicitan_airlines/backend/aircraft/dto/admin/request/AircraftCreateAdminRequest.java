@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-@Schema(name = "AircraftUpdateAdminRequest", description = "Actualización del avión")
+@Schema(name = "AircraftCreateAdminRequest", description = "Registro de un avión y generación de sus asientos según el modelo")
 public record AircraftCreateAdminRequest(
         @Schema(description = "Identificador del modelo seleccionado", example = "1")
         @Positive Long aircraftModelId,

@@ -23,8 +23,8 @@ public class ApiData {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ticket_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "ticket_id", nullable = false, unique = true)
     private Ticket ticket;
 
     @NotNull
@@ -32,10 +32,10 @@ public class ApiData {
     @Column(name = "document_type", nullable = false)
     private DocumentType documentType;
 
-    @NotBlank
-    @Size(max = 50)
-    @Column(name = "document_number", nullable = false, length = 50)
-    private String documentNumber;
+    @NotNull
+    @Size(min = 30, max = 512)
+    @Column(name = "document_number_encrypted", nullable = false, length = 512)
+    private byte[] documentNumberEncrypted;
 
     @NotBlank
     @Size(max = 50)
@@ -67,11 +67,16 @@ public class ApiData {
     private LocalDateTime updatedAt;
 
     @Builder
-    public ApiData(Ticket ticket, DocumentType documentType, String documentNumber, String issuingCountry,
+    public ApiData(Ticket ticket, DocumentType documentType, byte[] documentNumberEncrypted, String issuingCountry,
                    String nationalityCountry, LocalDate documentExpiryDate, LocalDate birthDate, Gender gender) {
         this.ticket = ticket;
+        update(documentType, documentNumberEncrypted, issuingCountry, nationalityCountry, documentExpiryDate, birthDate, gender);
+    }
+
+    public void update(DocumentType documentType, byte[] documentNumberEncrypted, String issuingCountry, String nationalityCountry,
+                       LocalDate documentExpiryDate, LocalDate birthDate, Gender gender) {
         this.documentType = documentType;
-        this.documentNumber = documentNumber;
+        this.documentNumberEncrypted = documentNumberEncrypted;
         this.issuingCountry = issuingCountry;
         this.nationalityCountry = nationalityCountry;
         this.documentExpiryDate = documentExpiryDate;

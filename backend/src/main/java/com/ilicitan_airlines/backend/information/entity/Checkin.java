@@ -45,4 +45,18 @@ public class Checkin {
         this.checkedIn = checkedIn;
         CheckinValidator.validateCheckin(this.status, this.checkedIn);
     }
+
+    public void complete(LocalDateTime now) {
+        if (status != CheckinStatus.INACTIVE && status != CheckinStatus.OPEN) {
+            throw new IllegalStateException("El check-in no se puede completar");
+        }
+        status = CheckinStatus.COMPLETED;
+        checkedIn = now;
+    }
+
+    public void cancelUncompleted() {
+        if (status == CheckinStatus.COMPLETED) throw new IllegalStateException("El check-in ya se ha completado");
+        status = CheckinStatus.CANCELLED;
+        checkedIn = null;
+    }
 }

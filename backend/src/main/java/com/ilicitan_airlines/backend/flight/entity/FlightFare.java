@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.Locale;
 
 @Entity
 @Getter
@@ -28,11 +27,6 @@ public class FlightFare {
     @JoinColumn(name = "cabin_class_id", nullable = false)
     private CabinClass cabinClass;
 
-    @NotBlank
-    @Pattern(regexp = "[A-Z_]{1,30}")
-    @Column(name = "fare_code", nullable = false, length = 30)
-    private String fareCode;
-
     @NotNull
     @PositiveOrZero
     @Column(name = "base_price", nullable = false, precision = 10, scale = 2)
@@ -43,23 +37,11 @@ public class FlightFare {
     @Column(name = "baggage_allowance_kg", nullable = false, precision = 5, scale = 2)
     private BigDecimal baggageAllowance;
 
-    @NotNull
-    @Column(name = "refundable", nullable = false)
-    private Boolean refundable;
-
-    @NotNull
-    @Column(name = "changeable", nullable = false)
-    private Boolean changeable;
-
     @Builder
-    public FlightFare(Flight flight, CabinClass cabinClass, String fareCode, BigDecimal basePrice,
-                      BigDecimal baggageAllowance, Boolean refundable, Boolean changeable) {
+    public FlightFare(Flight flight, CabinClass cabinClass, BigDecimal basePrice, BigDecimal baggageAllowance) {
         this.flight = flight;
         this.cabinClass = cabinClass;
-        this.fareCode = fareCode != null ? fareCode.toUpperCase(Locale.ROOT) : null;
         this.basePrice = basePrice;
-        this.baggageAllowance = baggageAllowance != null ? baggageAllowance : BigDecimal.ZERO;
-        this.refundable = refundable != null && refundable;
-        this.changeable = changeable != null && changeable;
+        this.baggageAllowance = baggageAllowance != null ? baggageAllowance : BigDecimal.valueOf(7);
     }
 }

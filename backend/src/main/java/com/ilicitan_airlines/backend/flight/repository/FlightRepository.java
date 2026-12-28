@@ -14,6 +14,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface FlightRepository extends JpaRepository<Flight, Long> {
+    boolean existsByAircraft_Id(Long aircraftId);
+
+    boolean existsByAircraft_IdAndStatusIn(Long aircraftId, List<FlightStatus> statuses);
+
     @Query("""
             SELECT f FROM Flight f JOIN FETCH f.origin JOIN FETCH f.destination JOIN FETCH f.aircraft a JOIN FETCH a.aircraftModel
             WHERE f.origin.id = :originId AND f.destination.id = :destinationId
