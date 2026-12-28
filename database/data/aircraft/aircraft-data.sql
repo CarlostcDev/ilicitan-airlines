@@ -4541,7 +4541,7 @@ INSERT INTO cabin_class (id, code, name) VALUES
 (1, 'ECONOMY', 'Economy'),
 (2, 'PREMIUM', 'Premium'),
 (3, 'BUSINESS', 'Business'),
-(4, 'FIRST', 'First Class');
+(4, 'FIRST', 'First');
 
 INSERT INTO seat (aircraft_id, cabin_class_id, seat_row, seat_letter)
 SELECT a.id, c.id,

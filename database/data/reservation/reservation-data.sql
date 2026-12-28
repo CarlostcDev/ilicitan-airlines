@@ -15,13 +15,13 @@ INSERT INTO reservation_passenger (id, reservation_id, passenger_number, first_n
 (7, 5, 2, 'Lucas', 'Garcia', '1985-03-09', 'MALE', 'ES', 'lucas.garcia@example.com', '+34600555667'),
 (8, 5, 3, 'Noa', 'Garcia', '2015-12-02', 'UNSPECIFIED', 'ES', NULL, NULL);
 
-INSERT INTO reservation_flight (id, reservation_id, flight_id, flight_fare_id, segment_number, status, price_amount) VALUES
-(1, 1, 1, 1, 1, 'CONFIRMED', 869.98),
-(2, 1, 2, 5, 2, 'CONFIRMED', 869.98),
-(3, 2, 3, 9, 1, 'CONFIRMED', 584.99),
-(4, 2, 4, 13, 2, 'CONFIRMED', 584.99),
-(5, 3, 5, 17, 1, 'PENDING', 709.99),
-(6, 4, 9, 33, 1, 'CANCELLED', 429.99),
-(7, 4, 10, 37, 2, 'CANCELLED', 429.99),
-(8, 5, 11, 41, 1, 'CONFIRMED', 1304.97),
-(9, 5, 12, 45, 2, 'CONFIRMED', 1304.97);
+INSERT INTO reservation_flight (id, reservation_id, flight_id, flight_fare_id, commercial_fare_id, segment_number, status, price_amount) VALUES
+(1, 1, 1, 1, 1, 1, 'CONFIRMED', 869.98),
+(2, 1, 2, 5, 1, 2, 'CONFIRMED', 869.98),
+(3, 2, 3, 9, 1, 1, 'CONFIRMED', 584.99),
+(4, 2, 4, 13, 1, 2, 'CONFIRMED', 584.99),
+(5, 3, 5, 17, 1, 1, 'PENDING', 709.99),
+(6, 4, 9, 33, 1, 1, 'CANCELLED', 429.99),
+(7, 4, 10, 37, 1, 2, 'CANCELLED', 429.99),
+(8, 5, 11, 41, 1, 1, 'CONFIRMED', 1304.97),
+(9, 5, 12, 45, 1, 2, 'CONFIRMED', 1304.97);

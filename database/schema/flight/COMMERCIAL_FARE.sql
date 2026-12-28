@@ -1,0 +1,11 @@
+CREATE TABLE commercial_fare (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(30) NOT NULL,
+    surcharge DECIMAL(10,2) UNSIGNED NOT NULL DEFAULT 0,
+    refundable BOOLEAN NOT NULL DEFAULT FALSE,
+    changeable BOOLEAN NOT NULL DEFAULT FALSE,
+    starlink BOOLEAN NOT NULL DEFAULT FALSE,
+    free_seat_selection BOOLEAN NOT NULL DEFAULT FALSE,
+    free_meal BOOLEAN NOT NULL DEFAULT FALSE,
+    UNIQUE KEY uq_commercial_fare_code (code)
+) ENGINE=InnoDB;
