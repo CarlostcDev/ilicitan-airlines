@@ -22,7 +22,7 @@ import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Passenger
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButtonType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions

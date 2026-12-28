@@ -28,7 +28,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -43,7 +42,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFa
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
+import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightSearchResult
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsUiState
@@ -172,19 +171,12 @@ fun FlightsContent(
         else -> {
             LazyColumn(
                 modifier = modifier
-                    .padding(top = if (destination != null && !hasImageError) 0.dp else headerHeight)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Palette.secondary, Palette.darkBlack),
-                            startY = with(LocalDensity.current) {
-                                if (destination != null && !hasImageError) 230.dp.toPx() else 0f
-                            }
-                        )
-                    )
+                    .padding(top = if (destination != null && !hasImageError) AppSpacing.p0 else headerHeight)
+                    .background(Palette.white)
                     .fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p8),
                 contentPadding = PaddingValues(
-                    top = if (destination != null && !hasImageError) 0.dp else AppSpacing.p12,
+                    top = if (destination != null && !hasImageError) AppSpacing.p0 else AppSpacing.p12,
                     bottom = AppSpacing.p12
                 )
             ) {

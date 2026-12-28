@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.home.components
+package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +14,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
+import com.carlostcdev.ilicitanairlines.ui.components.others.UserMenu
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 

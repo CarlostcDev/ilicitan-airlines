@@ -23,8 +23,8 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.NumberStepper
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.fields.NumberField
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -74,7 +74,7 @@ fun PassengerContent(
                     contentDescription = null
                 )
             }
-            NumberStepper(
+            NumberField(
                 label = stringResource(R.string.adult),
                 value = passengers,
                 minValue = BookingRules.MIN_ADULT_PASSENGERS,
@@ -82,7 +82,7 @@ fun PassengerContent(
                 onIncrement = { onAddPassenger(PassengerType.ADULT) },
                 onDecrement = { onRemovePassenger(PassengerType.ADULT) }
             )
-            NumberStepper(
+            NumberField(
                 label = stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE),
                 value = minorPassengers,
                 minValue = BookingRules.MIN_MINOR_PASSENGERS,

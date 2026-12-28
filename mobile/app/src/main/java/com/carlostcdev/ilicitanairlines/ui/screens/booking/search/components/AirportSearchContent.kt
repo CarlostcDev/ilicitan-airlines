@@ -75,7 +75,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions

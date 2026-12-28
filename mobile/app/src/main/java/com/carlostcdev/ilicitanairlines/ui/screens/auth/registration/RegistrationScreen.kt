@@ -41,7 +41,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.PasswordTextField
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel

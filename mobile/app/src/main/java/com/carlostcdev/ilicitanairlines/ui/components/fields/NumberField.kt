@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.fields
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,7 +26,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun NumberStepper(
+fun NumberField(
     label: String,
     value: Int,
     minValue: Int,
@@ -87,9 +87,9 @@ fun NumberStepper(
 
 @Preview(showBackground = true)
 @Composable
-private fun NumberStepperPreview() {
+private fun NumberFieldPreview() {
     IlicitanAirlinesTheme {
-        NumberStepper(
+        NumberField(
             label = "Adulto",
             value = 3,
             minValue = 1,

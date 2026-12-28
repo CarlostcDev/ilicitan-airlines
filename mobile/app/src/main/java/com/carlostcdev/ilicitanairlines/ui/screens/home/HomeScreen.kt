@@ -1,15 +1,20 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,19 +23,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
-import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
-import com.carlostcdev.ilicitanairlines.ui.components.ScreenButton
 import com.carlostcdev.ilicitanairlines.ui.components.others.AnimatedWallpaper
+import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -110,7 +119,7 @@ fun HomeScreen(
                                 if (firstName.isNotBlank()) {
                                     val start = greeting.lastIndexOf(firstName)
                                     addStyle(
-                                        style = SpanStyle(color = Palette.tertiary),
+                                        style = SpanStyle(color = Palette.primary),
                                         start = start,
                                         end = start + firstName.length
                                     )
@@ -134,12 +143,31 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
                     ) {
                         buttons.forEach { [icon, title, action] ->
-                            ScreenButton(
-                                icon = icon,
-                                title = title,
-                                onClick = action,
-                                modifier = Modifier.weight(1f)
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .aspectRatio(1f)
+                                    .clip(AppShapes.b5)
+                                    .background(Palette.transparentSecondary)
+                                    .border(AppDimensions.bw2, Palette.primary, AppShapes.b5)
+                                    .clickable(onClick = action)
+                                    .padding(AppSpacing.p8),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8, Alignment.CenterVertically)
+                            ) {
+                                Icon(
+                                    painter = painterResource(icon),
+                                    contentDescription = null,
+                                    tint = Palette.primary,
+                                    modifier = Modifier.size(AppDimensions.ic40)
+                                )
+                                Text(
+                                    text = title,
+                                    textAlign = TextAlign.Center,
+                                    color = Palette.primary,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
 
                         repeat((3 - buttons.size % 3) % 3) {

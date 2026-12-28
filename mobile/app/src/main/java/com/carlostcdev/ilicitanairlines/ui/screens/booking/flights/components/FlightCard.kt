@@ -33,9 +33,9 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFa
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
-import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
-import com.carlostcdev.ilicitanairlines.ui.components.StatusText
+import com.carlostcdev.ilicitanairlines.ui.components.containers.FlightRouteTimeline
+import com.carlostcdev.ilicitanairlines.ui.components.containers.IataFlight
+import com.carlostcdev.ilicitanairlines.ui.components.containers.StatusText
 import com.carlostcdev.ilicitanairlines.ui.enums.StatusTextType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing

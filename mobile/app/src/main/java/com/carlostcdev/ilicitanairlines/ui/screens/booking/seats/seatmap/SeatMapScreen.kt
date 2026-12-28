@@ -8,7 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,7 +29,6 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.CabinClassCard
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.components.SeatMapCard
@@ -36,6 +39,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.mappers.toSeat
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import java.util.Locale
 
 @Composable
 fun SeatMapScreen(
@@ -55,12 +59,7 @@ fun SeatMapScreen(
         FlightType.INBOUND -> booking.inboundFlight
     } ?: return
     val previousSeat = seatsState.seats[flightType][passengerNumber]
-    val occupiedSeatIds = seatsState.seats[flightType]
-        .filterKeys { it != passengerNumber }
-        .values
-        .filterNotNull()
-        .map { it.flightSeatId }
-        .toSet()
+    val occupiedSeatIds = seatsState.seats[flightType].filterKeys { it != passengerNumber }.values.filterNotNull().map { it.flightSeatId }.toSet()
     val cabinClass = booking.travelClass
     val color = seatsState.getColor(cabinClass)
 
@@ -97,12 +96,45 @@ fun SeatMapScreen(
             is RequestStatus.Success -> {
                 val seatMap = status.data
                 val selectedSeat = state.selectedSeat?.takeUnless { it.id in occupiedSeatIds }
-
-                CabinClassCard(
-                    cabinClassName = stringResource(cabinClass.title),
-                    cabinClassPrice = seatMap.price,
-                    color = color
-                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = AppShapes.b15,
+                    colors = CardDefaults.cardColors(containerColor = Palette.white),
+                    elevation = CardDefaults.cardElevation(defaultElevation = AppDimensions.shadow)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(AppSpacing.p12),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        listOf(
+                            Triple(stringResource(cabinClass.title), seatMap.price, color),
+                            Triple("Ocupado", 0.0, Palette.silverGray)
+                        ).forEach { [name, price, seatColor] ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                            ) {
+                                Surface(
+                                    shape = AppShapes.b5,
+                                    color = seatColor,
+                                    modifier = Modifier.size(AppDimensions.ic28)
+                                ) {}
+                                Column {
+                                    Text(
+                                        text = name.lowercase(Locale.ROOT).replaceFirstChar { it.titlecase(Locale.ROOT) },
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.price, price),
+                                        fontSize = AppTextSizes.t12
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 SeatMapCard(
                     seats = seatMap.seats.filterNot { it.id in occupiedSeatIds },
                     minRow = seatMap.minRow,

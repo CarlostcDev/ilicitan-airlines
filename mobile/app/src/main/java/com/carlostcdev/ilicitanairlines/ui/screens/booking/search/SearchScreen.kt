@@ -38,8 +38,8 @@ import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.ShimmerPlaceholder
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.ObjectField
@@ -51,8 +51,8 @@ import com.carlostcdev.ilicitanairlines.ui.components.sheets.DropdownTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.PersistentSheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.PopupTemplate
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
+import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetType
 import com.carlostcdev.ilicitanairlines.ui.enums.SearchTab
-import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.AirportSearchContent
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.components.GlobalMap

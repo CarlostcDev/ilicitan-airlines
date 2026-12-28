@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.others
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat

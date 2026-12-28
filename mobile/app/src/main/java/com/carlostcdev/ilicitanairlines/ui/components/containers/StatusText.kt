@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.containers
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -31,16 +31,10 @@ fun StatusText(
     status: StatusTextType,
     modifier: Modifier = Modifier
 ) {
-    val color = when(status) {
-        StatusTextType.SUCCESS -> Palette.success
-        StatusTextType.WARN -> Palette.warn
-        StatusTextType.ALERT -> Palette.error
-    }
-
     Surface(
         color = Palette.white,
         shape = AppShapes.b20,
-        border = BorderStroke(AppDimensions.bw1, color = color),
+        border = BorderStroke(AppDimensions.bw1, color = status.color),
         modifier = modifier
     ) {
         Row(
@@ -51,7 +45,7 @@ fun StatusText(
             Box(
                 modifier = Modifier
                     .size(AppDimensions.s8)
-                    .background(color = color, shape = CircleShape)
+                    .background(color = status.color, shape = CircleShape)
             )
             Text(
                 text = text,

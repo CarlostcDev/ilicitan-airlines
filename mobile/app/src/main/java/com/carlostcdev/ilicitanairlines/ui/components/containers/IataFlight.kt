@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.components
+package com.carlostcdev.ilicitanairlines.ui.components.containers
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

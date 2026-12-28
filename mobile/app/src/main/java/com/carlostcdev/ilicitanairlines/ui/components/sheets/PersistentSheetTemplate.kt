@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import com.carlostcdev.ilicitanairlines.ui.enums.SheetType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
@@ -108,6 +107,11 @@ fun BoxScope.PersistentSheetTemplate(
 
         if (isTop) dragHandle()
     }
+}
+
+enum class SheetType {
+    TOP,
+    BOTTOM
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFE3E3E3L, widthDp = 390, heightDp = 600)

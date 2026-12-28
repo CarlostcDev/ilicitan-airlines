@@ -23,14 +23,6 @@ data class StatusSnackbarVisuals(
 private val snackbarChannel = Channel<SnackbarEvent>(Channel.BUFFERED)
 val snackbarEvents = snackbarChannel.receiveAsFlow()
 
-fun notifySnackbar(@StringRes messageRes: Int, type: StatusSnackbarType) {
-    snackbarChannel.trySend(SnackbarEvent(messageRes, type))
-}
-
-fun notifyRequestError(@StringRes messageRes: Int) {
-    notifySnackbar(messageRes, StatusSnackbarType.ERROR)
-}
-
-fun notifyRequestError(error: RequestStatus.Error) {
-    notifyRequestError(error.messageRes)
-}
+fun notifySnackbar(@StringRes messageRes: Int, type: StatusSnackbarType) = snackbarChannel.trySend(SnackbarEvent(messageRes, type))
+fun notifyRequestError(@StringRes messageRes: Int) = notifySnackbar(messageRes, StatusSnackbarType.ERROR)
+fun notifyRequestError(error: RequestStatus.Error) = notifyRequestError(error.messageRes)

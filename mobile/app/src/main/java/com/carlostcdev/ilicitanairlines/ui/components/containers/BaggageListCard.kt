@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.components
+package com.carlostcdev.ilicitanairlines.ui.components.containers
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image

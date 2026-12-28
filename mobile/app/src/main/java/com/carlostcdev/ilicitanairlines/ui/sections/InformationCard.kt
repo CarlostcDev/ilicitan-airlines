@@ -22,10 +22,10 @@ import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.Seat
 import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
-import com.carlostcdev.ilicitanairlines.ui.components.FlightRouteTimeline
-import com.carlostcdev.ilicitanairlines.ui.components.IataFlight
-import com.carlostcdev.ilicitanairlines.ui.components.InformationBaggage
-import com.carlostcdev.ilicitanairlines.ui.components.Separator
+import com.carlostcdev.ilicitanairlines.ui.components.containers.FlightRouteTimeline
+import com.carlostcdev.ilicitanairlines.ui.components.containers.IataFlight
+import com.carlostcdev.ilicitanairlines.ui.components.containers.InformationBaggage
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
