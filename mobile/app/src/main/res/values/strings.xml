@@ -35,4 +35,9 @@
     <string name="flight_scheduled">En hora</string>
     <string name="flight_delayed">Con retraso</string>
     <string name="flight_cancelled">Cancelado</string>
+
+    <plurals name="passenger_summary">
+        <item quantity="one">%1$dx Pasajero, %2$s</item>
+        <item quantity="other">%1$dx Pasajeros, %2$s</item>
+    </plurals>
 </resources>

@@ -33,7 +33,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 
 @Composable
-fun PassengerOptions(
+fun PassengerContent(
     passengers: Int,
     minorPassengers: Int,
     selectedCabinClass: CabinClassType,
@@ -156,9 +156,9 @@ fun PassengerOptions(
 
 @Preview(showBackground = true)
 @Composable
-private fun PassengerOptionsPreview() {
+private fun PassengerContentPreview() {
     IlicitanAirlinesTheme {
-        PassengerOptions(
+        PassengerContent(
             passengers = 2,
             minorPassengers = 1,
             selectedCabinClass = CabinClassType.ECONOMY,

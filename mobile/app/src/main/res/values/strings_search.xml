@@ -26,5 +26,4 @@
     <string name="inbound">Vuelta</string>
 
     <string name="travel_dates_title">Fechas del viaje</string>
-    <string name="travel_dates_placeholder">Selecciona las fechas</string>
 </resources>
