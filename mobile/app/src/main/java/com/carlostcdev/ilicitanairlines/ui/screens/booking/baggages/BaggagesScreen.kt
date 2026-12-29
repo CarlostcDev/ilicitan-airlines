@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -92,7 +91,7 @@ fun BaggagesScreen(
             Column(
                 modifier = modifier
                     .fillMaxSize()
-                    .background(Palette.secondaryBlack.copy(alpha = 0.035f).compositeOver(Palette.white))
+                    .background(Palette.white)
             ) {
                 Column(
                     modifier = Modifier
@@ -112,7 +111,7 @@ fun BaggagesScreen(
                         Row(
                             modifier = Modifier.padding(end = AppSpacing.p8),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                         ) {
                             Text(
                                 text = origin.cityName,

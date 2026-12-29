@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -59,11 +60,12 @@ fun BaggageCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(elevation = AppDimensions.shadow, shape = AppShapes.b15)
             .clip(AppShapes.b15)
-            .background(if (isSelected) Palette.primary.copy(alpha = 0.045f).compositeOver(Palette.white) else Palette.white)
+            .background(if (isSelected) Palette.transparentSecondary.compositeOver(Palette.white) else Palette.white)
             .border(
                 width = if (isSelected) AppDimensions.bw2 else AppDimensions.bw1,
-                color = if (isSelected) Palette.primary else Palette.silverGray,
+                color = if (isSelected) Palette.primary else Palette.white,
                 shape = AppShapes.b15
             )
             .then(
@@ -92,7 +94,7 @@ fun BaggageCard(
                 color = Palette.black
             )
             Text(
-                text = baggage.weightDescription(stringResource(baggage.type.location)),
+                text = stringResource(R.string.baggage_dimensions_weight, baggage.length, baggage.width, baggage.height,baggage.weight),
                 fontSize = AppTextSizes.t14,
                 color = Palette.lightBlack
             )
