@@ -15,6 +15,7 @@
     <string name="payment_pending">Pendiente de pago</string>
     <string name="payment_processing">Verificando pago</string>
     <string name="payment_confirmed">Reserva confirmada</string>
+
     <string name="payment_confirmed_description">El pago de tu reserva se ha completado correctamente.</string>
     <string name="payment_not_completed">Pago no completado</string>
     <string name="payment_not_completed_description">No se ha podido confirmar la reserva.</string>
@@ -32,4 +33,11 @@
     <string name="reservations_all">Todas</string>
     <string name="reservations_active">Activas</string>
     <string name="reservations_previous">Anteriores</string>
+
+    <string name="add_reservation">Añadir reserva</string>
+    <string name="reservation_reference">Localizador</string>
+    <string name="reservation_reference_placeholder">Ej. AB12CD</string>
+    <string name="reservation_passenger_name">Apellidos, nombre</string>
+    <string name="reservation_passenger_name_placeholder">Ej. GARCIA LOPEZ, ANA</string>
+    <string name="reservation_added">Reserva añadida correctamente</string>
 </resources>

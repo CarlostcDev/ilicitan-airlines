@@ -2,13 +2,16 @@ package com.carlostcdev.ilicitanairlines.ui.screens.reservations
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
 import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.request.ReservationAccessRequest
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationAccess
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationRepository
+import com.carlostcdev.ilicitanairlines.ui.enums.StatusSnackbarType
 import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
+import com.carlostcdev.ilicitanairlines.util.state.notifySnackbar
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -103,6 +106,9 @@ class ReservationsViewModel @Inject constructor(
             val result = request { reservationRepository.addReservation(ReservationAccessRequest(reference, name)) }
             if (sessionManager.session.value?.sessionKey == key) {
                 _uiState.update { it.copy(addReservationStatus = result) }
+                if (result is RequestStatus.Success) {
+                    notifySnackbar(R.string.reservation_added, StatusSnackbarType.SUCCESS)
+                }
                 loadSavedReservations()
             }
         }
@@ -137,6 +143,13 @@ class ReservationsViewModel @Inject constructor(
     fun onChangeTab(reservationTabType: ReservationTabType) {
         _uiState.update { state ->
             state.copy(selectedTab = reservationTabType)
+        }
+    }
+
+    fun resetAddReservationStatus() {
+        _uiState.update {
+            if (it.addReservationStatus is RequestStatus.Loading) it
+            else it.copy(addReservationStatus = RequestStatus.Idle)
         }
     }
 }
