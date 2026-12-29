@@ -55,7 +55,6 @@ fun ScreenHeaderBar(
         }
         is Baggages -> stringResource(R.string.baggage_title) to R.drawable.ic_baggage
         is Seats -> stringResource(R.string.seats) to R.drawable.ic_seat
-        is TravelResume -> stringResource(R.string.travel_resume) to R.drawable.ic_resume
         is Passengers -> stringResource(R.string.passengers) to R.drawable.ic_id_card
         is Payment -> stringResource(R.string.payment_title) to R.drawable.ic_credit_card
         else -> return

@@ -16,9 +16,6 @@ data object Baggages: NavKey
 data object Seats: NavKey
 
 @Serializable
-data object TravelResume: NavKey
-
-@Serializable
 data object Payment: NavKey
 
 @Serializable

@@ -45,7 +45,6 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
-import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
@@ -62,7 +61,6 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.payment.PaymentViewMo
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.TravelResumeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
 import com.carlostcdev.ilicitanairlines.ui.sections.SessionInitialization
@@ -291,14 +289,8 @@ fun IlicitanAirlinesApp(
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
                             onConfirm = {
-                                navigateFrom(Seats, TravelResume)
+                                navigateFrom(Seats, Passengers)
                             }
-                        )
-                    }
-                    entry<TravelResume> {
-                        TravelResumeScreen(
-                            bookingViewModel = bookingViewModel,
-                            onConfirm = { navigateFrom(TravelResume, Passengers) }
                         )
                     }
                     entry<Passengers> {
