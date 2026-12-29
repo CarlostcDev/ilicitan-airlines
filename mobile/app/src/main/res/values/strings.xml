@@ -42,4 +42,5 @@
     </plurals>
     <string name="remove_item">Quitar %1$s</string>
     <string name="add_item">Añadir %1$s</string>
+    <string name="select">Seleccionar</string>
 </resources>

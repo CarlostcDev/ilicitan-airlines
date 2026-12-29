@@ -171,12 +171,12 @@ private fun Modifier.ticketSurface(shape: TicketShape): Modifier =
                     top = if (shape == TicketShape.FARES) border else 0f,
                     bottom = if (shape == TicketShape.EXPANDED) size.height - border else size.height
                 ) {
-                    drawPath(path, Palette.black, style = stroke)
+                    drawPath(path, Palette.secondaryBlack, style = stroke)
                 }
 
                 if (shape == TicketShape.FARES) {
                     drawLine(
-                        color = Palette.black,
+                        color = Palette.secondaryBlack,
                         start = Offset(notch, border / 2f),
                         end = Offset(size.width - notch, border / 2f),
                         strokeWidth = border,
@@ -267,7 +267,7 @@ private fun TicketSummary(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(AppSpacing.p28)
-                    .background(Palette.black)
+                    .background(Palette.secondaryBlack)
                     .padding(horizontal = AppSpacing.p12),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
@@ -293,7 +293,7 @@ private fun TicketSummary(
 
                 HorizontalDivider(
                     thickness = AppDimensions.bw1,
-                    color = Palette.black
+                    color = Palette.lightBlack
                 )
 
                 Row(
@@ -358,7 +358,7 @@ private fun TicketSummary(
                             pathEffect = dash
                         )
                         drawLine(
-                            color = Palette.black,
+                            color = Palette.lightBlack,
                             start = Offset(0f, header),
                             end = Offset(0f, size.height - if (expanded) 0f else notch),
                             strokeWidth = stroke,
@@ -372,7 +372,7 @@ private fun TicketSummary(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(AppSpacing.p28)
-                    .background(Palette.black),
+                    .background(Palette.secondaryBlack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -395,7 +395,7 @@ private fun TicketSummary(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
                 ) {
                     Text(
-                        text = cabinName.replace(" ", "\n").uppercase(locale),
+                        text = flight.fare.cabinClassName.uppercase(locale),
                         fontSize = AppTextSizes.t12,
                         fontWeight = FontWeight.Bold,
                         color = Palette.white,
@@ -585,7 +585,8 @@ private fun FareSelectionContent(
     onFareSelected: (Long) -> Unit,
     onConfirm: () -> Unit
 ) {
-    val fareName = stringResource(selectedFare.code.title)
+    val cabinClassCode = flight.fare.cabinClassCode
+    val fareName = stringResource(R.string.flight_fare_name, cabinClassCode, selectedFare.code.name)
 
     Column(
         modifier = Modifier
@@ -606,6 +607,7 @@ private fun FareSelectionContent(
             fares.forEach { fare ->
                 FareOption(
                     fare = fare,
+                    fareName = stringResource(R.string.flight_fare_name, cabinClassCode, fare.code.name),
                     baggageAllowance = flight.fare.baggageAllowance,
                     passengers = passengers,
                     selected = fare.id == selectedFare.id,
@@ -636,7 +638,7 @@ private fun FareSelectionContent(
                 )
             }
             AppButton(
-                label = stringResource(R.string.flight_select_fare, fareName),
+                label = stringResource(R.string.select),
                 onClick = onConfirm
             )
         }
@@ -646,6 +648,7 @@ private fun FareSelectionContent(
 @Composable
 private fun FareOption(
     fare: CommercialFareOptionResponse,
+    fareName: String,
     baggageAllowance: Double,
     passengers: Int,
     selected: Boolean,
@@ -674,7 +677,7 @@ private fun FareOption(
             .fillMaxWidth()
             .shadow(AppDimensions.shadow, AppShapes.b10)
             .clip(AppShapes.b10)
-            .border(AppDimensions.bw2, accent, AppShapes.b10)
+            .border(AppDimensions.bw2, if (selected) Palette.primary else Palette.transparent, AppShapes.b10)
             .background(
                 if (selected) Palette.transparentSecondary.compositeOver(Palette.white)
                 else Palette.white
@@ -711,11 +714,11 @@ private fun FareOption(
                 }
             }
             Text(
-                text = stringResource(fare.code.title).uppercase(locale),
+                text = fareName,
                 fontSize = AppTextSizes.t14,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = accent
             )
-
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.End
@@ -741,6 +744,7 @@ private fun FareOption(
                     FarePerk(
                         label = label,
                         included = included,
+                        selected = selected,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -753,15 +757,25 @@ private fun FareOption(
 private fun FarePerk(
     label: String,
     included: Boolean,
+    selected: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val backgroundColor = when {
+        included -> Palette.primary
+        selected -> Palette.secondaryBlack
+        else -> Palette.lightGray
+    }
+    val contentColor = if (included || selected) Palette.white else Palette.blackGray
+
     Row(
         modifier = modifier
-            .dropShadow(
-                shape = AppShapes.b5,
-                shadow = Shadow(radius = AppSpacing.p8, color = Palette.black.copy(alpha = 0.10f), offset = DpOffset.Zero)
+            .then(
+                if (included) Modifier.dropShadow(
+                    shape = AppShapes.b5,
+                    shadow = Shadow(radius = AppSpacing.p8, color = Palette.black.copy(alpha = 0.10f), offset = DpOffset.Zero)
+                ) else Modifier
             )
-            .background(if (included) Palette.primary else Palette.lightGray, AppShapes.b5)
+            .background(backgroundColor, AppShapes.b5)
             .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
@@ -769,14 +783,14 @@ private fun FarePerk(
         Icon(
             painter = painterResource(if (included) R.drawable.ic_check else R.drawable.ic_close),
             contentDescription = stringResource(if (included) R.string.flight_fare_perk_included else R.string.flight_fare_perk_excluded),
-            tint = if (included) Palette.white else Palette.blackGray,
+            tint = contentColor,
             modifier = Modifier.size(AppDimensions.ic18)
         )
         Text(
             text = label,
             fontSize = AppTextSizes.t12,
             fontWeight = if (included) FontWeight.Bold else FontWeight.Normal,
-            color = if (included) Palette.white else Palette.blackGray,
+            color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
