@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,8 +31,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
 import com.carlostcdev.ilicitanairlines.ui.components.containers.ReservationCard
-import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
-import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -54,34 +52,26 @@ fun ReservationsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppSpacing.p12)
-                .clip(AppShapes.b15)
-                .background(Palette.lightGray)
                 .selectableGroup()
-                .padding(AppSpacing.p4),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                .padding(AppSpacing.p12),
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             ReservationTabType.entries.forEach { tab ->
                 val selected = state.selectedTab == tab
-                val backgroundColor by animateColorAsState(
-                    if (selected) Palette.primary else Palette.lightGray
-                )
-                val contentColor by animateColorAsState(
-                    if (selected) Palette.white else Palette.lightBlack
-                )
+                val backgroundColor by animateColorAsState(if (selected) Palette.transparentSecondary else Palette.lightGray)
+                val contentColor by animateColorAsState(if (selected) Palette.primary else Palette.black)
 
                 Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = AppDimensions.s48)
-                        .clip(AppShapes.b10)
+                        .clip(CircleShape)
                         .background(backgroundColor)
                         .selectable(
                             selected = selected,
                             role = Role.Tab,
                             onClick = { viewModel.onChangeTab(tab) }
                         )
-                        .padding(AppSpacing.p8),
+                        .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p8),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -94,6 +84,7 @@ fun ReservationsScreen(
                 }
             }
         }
+
         LazyColumn(
             modifier = Modifier
                 .weight(1f)

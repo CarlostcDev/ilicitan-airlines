@@ -8,7 +8,9 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.BookingHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.HeaderBar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.HeaderHome
+import com.carlostcdev.ilicitanairlines.ui.components.others.UserMenu
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun ScreenHeaderBar(
@@ -22,8 +24,27 @@ fun ScreenHeaderBar(
     onLogout: () -> Unit
 ) {
     val [title, icon] = when (currentKey) {
-        is Home -> return HeaderHome(user = user, isLogged = isLogged, onNavigateToLogin = onNavigateToLogin, onProfile = onProfile, onLogout = onLogout)
-        is Reservations -> return HeaderBar(onBack = null, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
+        is Home -> return HeaderHome(
+            user = user,
+            isLogged = isLogged,
+            onNavigateToLogin = onNavigateToLogin,
+            onProfile = onProfile,
+            onLogout = onLogout
+        )
+        is Reservations -> return HeaderBar(
+            onBack = null,
+            title = stringResource(R.string.reservations),
+            trailingContent = {
+                UserMenu(
+                    user = user,
+                    isLogged = isLogged,
+                    onNavigateToLogin = onNavigateToLogin,
+                    onProfile = onProfile,
+                    onLogout = onLogout,
+                    borderColor = Palette.transparentSecondary
+                )
+            }
+        )
         is Profile -> return HeaderBar(onBack = null, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
         is Flights -> {
             val origin = if (currentKey.isReturn) booking.destinationAirport else booking.originAirport

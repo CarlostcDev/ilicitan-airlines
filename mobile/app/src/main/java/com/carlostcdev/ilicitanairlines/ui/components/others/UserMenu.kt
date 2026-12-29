@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,7 +47,8 @@ fun UserMenu(
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
     onLogout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    borderColor: Color = Palette.white
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -55,7 +57,7 @@ fun UserMenu(
             modifier = Modifier
                 .size(AppDimensions.ic40)
                 .clip(CircleShape)
-                .border(AppDimensions.bw2, Palette.white, CircleShape)
+                .border(AppDimensions.bw2, borderColor, CircleShape)
                 .clickable {
                     if (isLogged) expanded = true
                     else onNavigateToLogin()
