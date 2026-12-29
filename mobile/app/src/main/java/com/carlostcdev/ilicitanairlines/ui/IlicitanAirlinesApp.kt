@@ -44,7 +44,6 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
-import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.TravelResume
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
@@ -63,7 +62,6 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.payment.PaymentViewMo
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.TravelResumeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
@@ -292,23 +290,8 @@ fun IlicitanAirlinesApp(
                         SeatsScreen(
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
-                            onSelectSeat = { flightType, passengerNumber ->
-                                navigateFrom(Seats, SeatMap(flightType, passengerNumber))
-                            },
                             onConfirm = {
                                 navigateFrom(Seats, TravelResume)
-                            }
-                        )
-                    }
-                    entry<SeatMap> { key ->
-                        SeatMapScreen(
-                            bookingViewModel = bookingViewModel,
-                            seatsViewModel = seatsViewModel,
-                            flightType = key.flightType,
-                            passengerNumber = key.passengerNumber,
-                            onConfirm = { seat ->
-                                seatsViewModel.onSelectSeat(seat, key.flightType, key.passengerNumber)
-                                navigateBack()
                             }
                         )
                     }

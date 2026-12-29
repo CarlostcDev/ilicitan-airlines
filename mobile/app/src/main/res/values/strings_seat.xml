@@ -1,14 +1,30 @@
 <resources>
     <string name="seat">Asiento</string>
     <string name="seats">Asientos</string>
-    <string name="seat_select">Seleccionar asiento</string>
+    <string name="seat_select">Elegir asiento</string>
     <string name="seat_selected">Asiento %1$s</string>
     <string name="seat_selected_click">Asiento seleccionado:</string>
 
-    <string name="select_random_seat">Asiento aleatorio</string>
+    <string name="select_random_seat">Asignación automática</string>
     <string name="delete_selected_seat">Eliminar asiento seleccionado</string>
 
     <string name="seat_selected_description">Asiento seleccionado</string>
     <string name="seat_description">Selecciona un asiento preferente o elige asiento aleatorio para asignar un asiento al azar al realizar el check-in.</string>
     <string name="seat_occupied">Ocupado</string>
+    <string name="seat_available">Libre</string>
+    <string name="seat_group">Tu grupo</string>
+    <string name="seat_chosen">Elegido</string>
+    <string name="seat_auto_short">Auto.</string>
+    <string name="seat_passenger_progress">Pasajero %1$d de %2$d</string>
+    <string name="seat_passenger_short">P%1$d</string>
+    <string name="seat_accessibility">%1$s · %2$s</string>
+    <string name="seat_group_description">%1$s · Pasajero %2$d</string>
+    <string name="seat_rows_visible">Filas %1$d–%2$d</string>
+    <string name="seat_first_row">Ir a la primera fila</string>
+    <string name="seat_last_row">Ir a la última fila</string>
+    <string name="seat_horizontal_scroll">Desliza para ver todos los asientos</string>
+    <string name="seat_total">Total de asientos</string>
+    <string name="seat_continue_return">Continuar a vuelta</string>
+    <string name="seat_confirm">Confirmar asientos</string>
+    <string name="seat_unavailable">Algún asiento ya no está disponible. Se ha cambiado a asignación automática.</string>
 </resources>

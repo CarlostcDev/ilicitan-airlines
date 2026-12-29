@@ -48,7 +48,6 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
 import com.carlostcdev.ilicitanairlines.ui.navigation.Payment
-import com.carlostcdev.ilicitanairlines.ui.navigation.SeatMap
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
@@ -70,7 +69,7 @@ fun BookingHeaderBar(
     val step = when (currentKey) {
         is Flights -> 1
         is Baggages -> 2
-        is Seats, is SeatMap -> 3
+        is Seats -> 3
         is Passengers -> 4
         is Payment -> 5
         else -> null

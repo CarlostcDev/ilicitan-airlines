@@ -1,7 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.navigation
 
 import androidx.navigation3.runtime.NavKey
-import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,9 +14,6 @@ data object Baggages: NavKey
 
 @Serializable
 data object Seats: NavKey
-
-@Serializable
-data class SeatMap(val flightType: FlightType, val passengerNumber: Int): NavKey
 
 @Serializable
 data object TravelResume: NavKey
