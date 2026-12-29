@@ -20,4 +20,8 @@
     <string name="boarding_passes">Tarjetas de embarque</string>
     <string name="booking_step_flights">Vuelos</string>
     <string name="booking_step_payment">Pago</string>
+
+    <string name="booking_flight_direction">%1$s · %2$s</string>
+    <string name="booking_step_count">%1$d/%2$d</string>
+    <string name="booking_step_description">Paso %1$d de %2$d</string>
 </resources>

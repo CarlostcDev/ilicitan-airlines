@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -90,7 +91,10 @@ fun BaggageListCard(
                     .fillMaxWidth()
                     .shadow(AppDimensions.shadow, AppShapes.b10)
                     .clip(AppShapes.b10)
-                    .background(Palette.white)
+                    .background(
+                        if (isChecked) Palette.transparentSecondary.compositeOver(Palette.white)
+                        else Palette.white
+                    )
                     .toggleable(
                         value = isChecked,
                         enabled = isEnabled,
@@ -99,9 +103,7 @@ fun BaggageListCard(
                     )
                     .border(
                         width = AppDimensions.bw2,
-                        color = if (isIncluded) Palette.blackGray
-                        else if (isChecked) Palette.primary
-                        else Palette.white,
+                        color = if (isChecked) Palette.primary else Palette.white,
                         shape = AppShapes.b10
                     )
                     .padding(AppSpacing.p8)
@@ -163,8 +165,8 @@ fun BaggageListCard(
                             checkedColor = Palette.primary,
                             uncheckedColor = Palette.blackGray,
                             checkmarkColor = Palette.white,
-                            disabledCheckedColor = Palette.blackGray,
-                            disabledUncheckedColor = Palette.silverGray
+                            disabledCheckedColor = Palette.primary,
+                            disabledUncheckedColor = Palette.primary
                         )
                     )
                 }

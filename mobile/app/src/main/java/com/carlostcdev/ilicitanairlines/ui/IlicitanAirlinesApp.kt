@@ -92,8 +92,8 @@ fun IlicitanAirlinesApp(
     val backStack = rememberNavBackStack(if (authState.isUnauthenticated) Welcome else Home)
     val currentKey = backStack.lastOrNull()
 
-    val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
-    val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class, Flights::class) } == true
+    val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class) } == true
+    val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class) } == true
     val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class) } == true
     val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
 

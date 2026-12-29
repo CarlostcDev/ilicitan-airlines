@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,25 +17,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.SubcomposeAsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.CommercialFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
@@ -45,7 +34,6 @@ import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
 import com.carlostcdev.ilicitanairlines.ui.components.containers.FlightCard
-import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightSearchResult
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightsUiState
@@ -68,16 +56,17 @@ fun FlightsContent(
     onFlightSelected: (Flight) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val destination = if (isReturn) booking.originAirport else booking.destinationAirport
     val flights = if (isReturn) state.returnFlights else state.outboundFlights
     val noFlightsAvailable = state.outboundFlights.isEmpty() || (booking.isRoundTrip && state.returnFlights.isEmpty())
-    var hasImageError by remember(destination?.cityBannerUrl) { mutableStateOf(false) }
     val flightsStatus = state.flightsStatus
 
     when {
         state.flightsStatus == RequestStatus.Idle || state.flightsStatus == RequestStatus.Loading -> {
             Box(
-                modifier = modifier.padding(top = headerHeight).fillMaxSize(),
+                modifier = modifier
+                    .padding(top = headerHeight)
+                    .background(Palette.white)
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -101,7 +90,10 @@ fun FlightsContent(
 
         flightsStatus is RequestStatus.Error -> {
             Box(
-                modifier = modifier.padding(top = headerHeight).fillMaxSize(),
+                modifier = modifier
+                    .padding(top = headerHeight)
+                    .background(Palette.white)
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -149,7 +141,10 @@ fun FlightsContent(
 
         noFlightsAvailable -> {
             Box(
-                modifier = modifier.padding(top = headerHeight).fillMaxSize(),
+                modifier = modifier
+                    .padding(top = headerHeight)
+                    .background(Palette.white)
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -174,72 +169,12 @@ fun FlightsContent(
         else -> {
             LazyColumn(
                 modifier = modifier
-                    .padding(top = if (destination != null && !hasImageError) AppSpacing.p0 else headerHeight)
+                    .padding(top = headerHeight)
                     .background(Palette.white)
                     .fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(AppSpacing.p8),
-                contentPadding = PaddingValues(
-                    top = if (destination != null && !hasImageError) AppSpacing.p0 else AppSpacing.p12,
-                    bottom = AppSpacing.p12
-                )
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+                contentPadding = PaddingValues(vertical = AppSpacing.p12)
             ) {
-                if (destination != null && !hasImageError) {
-                    item(key = "destination-banner") {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(230.dp)
-                        ) {
-                            SubcomposeAsyncImage(
-                                model = destination.cityBannerUrl,
-                                contentDescription = destination.cityName,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.matchParentSize(),
-                                onError = { hasImageError = true },
-                                loading = {
-                                    ShimmerPlaceholder(
-                                        modifier = Modifier.fillMaxSize()
-                                    )
-                                }
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .matchParentSize()
-                                    .background(
-                                        Brush.verticalGradient(
-                                            0.0f to Palette.transparentPrimary,
-                                            0.3f to Palette.transparent,
-                                            0.7f to Palette.transparent,
-                                            0.9f to Palette.transparentPrimary,
-                                            1.0f to Palette.secondary
-                                        )
-                                    )
-                            )
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(top = headerHeight)
-                            ) {
-                                Text(
-                                    text = destination.locationInformation,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = Palette.white,
-                                    fontSize = AppTextSizes.t24,
-                                    style = TextStyle(shadow = Shadow(color = Palette.black, offset = Offset(2f, 2f), blurRadius = 8f))
-                                )
-                                Text(
-                                    text = destination.airportName,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Palette.white,
-                                    fontSize = AppTextSizes.t12,
-                                    style = TextStyle(shadow = Shadow(color = Palette.black, offset = Offset(2f, 2f), blurRadius = 8f))
-                                )
-                            }
-                        }
-                    }
-                }
                 items(flights, key = { it.fareId }) { flight ->
                     FlightCard(
                         flight = flight,

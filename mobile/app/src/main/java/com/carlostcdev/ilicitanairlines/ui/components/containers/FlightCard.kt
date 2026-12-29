@@ -73,7 +73,6 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.Commerci
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFareOptionResponse
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.Flight
-import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
@@ -91,7 +90,7 @@ private const val TICKET_SPLIT = 0.70f
 private enum class TicketShape(
     val roundedTop: Boolean,
     val roundedBottom: Boolean
-) : Shape {
+): Shape {
     COLLAPSED(true, true),
     EXPANDED(true, false),
     FARES(false, true);
@@ -246,9 +245,6 @@ private fun TicketSummary(
     onClick: () -> Unit
 ) {
     val locale = LocalConfiguration.current.locales[0]
-    val cabinName = CabinClassType.fromCode(flight.fare.cabinClassCode)
-        ?.let { stringResource(it.title) }
-        ?: flight.cabinClass
     val shape = if (expanded) TicketShape.EXPANDED else TicketShape.COLLAPSED
 
     Row(
@@ -586,7 +582,6 @@ private fun FareSelectionContent(
     onConfirm: () -> Unit
 ) {
     val cabinClassCode = flight.fare.cabinClassCode
-    val fareName = stringResource(R.string.flight_fare_name, cabinClassCode, selectedFare.code.name)
 
     Column(
         modifier = Modifier
@@ -697,7 +692,7 @@ private fun FareOption(
             Box(
                 modifier = Modifier
                     .size(AppDimensions.ic18)
-                    .border(AppDimensions.bw1, accent, CircleShape)
+                    .border(AppDimensions.bw1, if (selected) Palette.primary else Palette.darkGray, CircleShape)
                     .background(
                         if (selected) Palette.primary else Palette.white,
                         CircleShape
@@ -762,10 +757,15 @@ private fun FarePerk(
 ) {
     val backgroundColor = when {
         included -> Palette.primary
-        selected -> Palette.secondaryBlack
+        selected -> Palette.white
         else -> Palette.lightGray
     }
-    val contentColor = if (included || selected) Palette.white else Palette.blackGray
+    val contentColor = when {
+        included -> Palette.white
+        selected -> Palette.primary
+        else -> Palette.blackGray
+    }
+    val borderColor = if (included || selected) Palette.primary else Palette.lightGray
 
     Row(
         modifier = modifier
@@ -776,6 +776,7 @@ private fun FarePerk(
                 ) else Modifier
             )
             .background(backgroundColor, AppShapes.b5)
+            .border(AppDimensions.bw1, borderColor, AppShapes.b5)
             .padding(horizontal = AppSpacing.p8, vertical = AppSpacing.p4),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)

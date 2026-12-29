@@ -21,12 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
-import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.components.containers.BaggageListCard
+import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
+import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingViewModel
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -93,8 +93,9 @@ fun BaggagesScreen(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                 ) {
                     for (passengerNumber in 1..booking.totalPassengers) {
-                        Text(stringResource(R.string.passenger_number, passengerNumber))
+                        state.baggages.forEach { baggage ->
 
+                        }
                         BaggageListCard(
                             icon = R.drawable.ic_flight_takeoff,
                             originCity = origin.cityName,
@@ -119,9 +120,6 @@ fun BaggagesScreen(
                                 }
                             )
                         }
-                        if (passengerNumber < booking.totalPassengers) {
-                            Separator()
-                        }
                     }
                 }
                 Column(
@@ -139,12 +137,6 @@ fun BaggagesScreen(
                             onNavigateToSeats()
                         },
                         enabled = assignments.isComplete(booking.totalPassengers, booking.isRoundTrip)
-                    )
-                    AppButton(
-                        label = stringResource(R.string.reset),
-                        onClick = viewModel::onResetSelectedBaggages,
-                        enabled = state.hasSelectedExtras,
-                        buttonType = AppButtonType.SECONDARY
                     )
                 }
             }

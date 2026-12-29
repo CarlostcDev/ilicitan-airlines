@@ -19,26 +19,32 @@ fun ScreenHeaderBar(
     isLogged: Boolean,
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
-    onLogout: () -> Unit,
-) = when (currentKey) {
-    is Home -> HeaderHome(user = user, isLogged = isLogged, onNavigateToLogin = onNavigateToLogin, onProfile = onProfile, onLogout = onLogout)
-    is Reservations -> HeaderBar(onBack = null, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
-    is Profile -> HeaderBar(onBack = null, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
-    is Flights -> {
-        val origin = if (currentKey.isReturn) booking.destinationAirport else booking.originAirport
-        val destination = if (currentKey.isReturn) booking.originAirport else booking.destinationAirport
-        BookingHeaderBar(
-            onBack = onBack,
-            title = stringResource(R.string.section_title, origin?.iataCode.orEmpty(), destination?.iataCode.orEmpty()),
-            icon = if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff,
-            currentKey = currentKey
-        )
+    onLogout: () -> Unit
+) {
+    val [title, icon] = when (currentKey) {
+        is Home -> return HeaderHome(user = user, isLogged = isLogged, onNavigateToLogin = onNavigateToLogin, onProfile = onProfile, onLogout = onLogout)
+        is Reservations -> return HeaderBar(onBack = null, title = stringResource(R.string.reservations), icon = R.drawable.ic_aircraft)
+        is Profile -> return HeaderBar(onBack = null, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
+        is Flights -> {
+            val origin = if (currentKey.isReturn) booking.destinationAirport else booking.originAirport
+            val destination = if (currentKey.isReturn) booking.originAirport else booking.destinationAirport
+
+            stringResource(R.string.section_title, origin?.iataCode.orEmpty(), destination?.iataCode.orEmpty()) to
+                    if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
+        }
+        is Baggages -> stringResource(R.string.baggage_title) to R.drawable.ic_baggage
+        is Seats -> stringResource(R.string.seats) to R.drawable.ic_seat
+        is SeatMap -> stringResource(R.string.seat_select) to R.drawable.ic_seat
+        is TravelResume -> stringResource(R.string.travel_resume) to R.drawable.ic_resume
+        is Passengers -> stringResource(R.string.passengers) to R.drawable.ic_id_card
+        is Payment -> stringResource(R.string.payment_title) to R.drawable.ic_credit_card
+        else -> return
     }
-    is Baggages -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.baggage_title), icon = R.drawable.ic_baggage, currentKey = currentKey)
-    is Seats -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.seats), icon = R.drawable.ic_seat, currentKey = currentKey)
-    is SeatMap -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.seat_select), icon = R.drawable.ic_seat, currentKey = currentKey)
-    is TravelResume -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.travel_resume), icon = R.drawable.ic_resume, currentKey = currentKey)
-    is Passengers -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.passengers), icon = R.drawable.ic_id_card, currentKey = currentKey)
-    is Payment -> BookingHeaderBar(onBack = onBack, title = stringResource(R.string.payment_title), icon = R.drawable.ic_credit_card, currentKey = currentKey)
-    else -> {}
+
+    BookingHeaderBar(
+        onBack = onBack,
+        title = title,
+        icon = icon,
+        currentKey = currentKey
+    )
 }
