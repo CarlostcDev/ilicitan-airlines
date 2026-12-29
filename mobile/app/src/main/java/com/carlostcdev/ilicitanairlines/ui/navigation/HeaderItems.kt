@@ -1,7 +1,18 @@
 package com.carlostcdev.ilicitanairlines.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
@@ -10,6 +21,9 @@ import com.carlostcdev.ilicitanairlines.ui.components.layouts.HeaderBar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.HeaderHome
 import com.carlostcdev.ilicitanairlines.ui.components.others.UserMenu
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
@@ -46,24 +60,59 @@ fun ScreenHeaderBar(
             }
         )
         is Profile -> return HeaderBar(onBack = null, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
-        is Flights -> {
-            val origin = if (currentKey.isReturn) booking.destinationAirport else booking.originAirport
-            val destination = if (currentKey.isReturn) booking.originAirport else booking.destinationAirport
-
-            stringResource(R.string.section_title, origin?.iataCode.orEmpty(), destination?.iataCode.orEmpty()) to
-                    if (currentKey.isReturn) R.drawable.ic_flight_land else R.drawable.ic_flight_takeoff
-        }
-        is Baggages -> stringResource(R.string.baggage_title) to R.drawable.ic_baggage
-        is Seats -> stringResource(R.string.seats) to R.drawable.ic_seat
-        is Passengers -> stringResource(R.string.passengers) to R.drawable.ic_id_card
-        is Payment -> stringResource(R.string.payment_title) to R.drawable.ic_credit_card
+        is Flights, is Seats -> null to null
+        is Baggages -> R.string.baggage_title to R.drawable.ic_baggage
+        is Passengers -> R.string.passengers to R.drawable.ic_id_card
+        is Payment -> R.string.payment_title to R.drawable.ic_credit_card
         else -> return
     }
 
     BookingHeaderBar(
         onBack = onBack,
-        title = title,
         icon = icon,
         currentKey = currentKey
-    )
+    ) {
+        if (title != null) {
+            Text(
+                text = stringResource(title),
+                fontSize = AppTextSizes.t20,
+                fontWeight = FontWeight.Bold,
+                color = Palette.black,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        } else {
+            val isReturn = when (currentKey) {
+                is Flights -> currentKey.isReturn
+                is Seats -> currentKey.isReturn
+                else -> false
+            }
+            val origin = if (isReturn) booking.destinationAirport else booking.originAirport
+            val destination = if (isReturn) booking.originAirport else booking.destinationAirport
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+            ) {
+                Text(
+                    text = origin?.iataCode.orEmpty(),
+                    fontSize = AppTextSizes.t20,
+                    fontWeight = FontWeight.Bold,
+                    color = Palette.black
+                )
+                Icon(
+                    painter = painterResource(R.drawable.ic_aircraft),
+                    contentDescription = null,
+                    tint = Palette.primary,
+                    modifier = Modifier.size(AppDimensions.ic24).rotate(90f)
+                )
+                Text(
+                    text = destination?.iataCode.orEmpty(),
+                    fontSize = AppTextSizes.t20,
+                    fontWeight = FontWeight.Bold,
+                    color = Palette.black
+                )
+            }
+        }
+    }
 }

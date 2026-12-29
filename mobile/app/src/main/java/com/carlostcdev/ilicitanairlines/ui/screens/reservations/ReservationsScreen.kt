@@ -42,7 +42,13 @@ fun ReservationsScreen(
     viewModel: ReservationsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val reservations = state.reservations.filter { state.selectedTab.matches(it.status) }
+    val reservations = state.reservations
+        .filter { state.selectedTab.matches(it.status) }
+        .sortedBy { reservation ->
+            reservation.flights.firstOrNull()?.let {
+                it.estimatedDepartureUtc ?: it.scheduledDepartureUtc
+            }
+        }
 
     Column(
         modifier = modifier
@@ -54,8 +60,7 @@ fun ReservationsScreen(
                 .fillMaxWidth()
                 .selectableGroup()
                 .padding(AppSpacing.p12),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.SpaceAround
         ) {
             ReservationTabType.entries.forEach { tab ->
                 val selected = state.selectedTab == tab
@@ -71,7 +76,7 @@ fun ReservationsScreen(
                             role = Role.Tab,
                             onClick = { viewModel.onChangeTab(tab) }
                         )
-                        .padding(horizontal = AppSpacing.p16, vertical = AppSpacing.p8),
+                        .padding(horizontal = AppSpacing.p28, vertical = AppSpacing.p8),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

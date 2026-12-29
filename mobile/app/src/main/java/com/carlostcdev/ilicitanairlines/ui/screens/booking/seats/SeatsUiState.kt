@@ -9,26 +9,27 @@ import java.math.BigDecimal
 data class SeatsUiState(
     val totalPassengers: Int = 0,
     val isRoundTrip: Boolean = false,
-    val flightType: FlightType = FlightType.OUTBOUND,
     val activePassengers: Map<FlightType, Int> = emptyMap(),
     val seats: SeatAssignments = SeatAssignments(),
     val seatMaps: Map<FlightType, RequestStatus<SeatMapResponse>> = emptyMap(),
     val changedFlights: Set<FlightType> = emptySet()
 ) {
-    val passengerNumber: Int get() = activePassengers[flightType] ?: 1
-    val currentSeats get() = seats[flightType]
-    val selectedSeat get() = currentSeats[passengerNumber]
-    val seatMapStatus get() = seatMaps[flightType] ?: RequestStatus.Idle
-    val hasNextFlight: Boolean get() = isRoundTrip && flightType == FlightType.OUTBOUND
-    val seatOwners: Map<Long, Int> get() = currentSeats.mapNotNull { (number, seat) ->
+    fun passengerNumber(flightType: FlightType): Int = activePassengers[flightType] ?: 1
+
+    fun seatMapStatus(flightType: FlightType): RequestStatus<SeatMapResponse> = seatMaps[flightType] ?: RequestStatus.Idle
+
+    fun hasNextFlight(flightType: FlightType): Boolean = isRoundTrip && flightType == FlightType.OUTBOUND
+
+    fun seatOwners(flightType: FlightType): Map<Long, Int> = seats[flightType].mapNotNull { (number, seat) ->
         seat?.let { it.flightSeatId to number }
     }.toMap()
+
     val totalPrice: BigDecimal get() = (seats.outbound.values + seats.inbound.values)
         .filterNotNull().sumOf { BigDecimal.valueOf(it.price) }
 
-    val canContinue: Boolean get() = seats.isComplete(totalPassengers, isRoundTrip) &&
-            isReady(flightType) && (hasNextFlight || !isRoundTrip || isReady(FlightType.OUTBOUND))
+    fun canContinue(flightType: FlightType): Boolean = seats.isComplete(totalPassengers, isRoundTrip) &&
+            isReady(flightType) && (hasNextFlight(flightType) || !isRoundTrip || isReady(FlightType.OUTBOUND))
 
-    private fun isReady(flight: FlightType): Boolean =
-        seats[flight].values.all { it == null } || seatMaps[flight] is RequestStatus.Success
+    private fun isReady(flightType: FlightType): Boolean =
+        seats[flightType].values.all { it == null } || seatMapStatus(flightType) is RequestStatus.Success
 }

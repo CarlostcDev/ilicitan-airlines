@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -39,7 +40,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.navigation3.runtime.NavKey
@@ -61,10 +61,10 @@ private const val BOOKING_STEPS = 5
 @Composable
 fun BookingHeaderBar(
     onBack: () -> Unit,
-    title: String,
     currentKey: NavKey?,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null
+    @DrawableRes icon: Int? = null,
+    content: @Composable () -> Unit
 ) {
     val step = when (currentKey) {
         is Flights -> 1
@@ -109,15 +109,12 @@ fun BookingHeaderBar(
                     .background(if (isPressed) Palette.transparentSecondary else Palette.lightGray)
                     .padding(AppSpacing.p8)
             )
-            Text(
-                text = title,
-                fontSize = AppTextSizes.t20,
-                fontWeight = FontWeight.Bold,
-                color = Palette.black,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                content()
+            }
             if (icon != null) {
                 Icon(
                     painter = painterResource(icon),
@@ -215,22 +212,34 @@ private fun BookingHeaderBarPreview() {
         ) {
             BookingHeaderBar(
                 onBack = {},
-                title = stringResource(R.string.section_title, "HKG", "FUK"),
-                currentKey = Flights(),
-                icon = R.drawable.ic_flight_takeoff
-            )
+                currentKey = Flights()
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
+                ) {
+                    Text("HKG", fontSize = AppTextSizes.t20, fontWeight = FontWeight.Bold, color = Palette.black)
+                    Icon(
+                        painter = painterResource(R.drawable.ic_aircraft),
+                        contentDescription = null,
+                        tint = Palette.primary,
+                        modifier = Modifier.size(AppDimensions.ic24).rotate(90f)
+                    )
+                    Text("FUK", fontSize = AppTextSizes.t20, fontWeight = FontWeight.Bold, color = Palette.black)
+                }
+            }
             BookingHeaderBar(
                 onBack = {},
-                title = stringResource(R.string.seats),
-                currentKey = Seats,
-                icon = R.drawable.ic_seat
-            )
-            BookingHeaderBar(
-                onBack = {},
-                title = stringResource(R.string.payment_title),
                 currentKey = Payment,
                 icon = R.drawable.ic_credit_card
-            )
+            ) {
+                Text(
+                    text = stringResource(R.string.payment_title),
+                    fontSize = AppTextSizes.t20,
+                    fontWeight = FontWeight.Bold,
+                    color = Palette.black
+                )
+            }
         }
     }
 }

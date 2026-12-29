@@ -13,7 +13,7 @@ data class Flights(val isReturn: Boolean = false): NavKey
 data object Baggages: NavKey
 
 @Serializable
-data object Seats: NavKey
+data class Seats(val isReturn: Boolean = false): NavKey
 
 @Serializable
 data object Payment: NavKey

@@ -50,7 +50,7 @@ class SeatsViewModel @Inject constructor(
         loadSeatMap(FlightType.OUTBOUND)
     }
 
-    private fun loadSeatMap(flightType: FlightType, force: Boolean = false) {
+    fun loadSeatMap(flightType: FlightType, force: Boolean = false) {
         val flight = flights[flightType] ?: return
         val cabinClass = CabinClassType.fromCode(flight.fare.cabinClassCode) ?: return
         val status = _uiState.value.seatMaps[flightType]
@@ -87,44 +87,29 @@ class SeatsViewModel @Inject constructor(
         }
     }
 
-    fun retrySeatMap() = loadSeatMap(_uiState.value.flightType, force = true)
+    fun retrySeatMap(flightType: FlightType) = loadSeatMap(flightType, force = true)
 
-    fun onChangePassenger(number: Int) {
+    fun onChangePassenger(flightType: FlightType, number: Int) {
         _uiState.update { state ->
-            if (number !in 1..state.totalPassengers) state
-            else state.copy(activePassengers = state.activePassengers + (state.flightType to number))
+            if (flightType !in flights || number !in 1..state.totalPassengers) state
+            else state.copy(activePassengers = state.activePassengers + (flightType to number))
         }
     }
 
-    fun onSelectSeat(seatId: Long) {
+    fun onSelectSeat(flightType: FlightType, seatId: Long) {
         _uiState.update { state ->
-            val seat = state.seatMapStatus.dataOrNull()?.seats?.firstOrNull { it.id == seatId && it.available } ?: return@update state
-            val flight = flights[state.flightType] ?: return@update state
+            val seat = state.seatMapStatus(flightType).dataOrNull()?.seats?.firstOrNull { it.id == seatId && it.available } ?: return@update state
+            val flight = flights[flightType] ?: return@update state
             val cabinClass = CabinClassType.fromCode(flight.fare.cabinClassCode) ?: return@update state
 
-            state.copy(seats = state.seats.select(state.flightType, state.passengerNumber, seat.toSeat(cabinClass)))
+            state.copy(seats = state.seats.select(flightType, state.passengerNumber(flightType), seat.toSeat(cabinClass)))
         }
     }
 
-    fun onRandomSeat() {
+    fun onRandomSeat(flightType: FlightType) {
         _uiState.update { state ->
-            state.copy(seats = state.seats.select(state.flightType, state.passengerNumber, null))
+            if (flightType !in flights) state
+            else state.copy(seats = state.seats.select(flightType, state.passengerNumber(flightType), null))
         }
-    }
-
-    fun onNextFlight() {
-        val state = _uiState.value
-        if (!state.hasNextFlight || !state.canContinue || FlightType.INBOUND !in flights) return
-
-        _uiState.update { it.copy(flightType = FlightType.INBOUND) }
-        loadSeatMap(FlightType.INBOUND)
-    }
-
-    fun onBackToOutbound(): Boolean {
-        if (_uiState.value.flightType != FlightType.INBOUND) return false
-
-        _uiState.update { it.copy(flightType = FlightType.OUTBOUND) }
-        loadSeatMap(FlightType.OUTBOUND)
-        return true
     }
 }

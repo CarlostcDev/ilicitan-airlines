@@ -27,4 +27,7 @@
     <string name="seat_continue_return">Continuar a vuelta</string>
     <string name="seat_confirm">Confirmar asientos</string>
     <string name="seat_unavailable">Algún asiento ya no está disponible. Se ha cambiado a asignación automática.</string>
+    <string name="seat_total_round_trip">Total ida y vuelta</string>
+    <string name="seat_price_from">Desde %1$s</string>
+    <string name="seat_automatic_button">Automático</string>
 </resources>

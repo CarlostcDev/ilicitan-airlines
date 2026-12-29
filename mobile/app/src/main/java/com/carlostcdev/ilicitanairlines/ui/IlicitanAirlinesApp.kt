@@ -280,17 +280,17 @@ fun IlicitanAirlinesApp(
                             bookingViewModel = bookingViewModel,
                             onNavigateToSeats = {
                                 seatsViewModel.restoreSelection(bookingViewModel.uiState.value)
-                                navigateFrom(Baggages, Seats)
+                                navigateFrom(Baggages, Seats())
                             }
                         )
                     }
-                    entry<Seats> {
+                    entry<Seats> { key ->
                         SeatsScreen(
+                            search = key,
                             bookingViewModel = bookingViewModel,
                             viewModel = seatsViewModel,
-                            onConfirm = {
-                                navigateFrom(Seats, Passengers)
-                            }
+                            onNavigateToReturn = { navigateFrom(key, Seats(isReturn = true)) },
+                            onConfirm = { navigateFrom(key, Passengers) }
                         )
                     }
                     entry<Passengers> {
