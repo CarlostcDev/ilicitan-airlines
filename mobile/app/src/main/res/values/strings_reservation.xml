@@ -28,4 +28,8 @@
     <string name="payment_element_error">No se han podido cargar los métodos de pago.</string>
     <string name="payment_confirmation_error">No se ha podido completar el pago. Inténtalo de nuevo.</string>
     <string name="payment_test_description">Pago de prueba. No se realizará ningún cargo real.</string>
+
+    <string name="reservations_all">Todas</string>
+    <string name="reservations_active">Activas</string>
+    <string name="reservations_previous">Anteriores</string>
 </resources>

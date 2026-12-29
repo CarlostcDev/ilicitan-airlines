@@ -66,6 +66,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.seatmap.SeatMapScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.travelresume.TravelResumeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
 import com.carlostcdev.ilicitanairlines.ui.sections.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -260,7 +261,7 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Reservations> {
-                        ComingSoonScreen()
+                        ReservationsScreen()
                     }
                     entry<Profile> {
                         ComingSoonScreen()

@@ -2,6 +2,8 @@ package com.carlostcdev.ilicitanairlines.util.extensions
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -12,3 +14,4 @@ fun LocalDate.formatInputDate(): String = format(inputDateFormatter)
 
 fun LocalDateTime.formatFlightDate(): String = format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
 fun LocalDateTime.formatFlightTime(): String = format(flightTimeFormatter)
+fun OffsetDateTime.formatFlightDate(timezone: String): String = atZoneSameInstant(ZoneId.of(timezone)).toLocalDate().formatInputDate()

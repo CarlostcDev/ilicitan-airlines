@@ -18,7 +18,7 @@ data class BaggageAssignments(
 
         fun isValid(baggages: Map<Int, Set<Baggage>>): Boolean {
             return baggages.keys == expected && baggages.values.all { selected ->
-                selected.any { it.included || it.price == 0.0 }
+                selected.any { it.isIncluded }
             }
         }
 

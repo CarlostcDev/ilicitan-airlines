@@ -10,7 +10,8 @@ data class ReservationsUiState(
     val savedReservationsStatus: RequestStatus<List<SavedReservation>> = RequestStatus.Idle,
     val savedReservationDetails: Map<Long, RequestStatus<ReservationSummaryResponse>> = emptyMap(),
     val addReservationStatus: RequestStatus<SavedReservation> = RequestStatus.Idle,
-    val removeReservationStatus: RequestStatus<Unit> = RequestStatus.Idle
+    val removeReservationStatus: RequestStatus<Unit> = RequestStatus.Idle,
+    val selectedTab: ReservationTabType = ReservationTabType.ALL
 ) {
     val accountReservations: List<ReservationSummaryResponse> get() = accountReservationsStatus.dataOrNull()?.reservations.orEmpty()
     val savedReservations: List<SavedReservation> get() = savedReservationsStatus.dataOrNull().orEmpty()

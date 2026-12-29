@@ -10,7 +10,6 @@ import com.carlostcdev.ilicitanairlines.util.mappers.toBaggage
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.request
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -21,66 +20,34 @@ import javax.inject.Inject
 class BaggagesViewModel @Inject constructor(
     private val baggageRepository: BaggageRepository
 ) : ViewModel() {
-    private var baggageJob: Job? = null
     private val _uiState = MutableStateFlow(BaggagesUiState())
     val uiState = _uiState.asStateFlow()
 
-    init {
-        getBaggageOptions()
-    }
+    fun getBaggageOptions(booking: BookingUiState) {
+        if (_uiState.value.baggageOptionsStatus == RequestStatus.Loading) return
 
-    fun getBaggageOptions() {
-        baggageJob?.cancel()
-        baggageJob = viewModelScope.launch {
-            _uiState.update { it.copy(baggageOptionsStatus = RequestStatus.Loading) }
+        viewModelScope.launch {
+            _uiState.value = BaggagesUiState(baggageOptionsStatus = RequestStatus.Loading)
             val result = request {
-                baggageRepository.getAllActiveBaggageOptions().map { it.toBaggage() }
+                baggageRepository.getAllActiveBaggageOptions().map { it.toBaggage() }.sortedBy { it.type.ordinal }
             }
-            _uiState.update { it.copy(baggageOptionsStatus = result) }
+            _uiState.value = BaggagesUiState(baggageOptionsStatus = result).restoreSelection(booking)
         }
     }
 
-    fun restoreSelection(booking: BookingUiState) {
-        fun getExtraIds(baggages: Map<Int, Set<Baggage>>): Map<Int, Set<Long>> {
-            return baggages.mapValues { (_, selected) ->
-                selected.filterNot { it.included || it.price == 0.0 }.map { it.id }.toSet()
-            }
-        }
-
-        _uiState.update {
-            it.copy(
-                selectedOutboundBaggageIds = getExtraIds(booking.baggages.outbound),
-                selectedReturnBaggageIds = getExtraIds(booking.baggages.inbound)
-            )
-        }
+    fun onBaggageClick(baggage: Baggage, directSelection: Boolean) {
+        _uiState.update { it.select(baggage, directSelection) }
     }
 
-    fun onBaggageToggle(id: Long, checked: Boolean, flightType: FlightType, passengerNumber: Int) {
-        _uiState.update { state ->
-            val baggage = state.baggages.find { it.id == id } ?: return@update state
-            if (baggage.included || baggage.price == 0.0) return@update state
-
-            val selectedIds = when (flightType) {
-                FlightType.OUTBOUND -> state.selectedOutboundBaggageIds
-                FlightType.INBOUND -> state.selectedReturnBaggageIds
-            }
-            val passengerIds = selectedIds[passengerNumber].orEmpty()
-            val updatedIds = if (checked) passengerIds + id else passengerIds - id
-            val updatedSelections = selectedIds + (passengerNumber to updatedIds)
-
-            when (flightType) {
-                FlightType.OUTBOUND -> state.copy(selectedOutboundBaggageIds = updatedSelections)
-                FlightType.INBOUND -> state.copy(selectedReturnBaggageIds = updatedSelections)
-            }
-        }
+    fun onTogglePassengers(flightType: FlightType, passengers: Set<Int>) {
+        _uiState.update { it.copy(draft = it.draft?.toggle(flightType, passengers)) }
     }
 
-    fun onResetSelectedBaggages() {
-        _uiState.update {
-            it.copy(
-                selectedOutboundBaggageIds = emptyMap(),
-                selectedReturnBaggageIds = emptyMap()
-            )
-        }
+    fun onSaveSelection() {
+        _uiState.update { state -> state.draft?.let { state.withSelection(it) } ?: state }
+    }
+
+    fun onDismissSelection() {
+        _uiState.update { it.copy(draft = null) }
     }
 }

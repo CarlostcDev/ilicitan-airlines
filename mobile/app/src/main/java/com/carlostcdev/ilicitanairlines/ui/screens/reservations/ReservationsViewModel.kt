@@ -133,4 +133,10 @@ class ReservationsViewModel @Inject constructor(
             else -> null
         }
     }
+
+    fun onChangeTab(reservationTabType: ReservationTabType) {
+        _uiState.update { state ->
+            state.copy(selectedTab = reservationTabType)
+        }
+    }
 }

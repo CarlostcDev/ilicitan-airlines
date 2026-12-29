@@ -23,6 +23,7 @@ object AppDimensions {
     val s20 = 20.dp
     val s48 = 48.dp
     val s56 = 56.dp
+    val s80 = 80.dp
     val s255 = 255.dp
 
     val shadow = 5.dp

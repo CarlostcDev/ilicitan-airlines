@@ -18,7 +18,7 @@ fun BookingUiState.toReservationRequest(
                 passengerNumber = passenger.passengerNumber,
                 seatId = seats[flightType].getValue(passenger.passengerNumber)?.flightSeatId,
                 baggageOptionIds = baggages[flightType].getValue(passenger.passengerNumber)
-                    .filterNot { it.included || it.price == 0.0 }
+                    .filterNot { it.isIncluded }
                     .map { it.id }
                     .distinct()
                     .sorted()

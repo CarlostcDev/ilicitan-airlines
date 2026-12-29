@@ -12,4 +12,6 @@ data class Baggage(
     val length: Int,
     val price: Double,
     val included: Boolean = false
-)
+) {
+    val isIncluded: Boolean get() = included || price == 0.0
+}

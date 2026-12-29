@@ -1,34 +1,166 @@
 package com.carlostcdev.ilicitanairlines.ui.components.containers
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
+import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
+import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import java.text.NumberFormat
 
 @Composable
 fun BaggageCard(
     baggage: Baggage,
-    modifier: Modifier = Modifier,
-    included: Boolean = false
+    outboundCount: Int,
+    inboundCount: Int?,
+    directSelection: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Row(
+    val isSelected = !baggage.isIncluded && (outboundCount > 0 || (inboundCount ?: 0) > 0)
+    val action = stringResource(
+        when {
+            !isSelected -> R.string.baggage_add
+            directSelection -> R.string.baggage_remove
+            else -> R.string.baggage_edit
+        }
+    )
 
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(AppShapes.b15)
+            .background(if (isSelected) Palette.primary.copy(alpha = 0.045f).compositeOver(Palette.white) else Palette.white)
+            .border(
+                width = if (isSelected) AppDimensions.bw2 else AppDimensions.bw1,
+                color = if (isSelected) Palette.primary else Palette.silverGray,
+                shape = AppShapes.b15
+            )
+            .then(
+                if (baggage.isIncluded) Modifier
+                else Modifier
+                    .semantics { selected = isSelected }
+                    .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
+            )
+            .padding(start = AppSpacing.p8, end = AppSpacing.p12, top = AppSpacing.p12, bottom = AppSpacing.p12),
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
             painter = painterResource(baggage.type.icon),
-            contentDescription = baggage.name
+            contentDescription = null,
+            modifier = Modifier.fillMaxWidth(0.28f).height(AppSpacing.p96)
         )
         Column(
-
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
         ) {
             Text(
-                text = baggage.name
+                text = stringResource(baggage.type.title),
+                fontSize = AppTextSizes.t18,
+                fontWeight = FontWeight.Bold,
+                color = Palette.black
             )
-
+            Text(
+                text = baggage.weightDescription(stringResource(baggage.type.location)),
+                fontSize = AppTextSizes.t14,
+                color = Palette.lightBlack
+            )
+            if (baggage.isIncluded) {
+                Row(
+                    modifier = Modifier.padding(top = AppSpacing.p12),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        tint = Palette.primary,
+                        modifier = Modifier.size(AppDimensions.ic18)
+                    )
+                    Text(
+                        text = stringResource(if (directSelection) R.string.baggage_included_single else R.string.baggage_included),
+                        color = Palette.primary,
+                        fontSize = AppTextSizes.t14,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            } else {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(top = AppSpacing.p4),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.p8),
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.padding(end = AppSpacing.p8)) {
+                        Text(
+                            text = stringResource(R.string.baggage_price, baggage.price),
+                            fontSize = AppTextSizes.t18,
+                            fontWeight = FontWeight.Bold,
+                            color = Palette.black
+                        )
+                        Text(
+                            text = when {
+                                !isSelected || directSelection -> stringResource(R.string.baggage_unit_price)
+                                inboundCount == null -> stringResource(R.string.baggage_count_outbound, outboundCount)
+                                else -> stringResource(R.string.baggage_count_round_trip, outboundCount, inboundCount)
+                            },
+                            fontSize = AppTextSizes.t12,
+                            fontWeight = FontWeight.Medium,
+                            color = if (isSelected) Palette.primary else Palette.lightBlack
+                        )
+                    }
+                    Text(
+                        text = action,
+                        modifier = Modifier
+                            .widthIn(min = AppDimensions.s80)
+                            .background(if (isSelected) Palette.primary else Palette.white, AppShapes.b10)
+                            .border(AppDimensions.bw1, Palette.primary, AppShapes.b10)
+                            .padding(horizontal = AppSpacing.p12, vertical = AppSpacing.p10),
+                        textAlign = TextAlign.Center,
+                        fontSize = AppTextSizes.t14,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isSelected) Palette.white else Palette.primary
+                    )
+                }
+            }
         }
     }
+}
+
+@Composable
+internal fun Baggage.weightDescription(description: String): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val formattedWeight = remember(weight, locale) { NumberFormat.getNumberInstance(locale).format(weight) }
+    return stringResource(R.string.baggage_details, formattedWeight, description)
 }

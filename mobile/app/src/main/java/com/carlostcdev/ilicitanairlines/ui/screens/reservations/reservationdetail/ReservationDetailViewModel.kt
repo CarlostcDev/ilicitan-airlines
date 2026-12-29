@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.reservations
+package com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

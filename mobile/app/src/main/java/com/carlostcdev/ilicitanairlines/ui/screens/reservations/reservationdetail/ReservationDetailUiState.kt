@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.screens.reservations
+package com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail
 
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.ApiDataResponse
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.BoardingPassResponse

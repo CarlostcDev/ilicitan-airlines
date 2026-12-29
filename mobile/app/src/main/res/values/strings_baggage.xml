@@ -1,5 +1,34 @@
 <resources>
     <string name="baggage_title">Equipaje</string>
-    <string name="baggage_description">El vuelo incluye la maleta, puedes elegir más equipaje disponible.</string>
     <string name="baggage_dimensions_weight">%1$dcm x %2$dcm x %3$dcm · %4$.0fkg</string>
+    <string name="baggage_backpack">Mochila</string>
+    <string name="baggage_cabin">Maleta de cabina</string>
+    <string name="baggage_checked">Maleta facturada</string>
+    <string name="baggage_under_seat">Bajo el asiento</string>
+    <string name="baggage_overhead">Compartimento superior</string>
+    <string name="baggage_hold">En bodega</string>
+    <string name="baggage_details">%1$s kg · %2$s</string>
+    <string name="baggage_price">%1$,.2f\u00A0€</string>
+    <string name="baggage_included_single">Incluida</string>
+    <string name="baggage_included">Incluida para todos</string>
+    <string name="baggage_unit_price">Por maleta y vuelo</string>
+    <string name="baggage_sheet_price">%1$s por maleta y vuelo</string>
+    <string name="baggage_add">Añadir</string>
+    <string name="baggage_remove">Quitar</string>
+    <string name="baggage_edit">Editar</string>
+    <string name="baggage_all">Todos</string>
+    <string name="baggage_checkbox">%1$s, %2$s</string>
+    <string name="baggage_count_outbound">Ida: %1$d</string>
+    <string name="baggage_count_round_trip">Ida: %1$d  ·  Vuelta: %2$d</string>
+    <string name="baggage_summary_outbound">%1$d de ida</string>
+    <string name="baggage_summary_round_trip">%1$d de ida y %2$d de vuelta</string>
+    <string name="baggage_total">Total del equipaje</string>
+    <string name="baggage_continue">Continuar a asientos</string>
+    <string name="baggage_save">Guardar selección</string>
+    <string name="baggage_unavailable">No se ha podido cargar el equipaje incluido en el vuelo.</string>
+
+    <plurals name="baggage_passengers">
+        <item quantity="one">%1$d pasajero</item>
+        <item quantity="other">%1$d pasajeros</item>
+    </plurals>
 </resources>
