@@ -44,6 +44,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOp
 import com.carlostcdev.ilicitanairlines.model.Flight
 import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
 import com.carlostcdev.ilicitanairlines.model.enums.TravelType
+import com.carlostcdev.ilicitanairlines.ui.components.containers.FlightCard
 import com.carlostcdev.ilicitanairlines.ui.components.others.ShimmerPlaceholder
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.flights.FlightSearchResult
@@ -242,8 +243,8 @@ fun FlightsContent(
                 items(flights, key = { it.fareId }) { flight ->
                     FlightCard(
                         flight = flight,
-                        onClick = { onFlightSelected(flight) },
                         passengers = booking.totalPassengers,
+                        onSelectFlight = { onFlightSelected(it) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = AppSpacing.p8)
