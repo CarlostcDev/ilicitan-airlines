@@ -5,7 +5,6 @@ import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightFa
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.response.FlightOptionResponse
 import com.carlostcdev.ilicitanairlines.model.enums.CommercialFareType
 import com.carlostcdev.ilicitanairlines.util.extensions.formatFlightDate
-import com.carlostcdev.ilicitanairlines.util.extensions.formatFlightTime
 
 data class Flight(
     val option: FlightOptionResponse,
@@ -24,10 +23,10 @@ data class Flight(
     val timeHour: Int get() = (option.durationMinutes / 60).toInt()
     val timeMinuts: Int get() = (option.durationMinutes % 60).toInt()
     val cabinClass: String get() = fare.cabinClassName
-    val departureDate: String get() = (option.estimatedDepartureTime ?: option.departureTime).formatFlightDate()
-    val departureTime: String get() = (option.estimatedDepartureTime ?: option.departureTime).formatFlightTime()
-    val arrivalDate: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).formatFlightDate()
-    val arrivalTime: String get() = (option.estimatedArrivalTime ?: option.arrivalTime).formatFlightTime()
+    val departureDateTime get() = option.estimatedDepartureTime ?: option.departureTime
+    val arrivalDateTime get() = option.estimatedArrivalTime ?: option.arrivalTime
+    val departureDate: String get() = departureDateTime.formatFlightDate()
+    val arrivalDate: String get() = arrivalDateTime.formatFlightDate()
     val aircraftModel: String get() = option.aircraftModel
     val price: Double get() = commercialFare.price
     val totalPrice: Double get() = commercialFare.totalPrice

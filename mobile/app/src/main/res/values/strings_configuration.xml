@@ -1,0 +1,28 @@
+<resources>
+    <string name="settings_travel">Preferencias de viaje</string>
+    <string name="settings_airport">Aeropuerto habitual</string>
+    <string name="settings_airport_value">%1$s (%2$s)</string>
+    <string name="settings_no_preference">Sin preferencia</string>
+    <string name="settings_clear_airport">Eliminar aeropuerto habitual</string>
+    <string name="settings_cabin_class">Clase de cabina preferida</string>
+
+    <string name="settings_formats">Formatos y unidades</string>
+    <string name="settings_time_format">Formato de hora</string>
+    <string name="settings_time_24">24 horas (17:30)</string>
+    <string name="settings_time_12">12 horas (5:30 PM)</string>
+    <string name="settings_measurement">Sistema de medidas</string>
+    <string name="settings_metric">Métrico (kg, cm)</string>
+    <string name="settings_imperial">Imperial (lb, in)</string>
+
+    <string name="settings_save_error">No se han podido guardar las preferencias.</string>
+    <string name="settings_retry">Reintentar</string>
+
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_in">in</string>
+    <string name="measurement_weight">%1$s %2$s</string>
+    <string name="measurement_dimensions">%1$s × %2$s × %3$s %4$s · %5$s</string>
+    <string name="measurement_description">%1$s · %2$s</string>
+    <string name="measurement_fare_baggage">Equipaje %1$s</string>
+</resources>

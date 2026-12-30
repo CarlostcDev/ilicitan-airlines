@@ -35,14 +35,13 @@ import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.containers.FareSummaryCard
-import com.carlostcdev.ilicitanairlines.ui.components.containers.StatusText
 import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
-import com.carlostcdev.ilicitanairlines.ui.enums.StatusTextType
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.formatFlightTime
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import com.carlostcdev.ilicitanairlines.util.state.notifyRequestError
 import com.stripe.android.paymentelement.EmbeddedPaymentElement
@@ -228,8 +227,8 @@ fun PaymentScreen(
                             destinationCity = flight.destinationCity,
                             duration = stringResource(R.string.flight_time, flight.timeHour, flight.timeMinuts),
                             departureDate = flight.departureDate,
-                            arrivalTimeOrigin = flight.departureTime,
-                            arrivalTimeDestination = flight.arrivalTime,
+                            arrivalTimeOrigin = flight.departureDateTime.formatFlightTime(),
+                            arrivalTimeDestination = flight.arrivalDateTime.formatFlightTime(),
                             baseFare = flight.price,
                             baggagesSelected = baggages,
                             seatSelected = seat,
@@ -272,12 +271,11 @@ fun PaymentScreen(
                 }
 
                 state.isPaymentFinished -> {
-                    StatusText(
+                    Text(
                         text = stringResource(
                             if (state.isPaymentConfirmed) R.string.payment_confirmed
                             else R.string.payment_not_completed
                         ),
-                        status = if (state.isPaymentConfirmed) StatusTextType.SUCCESS else StatusTextType.ALERT
                     )
                     Text(
                         text = stringResource(
@@ -298,9 +296,8 @@ fun PaymentScreen(
                 }
 
                 isProcessing -> {
-                    StatusText(
-                        text = stringResource(R.string.payment_processing),
-                        status = StatusTextType.WARN
+                    Text(
+                        text = stringResource(R.string.payment_processing)
                     )
                 }
 

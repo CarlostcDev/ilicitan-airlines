@@ -1,4 +1,4 @@
-package com.carlostcdev.ilicitanairlines.ui.sections
+package com.carlostcdev.ilicitanairlines.ui.components.others
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement

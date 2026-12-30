@@ -82,7 +82,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import java.text.NumberFormat
+import com.carlostcdev.ilicitanairlines.util.extensions.formatFlightTime
+import com.carlostcdev.ilicitanairlines.util.extensions.formatWeight
 import java.time.LocalDateTime
 
 private const val TICKET_SPLIT = 0.70f
@@ -448,7 +449,7 @@ private fun TicketRoute(flight: Flight) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = flight.departureTime,
+                text = flight.departureDateTime.formatFlightTime(),
                 fontSize = AppTextSizes.t22,
                 fontWeight = FontWeight.Bold
             )
@@ -471,7 +472,7 @@ private fun TicketRoute(flight: Flight) {
                 )
             }
             Text(
-                text = flight.arrivalTime,
+                text = flight.arrivalDateTime.formatFlightTime(),
                 fontSize = AppTextSizes.t22,
                 fontWeight = FontWeight.Bold
             )
@@ -649,15 +650,8 @@ private fun FareOption(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val locale = LocalConfiguration.current.locales[0]
-    val baggageWeight = remember(baggageAllowance, locale) {
-        NumberFormat.getNumberInstance(locale).apply {
-            maximumFractionDigits = 1
-        }.format(baggageAllowance)
-    }
-
     val perks = listOf(
-        stringResource(R.string.flight_fare_baggage, baggageWeight) to true,
+        stringResource(R.string.flight_fare_baggage, baggageAllowance.formatWeight()) to true,
         stringResource(R.string.flight_fare_refundable) to fare.refundable,
         stringResource(R.string.flight_fare_changeable) to fare.changeable,
         stringResource(R.string.flight_fare_free_seat) to fare.freeSeatSelection,

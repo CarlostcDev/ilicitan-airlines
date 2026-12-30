@@ -16,13 +16,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,7 +35,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
-import java.text.NumberFormat
+import com.carlostcdev.ilicitanairlines.util.extensions.formatDimensions
 
 @Composable
 fun BaggageCard(
@@ -94,7 +92,7 @@ fun BaggageCard(
                 color = Palette.black
             )
             Text(
-                text = stringResource(R.string.baggage_dimensions_weight, baggage.length, baggage.width, baggage.height,baggage.weight),
+                text = baggage.formatDimensions(),
                 fontSize = AppTextSizes.t14,
                 color = Palette.lightBlack
             )
@@ -158,11 +156,4 @@ fun BaggageCard(
             }
         }
     }
-}
-
-@Composable
-internal fun Baggage.weightDescription(description: String): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val formattedWeight = remember(weight, locale) { NumberFormat.getNumberInstance(locale).format(weight) }
-    return stringResource(R.string.baggage_details, formattedWeight, description)
 }

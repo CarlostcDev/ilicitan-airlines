@@ -35,7 +35,9 @@ fun ScreenHeaderBar(
     isLogged: Boolean,
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onSettings: () -> Unit,
+    onReservations: () -> Unit
 ) {
     val [title, icon] = when (currentKey) {
         is Home -> return HeaderHome(
@@ -43,7 +45,9 @@ fun ScreenHeaderBar(
             isLogged = isLogged,
             onNavigateToLogin = onNavigateToLogin,
             onProfile = onProfile,
-            onLogout = onLogout
+            onLogout = onLogout,
+            onSettings = onSettings,
+            onReservations = onReservations
         )
         is Reservations -> return HeaderBar(
             onBack = null,
@@ -55,7 +59,9 @@ fun ScreenHeaderBar(
                     onNavigateToLogin = onNavigateToLogin,
                     onProfile = onProfile,
                     onLogout = onLogout,
-                    borderColor = Palette.transparentSecondary
+                    borderColor = Palette.transparentSecondary,
+                    onSettings = onSettings,
+                    onReservations = onReservations
                 )
             }
         )
@@ -64,6 +70,11 @@ fun ScreenHeaderBar(
         is Baggages -> R.string.baggage_title to R.drawable.ic_baggage
         is Passengers -> R.string.passengers to R.drawable.ic_id_card
         is Payment -> R.string.payment_title to R.drawable.ic_credit_card
+        is Configuration -> return HeaderBar(
+            onBack = null,
+            title = stringResource(R.string.settings),
+            icon = R.drawable.ic_settings
+        )
         else -> return
     }
 

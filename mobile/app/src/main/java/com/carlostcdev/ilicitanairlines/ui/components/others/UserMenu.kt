@@ -47,6 +47,8 @@ fun UserMenu(
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
     onLogout: () -> Unit,
+    onSettings: () -> Unit,
+    onReservations: () -> Unit,
     modifier: Modifier = Modifier,
     borderColor: Color = Palette.white
 ) {
@@ -124,8 +126,8 @@ fun UserMenu(
 
             listOf(
                 Triple(stringResource(R.string.my_profile), R.drawable.ic_user, onProfile),
-                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft) {},
-                Triple(stringResource(R.string.settings), R.drawable.ic_settings) {}
+                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft, onReservations),
+                Triple(stringResource(R.string.settings), R.drawable.ic_settings, onSettings)
             ).forEach { [label, icon, action] ->
                 DropdownMenuItem(
                     text = {

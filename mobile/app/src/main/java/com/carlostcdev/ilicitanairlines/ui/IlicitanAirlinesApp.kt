@@ -8,6 +8,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.AppSnackbar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.FooterBar
+import com.carlostcdev.ilicitanairlines.ui.components.others.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
@@ -62,13 +64,15 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.payment.PaymentViewMo
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.search.SearchScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
+import com.carlostcdev.ilicitanairlines.ui.screens.configuration.ConfigurationScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.configuration.ConfigurationViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail.ReservationDetailScreen
-import com.carlostcdev.ilicitanairlines.ui.sections.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
+import com.carlostcdev.ilicitanairlines.ui.theme.LocalTravelConfiguration
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.state.StatusSnackbarVisuals
 import com.carlostcdev.ilicitanairlines.util.state.snackbarEvents
@@ -80,30 +84,33 @@ fun IlicitanAirlinesApp(
     flightsViewModel: FlightsViewModel = hiltViewModel(),
     seatsViewModel: SeatsViewModel = viewModel(),
     paymentViewModel: PaymentViewModel = hiltViewModel(),
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    configurationViewModel: ConfigurationViewModel = hiltViewModel()
 ) {
     val bookingState by bookingViewModel.uiState.collectAsStateWithLifecycle()
     val paymentState by paymentViewModel.uiState.collectAsStateWithLifecycle()
     val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     val userState by authViewModel.userAccountState.collectAsStateWithLifecycle()
+    val configurationState by configurationViewModel.uiState.collectAsStateWithLifecycle()
 
     val user = (userState as? UserAccountState.Success)?.user
     val backStack = rememberNavBackStack(if (authState.isUnauthenticated) Welcome else Home)
     val currentKey = backStack.lastOrNull()
 
-    val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class) } == true
-    val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class) } == true
-    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class, ReservationDetail::class) } == true
-    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class, ReservationDetail::class) } == true
+    val isHome = currentKey is Home
+    val isScreenWithoutFooter = currentKey is Login || currentKey is Register ||
+            currentKey is Welcome || currentKey is ResetPassword || currentKey is ReservationDetail
+    val isScreenWithoutHeader = isScreenWithoutFooter || isHome || currentKey is Flights
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     fun navigateToSection(key: NavKey) {
-        val destination = if (paymentViewModel.uiState.value.isPending && key in setOf(Search, Reservations)) Payment else key
+        val isPending = paymentViewModel.uiState.value.isPending
+        val destination = if (isPending && (key == Search || key == Reservations)) Payment else key
         if (backStack.lastOrNull() == destination) return
 
-        if (!paymentViewModel.uiState.value.isPending) {
+        if (!isPending) {
             bookingViewModel.reset()
             flightsViewModel.reset()
             paymentViewModel.reset()
@@ -123,6 +130,10 @@ fun IlicitanAirlinesApp(
 
     fun navigateFrom(from: NavKey, destination: NavKey) {
         if (backStack.lastOrNull() == from) backStack.add(destination)
+    }
+
+    fun navigateToLogin() {
+        if (backStack.lastOrNull() != Login) backStack.add(Login)
     }
 
     LaunchedEffect(snackbarHostState, resources) {
@@ -166,168 +177,181 @@ fun IlicitanAirlinesApp(
             return@IlicitanAirlinesTheme
         }
 
-        Scaffold(
-            topBar = {
-                ScreenHeaderBar(
-                    currentKey = currentKey,
-                    booking = bookingState,
-                    onBack = ::navigateBack,
-                    user = user,
-                    isLogged = authState.isLogged,
-                    onNavigateToLogin = { navigateFrom(Home, Login) },
-                    onProfile = { navigateToSection(Profile) },
-                    onLogout = authViewModel::logout
-                )
-            },
-            bottomBar = {
-                if (!isScreenWithoutFooter) {
-                    FooterBar(
-                        items = FooterItems.get(authState.isLogged),
-                        selectedKey = currentKey,
-                        onSelect = ::navigateToSection,
-                        onScreen = isScreenWithSecondaryFooter
+        CompositionLocalProvider(LocalTravelConfiguration provides configurationState.configuration) {
+            Scaffold(
+                topBar = {
+                    ScreenHeaderBar(
+                        currentKey = currentKey,
+                        booking = bookingState,
+                        onBack = ::navigateBack,
+                        user = user,
+                        isLogged = authState.isLogged,
+                        onNavigateToLogin = ::navigateToLogin,
+                        onProfile = { navigateToSection(Profile) },
+                        onSettings = { navigateToSection(Configuration) },
+                        onLogout = authViewModel::logout,
+                        onReservations = { navigateToSection(Reservations) }
                     )
+                },
+                bottomBar = {
+                    if (!isScreenWithoutFooter) {
+                        FooterBar(
+                            items = FooterItems.get(authState.isLogged),
+                            selectedKey = currentKey,
+                            onSelect = ::navigateToSection,
+                            onScreen = isHome
+                        )
+                    }
+                },
+                containerColor = if (isHome) Palette.darkBlack else Palette.white,
+                snackbarHost = {
+                    SnackbarHost(hostState = snackbarHostState) {
+                        AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type)
+                    }
                 }
-            },
-            containerColor = if (isScreenWithBackgroundBlack) Palette.darkBlack else Palette.white,
-            snackbarHost = {
-                SnackbarHost(hostState = snackbarHostState) {
-                    AppSnackbar(data = it, type = (it.visuals as StatusSnackbarVisuals).type)
-                }
+            ) { innerPadding ->
+                NavDisplay(
+                    backStack = backStack,
+                    onBack = ::navigateBack,
+                    modifier = Modifier.padding(
+                        start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                        top = if (isScreenWithoutHeader) AppSpacing.p0 else innerPadding.calculateTopPadding(),
+                        end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
+                        bottom = innerPadding.calculateBottomPadding()
+                    ),
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator()
+                    ),
+                    entryProvider = entryProvider {
+                        entry<Welcome> {
+                            WelcomeScreen(
+                                onLogin = { navigateFrom(Welcome, Login) },
+                                onRegister = { navigateFrom(Welcome, Register) },
+                                onContinueAsGuest = authViewModel::continueAsGuest
+                            )
+                        }
+                        entry<Login> {
+                            LoginScreen(
+                                onRegister = { navigateFrom(Login, Register) },
+                                onClose = ::navigateBack,
+                                onForgotPassword = { navigateFrom(Login, ResetPassword) },
+                                authViewModel = authViewModel
+                            )
+                        }
+                        entry<Register> {
+                            RegistrationScreen(
+                                onLogin = { navigateFrom(Register, Login) },
+                                onClose = ::navigateBack,
+                                onForgotPassword = { navigateFrom(Register, ResetPassword) },
+                                authViewModel = authViewModel
+                            )
+                        }
+                        entry<ResetPassword> {
+                            ResetPasswordScreen(
+                                onClose = ::navigateBack,
+                                authViewModel = authViewModel
+                            )
+                        }
+                        entry<Home> {
+                            HomeScreen(
+                                user = user,
+                                accountType = authState.accountType,
+                                onRegister = {},
+                                onAddFlight = {},
+                                onSearch = { navigateToSection(Search) },
+                                onReservations = { navigateToSection(Reservations) },
+                                onCheckin = {},
+                                onBoardingPasses = {},
+                                onFlightStatus = {},
+                                onHelp = {}
+                            )
+                        }
+                        entry<Search> {
+                            SearchScreen(
+                                bookingViewModel = bookingViewModel,
+                                onSearchFlights = {
+                                    flightsViewModel.reset()
+                                    navigateFrom(Search, Flights())
+                                }
+                            )
+                        }
+                        entry<Reservations> {
+                            ReservationsScreen(
+                                onReservationClick = { navigateFrom(Reservations, ReservationDetail(it)) }
+                            )
+                        }
+                        entry<ReservationDetail> { key ->
+                            ReservationDetailScreen(
+                                reservationId = key.reservationId,
+                                onBack = ::navigateBack
+                            )
+                        }
+                        entry<Profile> {
+                            ComingSoonScreen()
+                        }
+                        entry<Configuration> {
+                            ConfigurationScreen(
+                                viewModel = configurationViewModel,
+                                isLogged = authState.isLogged,
+                                isBusy = authState.isBusy,
+                                onLogin = ::navigateToLogin,
+                                onLogout = authViewModel::logout
+                            )
+                        }
+                        entry<Flights> { key ->
+                            FlightsScreen(
+                                search = key,
+                                bookingViewModel = bookingViewModel,
+                                viewModel = flightsViewModel,
+                                headerHeight = innerPadding.calculateTopPadding(),
+                                onNavigateToReturn = { navigateFrom(key, Flights(isReturn = true)) },
+                                onNavigateToBaggages = { navigateFrom(key, Baggages) }
+                            )
+                        }
+                        entry<Baggages> {
+                            BaggagesScreen(
+                                bookingViewModel = bookingViewModel,
+                                onNavigateToSeats = {
+                                    seatsViewModel.restoreSelection(bookingViewModel.uiState.value)
+                                    navigateFrom(Baggages, Seats())
+                                }
+                            )
+                        }
+                        entry<Seats> { key ->
+                            SeatsScreen(
+                                search = key,
+                                bookingViewModel = bookingViewModel,
+                                viewModel = seatsViewModel,
+                                onNavigateToReturn = { navigateFrom(key, Seats(isReturn = true)) },
+                                onConfirm = { navigateFrom(key, Passengers) }
+                            )
+                        }
+                        entry<Passengers> {
+                            PassengersScreen(
+                                user = user,
+                                isLogged = authState.isLogged,
+                                passengerTypes = bookingState.passengerTypes,
+                                travelStartDate = bookingState.outboundDate,
+                                travelEndDate = bookingState.travelEndDate,
+                                confirmedPassengers = bookingState.confirmedPassengers,
+                                onConfirm = {
+                                    bookingViewModel.setPassengers(it)
+                                    paymentViewModel.reset()
+                                    navigateFrom(Passengers, Payment)
+                                }
+                            )
+                        }
+                        entry<Payment> {
+                            PaymentScreen(
+                                booking = bookingState,
+                                viewModel = paymentViewModel,
+                                onExit = { navigateToSection(Reservations) }
+                            )
+                        }
+                    }
+                )
             }
-        ) { innerPadding ->
-            NavDisplay(
-                backStack = backStack,
-                onBack = ::navigateBack,
-                modifier = Modifier.padding(
-                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
-                    top = if (isScreenWithoutHeader) AppSpacing.p0 else innerPadding.calculateTopPadding(),
-                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current),
-                    bottom = innerPadding.calculateBottomPadding()
-                ),
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator()
-                ),
-                entryProvider = entryProvider {
-                    entry<Welcome> {
-                        WelcomeScreen(
-                            onLogin = { navigateFrom(Welcome, Login) },
-                            onRegister = { navigateFrom(Welcome, Register) },
-                            onContinueAsGuest = authViewModel::continueAsGuest
-                        )
-                    }
-                    entry<Login> {
-                        LoginScreen(
-                            onRegister = { navigateFrom(Login, Register) },
-                            onClose = ::navigateBack,
-                            onForgotPassword = { navigateFrom(Login, ResetPassword) },
-                            authViewModel = authViewModel
-                        )
-                    }
-                    entry<Register> {
-                        RegistrationScreen(
-                            onLogin = { navigateFrom(Register, Login) },
-                            onClose = ::navigateBack,
-                            onForgotPassword = { navigateFrom(Register, ResetPassword) },
-                            authViewModel = authViewModel
-                        )
-                    }
-                    entry<ResetPassword> {
-                        ResetPasswordScreen(
-                            onClose = ::navigateBack,
-                            authViewModel = authViewModel
-                        )
-                    }
-                    entry<Home> {
-                        HomeScreen(
-                            user = user,
-                            accountType = authState.accountType,
-                            onRegister = {},
-                            onAddFlight = {},
-                            onSearch = { navigateToSection(Search) },
-                            onReservations = { navigateToSection(Reservations) },
-                            onCheckin = {},
-                            onBoardingPasses = {},
-                            onFlightStatus = {},
-                            onHelp = {}
-                        )
-                    }
-                    entry<Search> {
-                        SearchScreen(
-                            bookingViewModel = bookingViewModel,
-                            onSearchFlights = {
-                                flightsViewModel.reset()
-                                navigateFrom(Search, Flights())
-                            }
-                        )
-                    }
-                    entry<Reservations> {
-                        ReservationsScreen(
-                            onReservationClick = { navigateFrom(Reservations, ReservationDetail(it)) }
-                        )
-                    }
-                    entry<ReservationDetail> { key ->
-                        ReservationDetailScreen(reservationId = key.reservationId, onBack = ::navigateBack)
-                    }
-                    entry<Profile> {
-                        ComingSoonScreen()
-                    }
-                    entry<Configuration> {
-                        ComingSoonScreen()
-                    }
-                    entry<Flights> { key ->
-                        FlightsScreen(
-                            search = key,
-                            bookingViewModel = bookingViewModel,
-                            viewModel = flightsViewModel,
-                            headerHeight = innerPadding.calculateTopPadding(),
-                            onNavigateToReturn = { navigateFrom(key, Flights(isReturn = true)) },
-                            onNavigateToBaggages = { navigateFrom(key, Baggages) }
-                        )
-                    }
-                    entry<Baggages> {
-                        BaggagesScreen(
-                            bookingViewModel = bookingViewModel,
-                            onNavigateToSeats = {
-                                seatsViewModel.restoreSelection(bookingViewModel.uiState.value)
-                                navigateFrom(Baggages, Seats())
-                            }
-                        )
-                    }
-                    entry<Seats> { key ->
-                        SeatsScreen(
-                            search = key,
-                            bookingViewModel = bookingViewModel,
-                            viewModel = seatsViewModel,
-                            onNavigateToReturn = { navigateFrom(key, Seats(isReturn = true)) },
-                            onConfirm = { navigateFrom(key, Passengers) }
-                        )
-                    }
-                    entry<Passengers> {
-                        PassengersScreen(
-                            user = user,
-                            isLogged = authState.isLogged,
-                            passengerTypes = bookingState.passengerTypes,
-                            travelStartDate = bookingState.outboundDate,
-                            travelEndDate = bookingState.travelEndDate,
-                            confirmedPassengers = bookingState.confirmedPassengers,
-                            onConfirm = {
-                                bookingViewModel.setPassengers(it)
-                                paymentViewModel.reset()
-                                navigateFrom(Passengers, Payment)
-                            }
-                        )
-                    }
-                    entry<Payment> {
-                        PaymentScreen(
-                            booking = bookingState,
-                            viewModel = paymentViewModel,
-                            onExit = { navigateToSection(Reservations) }
-                        )
-                    }
-                }
-            )
         }
     }
 }

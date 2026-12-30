@@ -2,6 +2,7 @@ package com.carlostcdev.ilicitanairlines.ui.screens.booking.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.carlostcdev.ilicitanairlines.data.local.configuration.ConfigurationStorage
 import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
 import com.carlostcdev.ilicitanairlines.data.remote.flight.dto.request.GlobalFlightSearchRequest
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -27,13 +29,32 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val airportRepository: AirportRepository,
-    private val flightRepository: FlightRepository
+    private val flightRepository: FlightRepository,
+    private val configurationStorage: ConfigurationStorage
 ) : ViewModel() {
     private var arrivalAirportsJob: Job? = null
     private var globalSearchJob: Job? = null
+    private var preferredAirportIata: String? = null
+    private var cabinClassChanged = false
+
     private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
-    init { loadDepartureAirports() }
+
+    init {
+        viewModelScope.launch {
+            val configuration = configurationStorage.configuration.first()
+
+            preferredAirportIata = configuration.airportIata
+
+            if (!cabinClassChanged) {
+                _uiState.update {
+                    it.copy(selectedCabinClass = configuration.cabinClass)
+                }
+            }
+
+            loadDepartureAirports()
+        }
+    }
 
     fun onChangeTab(tab: SearchTab) {
         if (_uiState.value.selectedTab == tab) return
@@ -73,7 +94,10 @@ class SearchViewModel @Inject constructor(
     }
 
     fun onChangeCabinClassType(cabinClassType: CabinClassType) {
+        cabinClassChanged = true
+
         if (_uiState.value.selectedCabinClass == cabinClassType) return
+
         _uiState.update { it.copy(selectedCabinClass = cabinClassType) }
         clearGlobalDestinations()
     }
@@ -156,13 +180,26 @@ class SearchViewModel @Inject constructor(
 
     fun loadDepartureAirports() {
         if (_uiState.value.departureAirportsStatus is RequestStatus.Loading) return
+
         _uiState.update { it.copy(departureAirportsStatus = RequestStatus.Loading) }
 
         viewModelScope.launch {
             val result = request {
                 airportRepository.getDepartureAirports()
             }
+
             _uiState.update { it.copy(departureAirportsStatus = result) }
+
+            if (result is RequestStatus.Success) {
+                val airportIata = preferredAirportIata
+                preferredAirportIata = null
+
+                if (airportIata != null && _uiState.value.selectedOrigin == null) {
+                    result.data.firstOrNull { it.iataCode == airportIata }?.let {
+                        onOriginSelected(it)
+                    }
+                }
+            }
         }
     }
 

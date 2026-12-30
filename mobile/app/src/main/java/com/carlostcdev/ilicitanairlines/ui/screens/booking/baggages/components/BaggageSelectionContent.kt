@@ -37,7 +37,7 @@ import com.carlostcdev.ilicitanairlines.model.Baggage
 import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
 import com.carlostcdev.ilicitanairlines.model.enums.FlightType
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
-import com.carlostcdev.ilicitanairlines.ui.components.containers.weightDescription
+import com.carlostcdev.ilicitanairlines.util.extensions.weightDescription
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.baggages.BaggageSelection
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes

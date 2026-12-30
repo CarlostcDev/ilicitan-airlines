@@ -25,6 +25,8 @@ fun HeaderHome(
     onNavigateToLogin: () -> Unit,
     onProfile: () -> Unit,
     onLogout: () -> Unit,
+    onSettings: () -> Unit,
+    onReservations: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -45,7 +47,9 @@ fun HeaderHome(
             isLogged = isLogged,
             onNavigateToLogin = onNavigateToLogin,
             onProfile = onProfile,
-            onLogout = onLogout
+            onSettings = onSettings,
+            onLogout = onLogout,
+            onReservations = onReservations
         )
     }
 }
