@@ -94,7 +94,7 @@ fun IlicitanAirlinesApp(
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class) } == true
     val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class, ReservationDetail::class) } == true
-    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
+    val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class, ReservationDetail::class) } == true
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }

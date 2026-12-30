@@ -1,0 +1,22 @@
+<resources>
+    <string name="reservation_manage">Gestionar reserva</string>
+    <string name="reservation_ticket_number">Billete: %1$s</string>
+    <string name="reservation_header_date">%1$d de %2$s · %3$d</string>
+    <string name="reservation_header_date_range">%1$d–%2$d de %3$s · %4$d</string>
+    <string name="reservation_header_dates">%1$s – %2$s</string>
+    <string name="reservation_segment_date">%1$s · %2$s</string>
+    <string name="reservation_copy_reference">Copiar localizador</string>
+    <string name="reservation_baggage_seats">Equipaje y asientos</string>
+
+    <plurals name="reservation_boarding_pass_label">
+        <item quantity="one">Tarjeta de embarque</item>
+        <item quantity="other">Tarjetas de embarque</item>
+    </plurals>
+
+    <plurals name="reservation_passenger_count">
+        <item quantity="one">Pasajero</item>
+        <item quantity="other">Pasajeros (%1$d)</item>
+    </plurals>
+
+    <string name="reservation_reference_copied">Localizador copiado</string>
+</resources>

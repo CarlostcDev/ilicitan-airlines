@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.session.SessionManager
 import com.carlostcdev.ilicitanairlines.data.local.session.StoredSession
+import com.carlostcdev.ilicitanairlines.data.remote.airport.repository.AirportRepository
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.request.ApiDataRequest
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationAccess
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationRepository
@@ -31,14 +32,16 @@ import javax.inject.Inject
 @HiltViewModel
 class ReservationDetailViewModel @Inject constructor(
     private val reservationRepository: ReservationRepository,
-    private val sessionManager: SessionManager
-) : ViewModel() {
+    private val sessionManager: SessionManager,
+    private val airportRepository: AirportRepository
+): ViewModel() {
     private val _uiState = MutableStateFlow(ReservationDetailUiState())
     val uiState = _uiState.asStateFlow()
 
     private var operationJob: Job? = null
     private var access: ReservationAccess? = null
     private var openedId: Long? = null
+    private var airportsJob: Job? = null
     private var sessionKey = sessionManager.session.value?.sessionKey
 
     init {
@@ -53,13 +56,28 @@ class ReservationDetailViewModel @Inject constructor(
     }
 
     fun openReservation(reservationId: Long) {
-        if (openedId == reservationId) {
-            refresh()
-            return
+        if (openedId != reservationId) {
+            reset()
+            openedId = reservationId
         }
-        reset()
-        openedId = reservationId
+
+        loadAirports()
         refresh()
+    }
+
+    private fun loadAirports() {
+        val reservationId = openedId ?: return
+        if (_uiState.value.airports.isNotEmpty() || airportsJob?.isActive == true) return
+
+        airportsJob = viewModelScope.launch {
+            val result = request(onError = {}) { airportRepository.getDepartureAirports() }
+
+            if (openedId == reservationId && result is RequestStatus.Success) {
+                _uiState.update { state ->
+                    state.copy(airports = result.data.associateBy { it.iataCode })
+                }
+            }
+        }
     }
 
     fun refresh() {
@@ -260,7 +278,9 @@ class ReservationDetailViewModel @Inject constructor(
 
     private fun reset() {
         operationJob?.cancel()
+        airportsJob?.cancel()
         operationJob = null
+        airportsJob = null
         access = null
         openedId = null
         _uiState.value = ReservationDetailUiState()

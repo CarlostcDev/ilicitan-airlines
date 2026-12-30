@@ -91,4 +91,7 @@
     <string name="reservation_remove">Quitar reserva guardada</string>
     <string name="reservation_remove_description">Se eliminará el acceso guardado en este dispositivo. La reserva seguirá existiendo y no se cancelará.</string>
     <string name="reservation_removed">Reserva eliminada del dispositivo</string>
+
+    <string name="reservation_status_confirmed">Confirmada</string>
+    <string name="reservation_status_pending">Pendiente</string>
 </resources>

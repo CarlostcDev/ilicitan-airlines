@@ -1,5 +1,6 @@
 package com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail
 
+import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.AirportResponse
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.request.ApiDataRequest
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.ApiDataResponse
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.CheckinResponse
@@ -37,7 +38,8 @@ data class ReservationDetailUiState(
     val savedLocally: Boolean = false,
     val isRefreshing: Boolean = false,
     val refreshError: RequestStatus.Error? = null,
-    val now: Instant = Instant.now()
+    val now: Instant = Instant.now(),
+    val airports: Map<String, AirportResponse> = emptyMap()
 ) {
     val detail get() = detailStatus.dataOrNull()
     val reservation get() = detail?.reservation

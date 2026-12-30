@@ -130,7 +130,7 @@ internal fun ApiDataContent(
             action = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)
         )
 
-        listOf(R.string.issuing_country to issuingCountry, R.string.nationality to nationality).forEachIndexed { index, (title, country) ->
+        listOf(R.string.issuing_country to issuingCountry, R.string.nationality to nationality).forEachIndexed { index, [title, country] ->
             SelectorField(
                 text = countryName(country?.takeIf { it in Locale.getISOCountries() }),
                 title = stringResource(title),
@@ -150,7 +150,7 @@ internal fun ApiDataContent(
         }
 
         val today = state.now.atOffset(ZoneOffset.UTC).toLocalDate()
-        listOf(R.string.document_expiry_date to expiry, R.string.birth_date to birth).forEachIndexed { index, (title, date) ->
+        listOf(R.string.document_expiry_date to expiry, R.string.birth_date to birth).forEachIndexed { index, [title, date] ->
             val minimum = if (index == 0) flight.arrivalDate else LocalDate.of(1900, 1, 1)
             val maximum = if (index == 0) LocalDate.of(9999, 12, 31) else minOf(today, flight.departureDate)
             AppTextField(
