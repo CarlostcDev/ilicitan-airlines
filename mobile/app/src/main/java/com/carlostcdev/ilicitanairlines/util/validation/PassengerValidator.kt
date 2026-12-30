@@ -10,7 +10,14 @@ import java.util.Locale
 object PassengerValidator {
     private val countries = Locale.getISOCountries().toSet()
 
-    fun validate(form: PassengerFormState, passengerType: PassengerType, travelStartDate: LocalDate, travelEndDate: LocalDate, accountEmail: String? = null): PassengerFormErrors {
+    fun validate(
+        form: PassengerFormState,
+        passengerType: PassengerType,
+        travelStartDate: LocalDate,
+        travelEndDate: LocalDate,
+        accountEmail: String? = null,
+        requireEmail: Boolean = true
+    ): PassengerFormErrors {
         val firstName = form.firstName.text.toString().trim()
         val lastName = form.lastName.text.toString().trim()
         val email = accountEmail ?: form.email.text.toString().trim()
@@ -20,7 +27,7 @@ object PassengerValidator {
         return PassengerFormErrors(
             firstName = AuthValidator.validateFirstName(firstName),
             lastName = AuthValidator.validateLastName(lastName),
-            email = AuthValidator.validateEmail(email),
+            email = if (requireEmail) AuthValidator.validateEmail(email) else null,
             birthDate = validateBirthDate(form.birthDate, passengerType, travelStartDate),
             nationalityCountry = if (form.nationalityCountry !in countries) R.string.error_nationality_required else null,
             gender = if (form.gender == null) R.string.error_gender_invalid else null,
@@ -58,7 +65,14 @@ object PassengerValidator {
         val documentCounts = documentKeys.groupingBy { it }.eachCount()
 
         return forms.mapIndexed { index, form ->
-            val errors = validate(form, passengerTypes[index], travelStartDate, travelEndDate, accountEmail)
+            val errors = validate(
+                form = form,
+                passengerType = passengerTypes[index],
+                travelStartDate = travelStartDate,
+                travelEndDate = travelEndDate,
+                accountEmail = if (index == 0) accountEmail else null,
+                requireEmail = index == 0
+            )
             val duplicated = documentCounts.getValue(documentKeys[index]) > 1
 
             if (duplicated && errors.documentNumber == null && errors.documentType == null && errors.issuingCountry == null) {

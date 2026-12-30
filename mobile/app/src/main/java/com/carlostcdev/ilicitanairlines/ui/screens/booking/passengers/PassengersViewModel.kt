@@ -97,11 +97,22 @@ class PassengersViewModel @Inject constructor(
 
     fun initializePassengers(count: Int, confirmedPassengers: List<BookingPassenger> = emptyList(), email: String? = null) {
         accountEmail = email
+
         if (_uiState.value.forms.size == count) {
-            if (email != null) _uiState.update { state ->
-                state.copy(forms = state.forms.map { form ->
-                    if (form.email.text.isEmpty()) form.copy(email = TextFieldState(email)) else form
-                })
+            _uiState.update { state ->
+                state.copy(
+                    forms = state.forms.mapIndexed { index, form ->
+                        when {
+                            index == 0 && email != null && form.email.text.toString() != email ->
+                                form.copy(email = TextFieldState(email))
+
+                            index != 0 && form.email.text.isNotEmpty() ->
+                                form.copy(email = TextFieldState())
+
+                            else -> form
+                        }
+                    }
+                )
             }
             return
         }
@@ -109,11 +120,13 @@ class PassengersViewModel @Inject constructor(
         cancelDocumentJobs()
 
         val forms = if (confirmedPassengers.size == count) {
-            confirmedPassengers.map { passenger ->
+            confirmedPassengers.mapIndexed { index, passenger ->
                 PassengerFormState(
                     firstName = TextFieldState(passenger.firstName),
                     lastName = TextFieldState(passenger.lastName),
-                    email = TextFieldState(email ?: passenger.email.orEmpty()),
+                    email = TextFieldState(
+                        if (index == 0) email ?: passenger.email.orEmpty() else ""
+                    ),
                     birthDate = passenger.birthDate,
                     gender = passenger.gender,
                     nationalityCountry = passenger.nationalityCountry,
@@ -126,7 +139,11 @@ class PassengersViewModel @Inject constructor(
                 )
             }
         } else {
-            List(count) { PassengerFormState(email = TextFieldState(email.orEmpty())) }
+            List(count) { index ->
+                PassengerFormState(
+                    email = TextFieldState(if (index == 0) email.orEmpty() else "")
+                )
+            }
         }
 
         _uiState.update { it.copy(forms = forms) }
@@ -168,7 +185,12 @@ class PassengersViewModel @Inject constructor(
 
     fun clearPassenger(index: Int) {
         documentJobs.remove(index)?.cancel()
-        updateForm(index) { PassengerFormState(email = TextFieldState(accountEmail.orEmpty())) }
+
+        updateForm(index) {
+            PassengerFormState(
+                email = TextFieldState(if (index == 0) accountEmail.orEmpty() else "")
+            )
+        }
     }
 
     fun onChangeBirthDate(index: Int, date: LocalDate?, passengerType: PassengerType, travelStartDate: LocalDate) {
@@ -275,18 +297,32 @@ class PassengersViewModel @Inject constructor(
         }
     }
 
-    fun confirmPassengers(passengerTypes: List<PassengerType>, travelStartDate: LocalDate, travelEndDate: LocalDate): List<BookingPassenger>? {
+    fun confirmPassengers(
+        passengerTypes: List<PassengerType>,
+        travelStartDate: LocalDate,
+        travelEndDate: LocalDate
+    ): List<BookingPassenger>? {
         if (sessionManager.session.value?.sessionKey != observedSessionKey) return null
+
         val forms = _uiState.value.forms
+
         if (forms.size != passengerTypes.size || forms.isEmpty()) return null
         if (forms.any { it.documentDetailsStatus == RequestStatus.Loading }) return null
 
-        val errors = PassengerValidator.validateAll(forms, passengerTypes, travelStartDate, travelEndDate, accountEmail)
+        val errors = PassengerValidator.validateAll(
+            forms,
+            passengerTypes,
+            travelStartDate,
+            travelEndDate,
+            accountEmail
+        )
+
         val validatedForms = forms.zip(errors) { form, error ->
             form.copy(errors = error)
         }
 
         _uiState.update { it.copy(forms = validatedForms) }
+
         if (validatedForms.any { !it.errors.isValid }) return null
 
         return validatedForms.mapIndexed { index, form ->
@@ -301,7 +337,7 @@ class PassengersViewModel @Inject constructor(
                 documentNumber = form.document.documentNumber.text.toString().trim(),
                 issuingCountry = requireNotNull(form.document.issuingCountry),
                 documentExpiryDate = requireNotNull(form.document.documentExpiryDate),
-                email = accountEmail ?: form.email.text.toString().trim()
+                email = if (index == 0) accountEmail ?: form.email.text.toString().trim() else null
             )
         }
     }

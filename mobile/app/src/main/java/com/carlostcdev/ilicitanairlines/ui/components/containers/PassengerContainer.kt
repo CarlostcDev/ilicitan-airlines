@@ -49,33 +49,33 @@ fun PassengerContainer(
     modifier: Modifier = Modifier,
     isExpanded: Boolean = true,
     @DrawableRes leftIcon: Int? = null,
+    onExpandedChange: ((Boolean) -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    var expanded by rememberSaveable { mutableStateOf(isExpanded) }
+    var internalExpanded by rememberSaveable { mutableStateOf(isExpanded) }
+    val expanded = if (onExpandedChange != null) isExpanded else internalExpanded
+
     val rotation by animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = tween(300),
         label = "ArrowRotation"
     )
 
-    Column(
-        modifier = modifier
-    ) {
+    Column(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(
-                    if (expanded) {
-                        AppShapes.b5.copy(
-                            bottomStart = CornerSize(0.dp),
-                            bottomEnd = CornerSize(0.dp)
-                        )
-                    } else {
-                        AppShapes.b5
-                    }
+                    if (expanded) AppShapes.b5.copy(
+                        bottomStart = CornerSize(0.dp),
+                        bottomEnd = CornerSize(0.dp)
+                    ) else AppShapes.b5
                 )
                 .background(Palette.primary)
-                .clickable(role = Role.Button) { expanded = !expanded }
+                .clickable(role = Role.Button) {
+                    if (onExpandedChange != null) onExpandedChange(!expanded)
+                    else internalExpanded = !expanded
+                }
                 .padding(AppSpacing.p12),
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12),
             verticalAlignment = Alignment.CenterVertically
@@ -90,7 +90,7 @@ fun PassengerContainer(
             }
             Text(
                 text = title,
-                fontSize = AppTextSizes.t20,
+                fontSize = AppTextSizes.t18,
                 fontWeight = FontWeight.SemiBold,
                 color = Palette.white,
                 modifier = Modifier.weight(1f)
@@ -100,10 +100,11 @@ fun PassengerContainer(
                 contentDescription = null,
                 tint = Palette.white,
                 modifier = Modifier
-                    .size(AppDimensions.ic28)
+                    .size(AppDimensions.ic24)
                     .rotate(rotation)
             )
         }
+
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(
@@ -118,10 +119,14 @@ fun PassengerContainer(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(AppDimensions.bw2, Palette.primary, AppShapes.b5.copy(
-                        topStart = CornerSize(0.dp),
-                        topEnd = CornerSize(0.dp)
-                    ))
+                    .border(
+                        AppDimensions.bw2,
+                        Palette.primary,
+                        AppShapes.b5.copy(
+                            topStart = CornerSize(0.dp),
+                            topEnd = CornerSize(0.dp)
+                        )
+                    )
             ) {
                 content()
             }

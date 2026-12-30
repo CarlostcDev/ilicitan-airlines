@@ -31,4 +31,10 @@
     <string name="clear_document_expiry_date">Eliminar fecha de caducidad</string>
     <string name="documents_load_error">No se han podido cargar los documentos.</string>
     <string name="document_details_load_error">No se ha podido recuperar el documento.</string>
+
+    <string name="passenger_travel_data">Datos de los viajeros</string>
+    <string name="passenger_travel_description">Introduce los datos tal y como aparecen en el documento de identidad.</string>
+    <string name="passenger_contact_email">Correo electrónico de contacto</string>
+    <string name="passenger_review_data">Revisa los datos de este pasajero.</string>
+    <string name="passenger_continue_payment">Continuar al pago</string>
 </resources>
