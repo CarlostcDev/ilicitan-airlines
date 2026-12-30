@@ -13,6 +13,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.payment.dto.response.Payment
 import com.carlostcdev.ilicitanairlines.data.remote.payment.repository.PaymentRepository
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.request.CreateReservationRequest
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.repository.ReservationRepository
+import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.BookingUiState
 import com.carlostcdev.ilicitanairlines.util.mappers.toReservationRequest
 import com.carlostcdev.ilicitanairlines.util.state.RequestErrorType
@@ -35,6 +36,7 @@ import java.security.SecureRandom
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class PaymentViewModel @Inject constructor(
@@ -259,40 +261,63 @@ class PaymentViewModel @Inject constructor(
         val current = attempt ?: return
         val state = _uiState.value
         val reservation = state.reservation ?: return
-        if (state.isLoading || !isActive(current)) return
 
-        _uiState.update { it.copy(isCheckingPayment = true) }
+        if (state.isLoading || state.isPaymentFinished || !isActive(current)) return
+
+        _uiState.update {
+            it.copy(isCheckingPayment = true)
+        }
 
         statusJob = viewModelScope.launch {
             try {
                 repeat(if (poll) 12 else 1) { index ->
-                    if (index > 0) delay(5000)
+                    if (index > 0) delay(5000.milliseconds)
 
                     val result = request(onError = {}) {
-                        paymentRepository.getPaymentStatus(reservation.reservationId, current.token, current.sessionId)
+                        paymentRepository.getPaymentStatus(
+                            reservation.reservationId,
+                            current.token,
+                            current.sessionId
+                        )
                     }
 
                     if (!isActive(current)) return@launch
 
                     val payment = result.dataOrNull()
+                    val previousPayment = _uiState.value.lastPayment
 
-                    if (payment != null && (payment.reservationId != reservation.reservationId ||
-                            payment.bookingReference != reservation.bookingReference ||
-                            payment.amount.compareTo(reservation.totalAmount) != 0 ||
-                            (_uiState.value.lastPayment != null && _uiState.value.lastPayment?.paymentId != payment.paymentId))) {
-                        _uiState.update { it.copy(paymentStatus = RequestStatus.Error(RequestErrorType.INVALID_RESPONSE)) }
+                    if (payment != null && (
+                                payment.reservationId != reservation.reservationId ||
+                                        payment.bookingReference != reservation.bookingReference ||
+                                        payment.amount.compareTo(reservation.totalAmount) != 0 ||
+                                        previousPayment != null && previousPayment.paymentId != payment.paymentId
+                                )) {
+                        _uiState.update {
+                            it.copy(paymentStatus = RequestStatus.Error(RequestErrorType.INVALID_RESPONSE))
+                        }
                         return@launch
                     }
 
                     _uiState.update {
-                        it.copy(paymentStatus = result, lastPayment = payment ?: it.lastPayment)
+                        it.copy(
+                            paymentStatus = result,
+                            lastPayment = payment ?: it.lastPayment
+                        )
                     }
 
-                    if (result is RequestStatus.Error || _uiState.value.isPaymentFinished) return@launch
+                    val updated = _uiState.value
+
+                    if (result is RequestStatus.Error || updated.isPaymentFinished) return@launch
+                    if (!updated.isProcessing) return@launch
                 }
             } finally {
-                if (isActive(current)) _uiState.update {
-                    it.copy(isCheckingPayment = false, awaitingConfirmation = false)
+                if (isActive(current)) {
+                    _uiState.update {
+                        it.copy(
+                            isCheckingPayment = false,
+                            awaitingConfirmation = it.awaitingConfirmation && !it.isPaymentFinished
+                        )
+                    }
                 }
             }
         }
@@ -368,6 +393,50 @@ class PaymentViewModel @Inject constructor(
             storageJob = null
             resetInternal()
             onFinished()
+        }
+    }
+
+    fun retryPayment(booking: BookingUiState) {
+        val state = _uiState.value
+        if (state.isLoading || state.isPaymentConfirmed || state.isPaymentRefunded) return
+
+        when {
+            state.recoveryFailed -> recoverCheckout()
+
+            state.isPaymentFailed -> {
+                if (!booking.isBookingCompleted || state.payment?.reservationStatus != ReservationStatus.CANCELLED) return
+
+                finishCheckout {
+                    createReservation(booking)
+                }
+            }
+
+            state.reservation == null -> {
+                if (state.hasAttempt) retryReservation()
+                else createReservation(booking)
+            }
+
+            !state.isPersisted -> retrySaveCheckout()
+
+            state.paymentStatus is RequestStatus.Error || state.isProcessing -> {
+                _uiState.update { it.copy(error = null) }
+                refreshPaymentStatus(poll = true)
+            }
+
+            else -> {
+                _uiState.update {
+                    it.copy(
+                        error = null,
+                        awaitingConfirmation = false
+                    )
+                }
+            }
+        }
+    }
+
+    fun onPaymentElementError() {
+        _uiState.update {
+            it.copy(error = R.string.payment_element_error)
         }
     }
 

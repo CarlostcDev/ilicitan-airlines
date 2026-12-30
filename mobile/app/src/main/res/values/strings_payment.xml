@@ -1,0 +1,31 @@
+<resources>
+    <string name="payment_success_title">¡Reserva completada!</string>
+    <string name="payment_success_description">Tu reserva se ha confirmado correctamente. Recibirás los detalles de tu viaje por correo electrónico.</string>
+    <string name="payment_failure_title">No se ha podido realizar el pago</string>
+    <string name="payment_failure_description">Revisa los datos de tu método de pago o selecciona uno diferente.</string>
+    <string name="payment_pending_title">Pago en procesamiento</string>
+    <string name="payment_pending_description">Estamos esperando la confirmación de tu pago. Puedes volver al inicio mientras se procesa.</string>
+    <string name="payment_refunded_title">Pago reembolsado</string>
+    <string name="payment_refunded_description">El importe de esta reserva ha sido reembolsado.</string>
+    <string name="payment_unavailable_title">Reserva no disponible</string>
+    <string name="payment_reservation_error_title">No se ha podido crear la reserva</string>
+    <string name="payment_verification_error_title">No hemos podido confirmar el pago</string>
+    <string name="payment_verification_error_description">Comprueba tu conexión e inténtalo de nuevo. Consultaremos el pago existente sin iniciar otro cobro.</string>
+
+    <string name="payment_loading_reservation">Preparando tu reserva…</string>
+    <string name="payment_loading_methods">Cargando métodos de pago…</string>
+    <string name="payment_loading_confirmation">Procesando tu pago…</string>
+    <string name="payment_loading_verification">Confirmando tu reserva…</string>
+    <string name="payment_loading_finishing">Finalizando…</string>
+
+    <string name="payment_go_home">Volver al inicio</string>
+    <string name="payment_show_details">Ver detalle</string>
+    <string name="payment_hide_details">Ocultar detalle</string>
+    <string name="payment_flights">Vuelos</string>
+    <string name="payment_extra_baggage">Equipaje adicional</string>
+    <string name="payment_auto_seat">Asignación automática</string>
+    <string name="payment_airport_origin">%1$s · %2$s</string>
+    <string name="payment_airport_destination">%1$s · %2$s</string>
+    <string name="payment_fare_name">%1$s %2$s</string>
+    <string name="payment_route">%1$s → %2$s</string>
+</resources>

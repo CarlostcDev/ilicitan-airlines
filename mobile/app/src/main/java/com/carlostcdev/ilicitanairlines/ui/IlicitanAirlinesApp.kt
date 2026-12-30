@@ -346,6 +346,7 @@ fun IlicitanAirlinesApp(
                             PaymentScreen(
                                 booking = bookingState,
                                 viewModel = paymentViewModel,
+                                onPendingExit = { navigateToSection(Home) },
                                 onExit = { navigateToSection(Reservations) }
                             )
                         }

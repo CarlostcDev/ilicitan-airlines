@@ -33,15 +33,30 @@ data class PaymentUiState(
     val isPaymentConfirmed: Boolean get() = payment?.paymentStatus == PaymentStatus.COMPLETED &&
             payment?.reservationStatus in setOf(ReservationStatus.CONFIRMED, ReservationStatus.COMPLETED)
 
-    val isPaymentFinished: Boolean get() = isPaymentConfirmed || payment?.paymentStatus in setOf(
-        PaymentStatus.FAILED,
-        PaymentStatus.CANCELLED,
-        PaymentStatus.REFUNDED
-    )
+    val isPaymentFailed: Boolean get() = payment?.paymentStatus == PaymentStatus.FAILED ||
+            payment?.paymentStatus == PaymentStatus.CANCELLED
+
+    val isPaymentRefunded: Boolean get() = payment?.paymentStatus == PaymentStatus.REFUNDED
+
+    val isPaymentFinished: Boolean get() = isPaymentConfirmed || isPaymentFailed || isPaymentRefunded
+
+    val isProcessing: Boolean get() = !isPaymentFinished && (
+            awaitingConfirmation ||
+                    payment?.paymentStatus == PaymentStatus.PROCESSING ||
+                    payment?.paymentStatus == PaymentStatus.AUTHORIZED ||
+                    payment?.paymentStatus == PaymentStatus.COMPLETED
+            )
 
     val canPay: Boolean get() = reservation != null && isPersisted && !isLoading &&
-            !isPaymentFinished && !awaitingConfirmation &&
+            !isPaymentFinished && !isProcessing &&
+            paymentStatus !is RequestStatus.Error &&
             (payment == null || payment?.paymentStatus == PaymentStatus.PENDING)
 
     val isPending: Boolean get() = hasAttempt || isRecovering || recoveryFailed
+
+    val isFullScreen: Boolean get() = isConfirming || isCheckingPayment ||
+            isPaymentFinished || isProcessing || isFinishing ||
+            recoveryFailed || error != null ||
+            reservationStatus is RequestStatus.Error ||
+            paymentStatus is RequestStatus.Error
 }
