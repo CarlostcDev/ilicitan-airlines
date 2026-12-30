@@ -1,0 +1,13 @@
+<resources>
+    <string name="profile_phone">Teléfono</string>
+    <string name="profile_self">Titular de la cuenta</string>
+    <string name="profile_documents">Documentos de viaje</string>
+    <string name="profile_security">Seguridad</string>
+    <string name="profile_add_passenger">Añadir pasajero</string>
+    <string name="profile_edit_passenger">Editar pasajero</string>
+    <string name="profile_add_document">Añadir documento</string>
+    <string name="profile_no_documents">No hay documentos guardados.</string>
+    <string name="profile_delete_confirmation">¿Seguro que quieres eliminar estos datos guardados?</string>
+    <string name="profile_saved">Datos guardados correctamente.</string>
+    <string name="profile_deleted">Datos eliminados correctamente.</string>
+</resources>

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -15,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,7 +24,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.AppSnackbar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.FooterBar
@@ -67,10 +64,10 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.configuration.ConfigurationScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.configuration.ConfigurationViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.profile.ProfileScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail.ReservationDetailScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
-import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.LocalTravelConfiguration
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -288,7 +285,11 @@ fun IlicitanAirlinesApp(
                             )
                         }
                         entry<Profile> {
-                            ComingSoonScreen()
+                            ProfileScreen(
+                                user = user,
+                                onChangePassword = { navigateFrom(Profile, ResetPassword) },
+                                onSettings = { navigateToSection(Configuration) }
+                            )
                         }
                         entry<Configuration> {
                             ConfigurationScreen(
@@ -355,15 +356,6 @@ fun IlicitanAirlinesApp(
             }
         }
     }
-}
-
-@Composable
-private fun ComingSoonScreen() {
-    Text(
-        text = stringResource(R.string.coming_soon),
-        color = Palette.black,
-        fontSize = AppTextSizes.t24
-    )
 }
 
 @Preview(showBackground = true, showSystemUi = true)
