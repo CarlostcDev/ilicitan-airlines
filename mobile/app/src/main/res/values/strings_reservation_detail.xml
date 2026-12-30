@@ -19,4 +19,9 @@
     </plurals>
 
     <string name="reservation_reference_copied">Localizador copiado</string>
+    <string name="reservation_boarding_passenger">Pasajero</string>
+    <string name="reservation_boarding_flight">Vuelo</string>
+    <string name="reservation_boarding_time">Hora de embarque</string>
+    <string name="reservation_boarding_pending">Pendiente</string>
+    <string name="reservation_boarding_pass_title">Tarjeta de embarque</string>
 </resources>

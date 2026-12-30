@@ -100,6 +100,7 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class ReservationSheetType {
     TRAVEL_DATA,
@@ -140,7 +141,7 @@ fun ReservationDetailScreen(
 
     LaunchedEffect(reservationId, referenceCopyCount) {
         if (referenceCopied) {
-            delay(3000)
+            delay(3000.milliseconds)
             referenceCopyCount = 0
         }
     }
@@ -152,7 +153,7 @@ fun ReservationDetailScreen(
             var seconds = 0
 
             while (true) {
-                delay(1000)
+                delay(1000.milliseconds)
                 viewModel.tick()
 
                 if (++seconds == 30) {
@@ -237,37 +238,18 @@ fun ReservationDetailScreen(
     }
 
     if (showingBoardingPasses && flight != null) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(Palette.white)
-                .statusBarsPadding()
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = stringResource(R.string.back),
-                tint = Palette.black,
-                modifier = Modifier
-                    .padding(AppSpacing.p12)
-                    .size(AppDimensions.ic40)
-                    .clip(CircleShape)
-                    .background(Palette.lightGray)
-                    .clickable(role = Role.Button) { boardingPassSegmentId = null }
-                    .padding(AppSpacing.p8)
+        key(flight.id) {
+            BoardingPassContent(
+                flight = flight,
+                passes = state.boardingPasses,
+                status = state.checkinStatus,
+                enabled = !state.isLoading,
+                onRefresh = viewModel::refresh,
+                onBack = { boardingPassSegmentId = null },
+                originCity = state.airports[flight.originIata]?.cityName.orEmpty(),
+                destinationCity = state.airports[flight.destinationIata]?.cityName.orEmpty(),
+                modifier = modifier.fillMaxSize()
             )
-
-            key(flight.id) {
-                BoardingPassContent(
-                    flight = flight,
-                    passes = state.boardingPasses,
-                    status = state.checkinStatus,
-                    enabled = !state.isLoading,
-                    onRefresh = viewModel::refresh,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                )
-            }
         }
         return
     }

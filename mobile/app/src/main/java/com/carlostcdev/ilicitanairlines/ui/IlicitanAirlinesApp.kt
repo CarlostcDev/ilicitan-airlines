@@ -141,6 +141,10 @@ fun IlicitanAirlinesApp(
             AccountType.INITIALIZING -> Unit
             AccountType.UNAUTHENTICATED -> {
                 if (backStack.lastOrNull() !in setOf(Welcome, Login, Register)) {
+                    bookingViewModel.reset()
+                    flightsViewModel.reset()
+                    paymentViewModel.reset()
+
                     backStack.clear()
                     backStack.add(Welcome)
                 }
