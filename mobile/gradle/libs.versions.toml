@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.0"
+agp = "9.5.3"
 coilNetworkOkhttp = "3.7.0"
 coreKtx = "1.20.0"
 junit = "4.13.2"
@@ -75,4 +75,3 @@ kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "ko
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-

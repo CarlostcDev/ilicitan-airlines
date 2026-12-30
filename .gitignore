@@ -54,6 +54,7 @@ HELP.md
 .springBeans
 .sts4-cache/
 *.sublime-workspace
+*/.kotlin
 
 # Visual Studio Code
 .vscode/*

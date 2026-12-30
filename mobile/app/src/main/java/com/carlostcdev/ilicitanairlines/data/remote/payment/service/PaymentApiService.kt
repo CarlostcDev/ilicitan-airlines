@@ -13,15 +13,8 @@ import retrofit2.http.Tag
 
 interface PaymentApiService {
     @POST("payments/checkout")
-    suspend fun createCheckout(
-        @Body request: CreatePaymentCheckoutRequest,
-        @Tag sessionTag: SessionTag?
-    ): PaymentCheckoutResponse
+    suspend fun createCheckout(@Body request: CreatePaymentCheckoutRequest, @Tag sessionTag: SessionTag?): PaymentCheckoutResponse
 
     @GET("payments/{reservationId}/status")
-    suspend fun getPaymentStatus(
-        @Path("reservationId") reservationId: Long,
-        @Header("X-Checkout-Token") checkoutToken: String,
-        @Tag sessionTag: SessionTag?
-    ): PaymentStatusResponse
+    suspend fun getPaymentStatus(@Path("reservationId") reservationId: Long, @Header("X-Checkout-Token") checkoutToken: String, @Tag sessionTag: SessionTag?): PaymentStatusResponse
 }

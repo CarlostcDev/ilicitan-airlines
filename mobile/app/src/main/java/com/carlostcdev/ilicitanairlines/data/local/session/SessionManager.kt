@@ -81,10 +81,6 @@ class SessionManager @Inject constructor(
         }
     }
 
-    suspend fun clearSession() = mutex.withLock {
-        clearStoredSession()
-    }
-
     suspend fun clearSession(sessionId: String) = mutex.withLock {
         if ((_session.value as? StoredSession.Authenticated)?.sessionId != sessionId) return@withLock
         clearStoredSession()

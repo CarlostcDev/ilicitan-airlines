@@ -7,6 +7,5 @@ import javax.inject.Inject
 class NetworkBaggageRepository @Inject constructor(
     private val baggageOptionApiService: BaggageOptionApiService
 ) : BaggageRepository {
-    override suspend fun getAllActiveBaggageOptions(): List<BaggageOptionResponse> =
-        baggageOptionApiService.getAllActiveBaggageOptions()
+    override suspend fun getAllActiveBaggageOptions(): List<BaggageOptionResponse> = baggageOptionApiService.getAllActiveBaggageOptions()
 }

@@ -7,6 +7,5 @@ import javax.inject.Inject
 class NetworkSeatRepository @Inject constructor(
     private val seatApiService: SeatApiService
 ) : SeatRepository {
-    override suspend fun getSeatMap(flightId: Long, cabinClass: String, commercialFareId: Long): SeatMapResponse =
-        seatApiService.getSeatMap(flightId, cabinClass, commercialFareId)
+    override suspend fun getSeatMap(flightId: Long, cabinClass: String, commercialFareId: Long): SeatMapResponse = seatApiService.getSeatMap(flightId, cabinClass, commercialFareId)
 }

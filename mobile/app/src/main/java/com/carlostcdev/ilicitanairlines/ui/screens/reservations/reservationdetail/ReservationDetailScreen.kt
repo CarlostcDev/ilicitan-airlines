@@ -926,7 +926,7 @@ fun ReservationDetailScreen(
 
                             HorizontalDivider(color = Palette.silverGray)
 
-                            ticket.baggages.forEach { baggage ->
+                            ticket.baggage.forEach { baggage ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8),

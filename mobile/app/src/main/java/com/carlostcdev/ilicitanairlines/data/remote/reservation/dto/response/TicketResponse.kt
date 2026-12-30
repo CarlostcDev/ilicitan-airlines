@@ -19,5 +19,5 @@ data class TicketResponse(
     val taxes: BigDecimal,
     @Serializable(with = BigDecimalSerializer::class)
     val seatSelectionPrice: BigDecimal,
-    val baggages: List<BookedBaggageResponse>
+    val baggage: List<BookedBaggageResponse>
 )

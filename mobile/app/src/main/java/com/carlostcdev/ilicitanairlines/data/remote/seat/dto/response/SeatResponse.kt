@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class SeatResponse(
-    @SerialName("seatId") val id: Long,
+    @SerialName("seatId")
+    val id: Long,
     val number: Int,
     val letter: Char,
     val value: String,
