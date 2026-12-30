@@ -40,6 +40,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
 import com.carlostcdev.ilicitanairlines.ui.navigation.Payment
 import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
 import com.carlostcdev.ilicitanairlines.ui.navigation.Register
+import com.carlostcdev.ilicitanairlines.ui.navigation.ReservationDetail
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
 import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
@@ -63,6 +64,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.booking.seats.SeatsViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail.ReservationDetailScreen
 import com.carlostcdev.ilicitanairlines.ui.sections.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -91,7 +93,7 @@ fun IlicitanAirlinesApp(
 
     val isScreenWithSecondaryFooter = currentKey?.let { it::class in setOf(Home::class) } == true
     val isScreenWithBackgroundBlack = currentKey?.let { it::class in setOf(Home::class) } == true
-    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class) } == true
+    val isScreenWithoutFooter = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, ResetPassword::class, ReservationDetail::class) } == true
     val isScreenWithoutHeader = currentKey?.let { it::class in setOf(Login::class, Register::class, Welcome::class, Home::class, Flights::class, ResetPassword::class) } == true
 
     val resources = LocalResources.current
@@ -257,7 +259,12 @@ fun IlicitanAirlinesApp(
                         )
                     }
                     entry<Reservations> {
-                        ReservationsScreen()
+                        ReservationsScreen(
+                            onReservationClick = { navigateFrom(Reservations, ReservationDetail(it)) }
+                        )
+                    }
+                    entry<ReservationDetail> { key ->
+                        ReservationDetailScreen(reservationId = key.reservationId, onBack = ::navigateBack)
                     }
                     entry<Profile> {
                         ComingSoonScreen()

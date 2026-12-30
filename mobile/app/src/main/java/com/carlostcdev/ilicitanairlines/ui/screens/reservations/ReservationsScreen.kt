@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
@@ -55,10 +57,13 @@ import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 
 @Composable
 fun ReservationsScreen(
+    onReservationClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReservationsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+
     var showAddReservation by rememberSaveable { mutableStateOf(false) }
 
     val reservations = state.reservations
@@ -131,7 +136,7 @@ fun ReservationsScreen(
                         url = "https://assets.ilicitan-airlines.com/backgrounds/cities/${flight.destinationIata}-background.webp",
                         city = flight.destinationIata,
                         departureDate = (flight.estimatedDepartureUtc ?: flight.scheduledDepartureUtc).formatFlightDate(flight.originTimezone),
-                        onClickReservation = {}
+                        onClickReservation = { onReservationClick(reservation.id) }
                     )
                 }
             }

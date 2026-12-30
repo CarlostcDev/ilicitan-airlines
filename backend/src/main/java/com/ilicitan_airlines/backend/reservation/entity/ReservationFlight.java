@@ -67,6 +67,11 @@ public class ReservationFlight {
         this.priceAmount = priceAmount;
     }
 
+    public void completeConfirmed() {
+        if (status != ReservationFlightStatus.CONFIRMED) throw new IllegalStateException("El estado actual no permite completar el viaje");
+        status = ReservationFlightStatus.COMPLETED;
+    }
+
     public void cancelConfirmed() {
         if (status != ReservationFlightStatus.CONFIRMED) throw new IllegalStateException("El trayecto no está confirmado");
         status = ReservationFlightStatus.CANCELLED;

@@ -25,6 +25,9 @@ data object Search: NavKey
 data object Reservations: NavKey
 
 @Serializable
+data class ReservationDetail(val reservationId: Long): NavKey
+
+@Serializable
 data object Profile: NavKey
 
 @Serializable

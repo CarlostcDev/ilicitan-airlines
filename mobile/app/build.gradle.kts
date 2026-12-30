@@ -86,4 +86,6 @@ dependencies {
     implementation(libs.google.id)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.stripe.android)
+    implementation(libs.zxing.core)
 }
+

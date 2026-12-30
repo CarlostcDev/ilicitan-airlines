@@ -59,6 +59,7 @@ fun ScreenHeaderBar(
                 )
             }
         )
+        is ReservationDetail -> return HeaderBar(onBack = onBack, title = stringResource(R.string.reservation_detail_title), icon = R.drawable.ic_flight_ticket)
         is Profile -> return HeaderBar(onBack = null, title = stringResource(R.string.profile), icon = R.drawable.ic_user)
         is Flights, is Seats -> null to null
         is Baggages -> R.string.baggage_title to R.drawable.ic_baggage

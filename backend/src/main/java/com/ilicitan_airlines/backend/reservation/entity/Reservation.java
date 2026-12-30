@@ -88,6 +88,11 @@ public class Reservation {
         return status == ReservationStatus.PENDING && checkoutExpiresAt != null && !checkoutExpiresAt.isAfter(now);
     }
 
+    public void completeConfirmed() {
+        if (status != ReservationStatus.CONFIRMED) throw new IllegalStateException("El estado actual no permite completar el viaje");
+        status = ReservationStatus.COMPLETED;
+    }
+
     public void cancelConfirmed() {
         if (status != ReservationStatus.CONFIRMED) throw new IllegalStateException("La reserva no está confirmada");
         status = ReservationStatus.CANCELLED;
