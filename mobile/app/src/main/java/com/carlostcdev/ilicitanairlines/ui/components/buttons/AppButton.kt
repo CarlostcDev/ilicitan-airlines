@@ -8,10 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +42,7 @@ fun AppButton(
     buttonType: AppButtonType = AppButtonType.PRIMARY,
     primaryColor: Color = Palette.primary,
     secondaryColor: Color = Palette.white,
+    borderRadius: RoundedCornerShape = AppShapes.b5,
     @DrawableRes leftIcon: Int? = null,
     @DrawableRes rightIcon: Int? = null,
     enabled: Boolean = true
@@ -86,8 +87,8 @@ fun AppButton(
                 onClick = onClick,
                 enabled = enabled,
                 interactionSource = interactionSource,
-                modifier = modifier.fillMaxWidth(),
-                shape = AppShapes.b5,
+                modifier = modifier,
+                shape = borderRadius,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isPressed) Palette.secondary else primaryColor,
                     contentColor = secondaryColor,
@@ -102,8 +103,8 @@ fun AppButton(
                 onClick = onClick,
                 enabled = enabled,
                 interactionSource = interactionSource,
-                modifier = modifier.fillMaxWidth(),
-                shape = AppShapes.b5,
+                modifier = modifier,
+                shape = borderRadius,
                 border = if (enabled) BorderStroke(AppDimensions.bw2, primaryColor) else null,
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = if (isPressed) Palette.silverGray else primaryColor.copy(alpha = 0.10f),

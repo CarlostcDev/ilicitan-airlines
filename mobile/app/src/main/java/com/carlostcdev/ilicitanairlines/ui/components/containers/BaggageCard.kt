@@ -28,12 +28,15 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.model.Baggage
+import com.carlostcdev.ilicitanairlines.model.enums.BaggageType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
+import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.extensions.formatDimensions
 
@@ -154,6 +157,46 @@ fun BaggageCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 400)
+@Composable
+private fun BaggageCardPreview() {
+    IlicitanAirlinesTheme {
+        Column(
+            modifier = Modifier.padding(AppSpacing.p16),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
+        ) {
+            BaggageCard(
+                baggage = Baggage(1L, "Artículo personal", BaggageType.PERSONAL_ITEM, 7.0, 40, 30, 15, 0.0, true),
+                outboundCount = 0,
+                inboundCount = null,
+                directSelection = true,
+                onClick = {}
+            )
+            BaggageCard(
+                baggage = Baggage(2L, "Maleta de cabina", BaggageType.CABIN, 10.0, 55, 40, 20, 24.99),
+                outboundCount = 0,
+                inboundCount = 0,
+                directSelection = false,
+                onClick = {}
+            )
+            BaggageCard(
+                baggage = Baggage(3L, "Maleta facturada", BaggageType.CHECKED, 23.0, 75, 50, 30, 39.99),
+                outboundCount = 2,
+                inboundCount = 1,
+                directSelection = false,
+                onClick = {}
+            )
+            BaggageCard(
+                baggage = Baggage(4L, "Maleta de cabina", BaggageType.CABIN, 10.0, 55, 40, 20, 24.99),
+                outboundCount = 1,
+                inboundCount = null,
+                directSelection = true,
+                onClick = {}
+            )
         }
     }
 }

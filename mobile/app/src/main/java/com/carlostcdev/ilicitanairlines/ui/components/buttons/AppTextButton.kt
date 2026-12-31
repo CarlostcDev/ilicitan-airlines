@@ -3,6 +3,9 @@ package com.carlostcdev.ilicitanairlines.ui.components.buttons
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +16,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
+import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
@@ -48,9 +52,42 @@ fun AppTextButton(
 @Composable
 private fun AppTextButtonPreview() {
     IlicitanAirlinesTheme {
-        AppTextButton(
-            text = "¿Has olvidado tu contraseña?",
-            onClick = {}
-        )
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
+            modifier = Modifier.padding(AppSpacing.p12)
+        ) {
+            AppTextButton(
+                text = "¿Has olvidado tu contraseña?",
+                onClick = {}
+            )
+            AppTextButton(
+                text = "Ver detalles",
+                onClick = {},
+                color = Palette.primary,
+                pressedColor = Palette.secondary
+            )
+            AppTextButton(
+                text = "Eliminar cuenta",
+                onClick = {},
+                color = Palette.error,
+                pressedColor = Palette.secondary
+            )
+            AppTextButton(
+                text = "Consultar condiciones",
+                onClick = {},
+                textDecoration = TextDecoration.None
+            )
+            AppTextButton(
+                text = "Crear una cuenta",
+                onClick = {},
+                color = Palette.primary
+            )
+            AppTextButton(
+                text = "Volver al inicio de sesión",
+                onClick = {},
+                color = Palette.black,
+                textDecoration = TextDecoration.None
+            )
+        }
     }
 }

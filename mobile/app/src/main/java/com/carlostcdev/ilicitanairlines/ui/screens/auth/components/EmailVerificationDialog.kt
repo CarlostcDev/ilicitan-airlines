@@ -126,7 +126,7 @@ fun EmailVerificationDialog(
                 AppButton(
                     label = stringResource(R.string.cancel_verification),
                     onClick = onDismiss,
-                    buttonBackground = Palette.error
+                    primaryColor = Palette.error
                 )
             }
         }
