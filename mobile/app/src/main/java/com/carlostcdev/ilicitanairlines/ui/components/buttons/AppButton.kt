@@ -1,14 +1,20 @@
 package com.carlostcdev.ilicitanairlines.ui.components.buttons
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,8 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -31,57 +40,66 @@ fun AppButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     buttonType: AppButtonType = AppButtonType.PRIMARY,
-    buttonBackground: Color? = null,
+    primaryColor: Color = Palette.primary,
+    secondaryColor: Color = Palette.white,
+    @DrawableRes icon: Int? = null,
     enabled: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
+    val buttonContent: @Composable RowScope.() -> Unit = {
+        icon?.let {
+            Icon(
+                painter = painterResource(it),
+                contentDescription = null,
+                modifier = Modifier.size(AppDimensions.ic24)
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        }
+        Text(
+            text = label,
+            fontSize = AppTextSizes.t18,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(AppSpacing.p8),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+
     when (buttonType) {
         AppButtonType.PRIMARY ->
             Button(
+                content = buttonContent,
                 onClick = onClick,
                 enabled = enabled,
                 interactionSource = interactionSource,
                 modifier = modifier.fillMaxWidth(),
                 shape = AppShapes.b5,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = buttonBackground ?: if (isPressed) Palette.secondary else Palette.primary,
-                    contentColor = Palette.white,
+                    containerColor = if (isPressed) Palette.secondary else primaryColor,
+                    contentColor = secondaryColor,
                     disabledContainerColor = Palette.blackGray,
                     disabledContentColor = Palette.white
-                )
-            ) {
-                Text(
-                    text = label,
-                    fontSize = AppTextSizes.t18,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(AppSpacing.p8)
-                )
-            }
+                ),
+            )
 
         AppButtonType.SECONDARY ->
             OutlinedButton(
+                content = buttonContent,
                 onClick = onClick,
                 enabled = enabled,
                 interactionSource = interactionSource,
                 modifier = modifier.fillMaxWidth(),
                 shape = AppShapes.b5,
+                border = if (enabled) BorderStroke(AppDimensions.bw2, primaryColor) else null,
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = buttonBackground ?: if (isPressed) Palette.silverGray else Palette.transparentSecondary,
-                    contentColor = Palette.primary,
+                    containerColor = if (isPressed) Palette.silverGray else primaryColor.copy(alpha = 0.10f),
+                    contentColor = primaryColor,
                     disabledContainerColor = Palette.gray,
                     disabledContentColor = Palette.white
-                ),
-                border = if (enabled) BorderStroke(AppDimensions.bw2, Palette.primary) else null
-            ) {
-                Text(
-                    text = label,
-                    fontSize = AppTextSizes.t18,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(AppSpacing.p8)
                 )
-            }
+            )
     }
 }
 
@@ -92,7 +110,7 @@ enum class AppButtonType {
 
 @Preview(showBackground = true)
 @Composable
-private fun AppButtonPreview() {
+private fun AppButtonTextPreview() {
     IlicitanAirlinesTheme {
         Column(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p20),
@@ -119,6 +137,44 @@ private fun AppButtonPreview() {
                 onClick = {},
                 enabled = false,
                 buttonType = AppButtonType.SECONDARY
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AppButtonIconTextPreview() {
+    IlicitanAirlinesTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p20),
+            modifier = Modifier.padding(AppSpacing.p16)
+        ) {
+            AppButton(
+                label = "Primary Enabled",
+                onClick = {},
+                buttonType = AppButtonType.PRIMARY,
+                icon = R.drawable.ic_edit
+            )
+            AppButton(
+                label = "Primary Disabled",
+                onClick = {},
+                enabled = false,
+                buttonType = AppButtonType.PRIMARY,
+                icon = R.drawable.ic_delete
+            )
+            AppButton(
+                label = "Secondary Enabled",
+                onClick = {},
+                buttonType = AppButtonType.SECONDARY,
+                icon = R.drawable.ic_plus
+            )
+            AppButton(
+                label = "Secondary Disabled",
+                onClick = {},
+                enabled = false,
+                buttonType = AppButtonType.SECONDARY,
+                icon = R.drawable.ic_qr_code_scanner
             )
         }
     }
