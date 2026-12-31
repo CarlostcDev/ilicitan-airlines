@@ -54,7 +54,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.Che
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.ReservationFlightResponse
 import com.carlostcdev.ilicitanairlines.model.enums.FlightStatus
 import com.carlostcdev.ilicitanairlines.model.enums.TicketStatus
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -160,9 +160,9 @@ internal fun BoardingPassContent(
                             textAlign = TextAlign.Center,
                             color = Palette.lightBlack
                         )
-                        ActionButton(
-                            text = stringResource(R.string.retry),
-                            icon = R.drawable.ic_refresh,
+                        AppButton(
+                            label = stringResource(R.string.retry),
+                            leftIcon = R.drawable.ic_refresh,
                             onClick = onRefresh,
                             enabled = enabled
                         )

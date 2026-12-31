@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,8 +26,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.airport.dto.response.Airport
 import com.carlostcdev.ilicitanairlines.model.enums.CabinClassType
 import com.carlostcdev.ilicitanairlines.model.enums.MeasurementType
 import com.carlostcdev.ilicitanairlines.model.enums.TimeFormatType
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.ObjectField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.others.Separator
@@ -235,13 +233,11 @@ fun ConfigurationScreen(
 
         Separator()
 
-        ActionButton(
-            text = stringResource(if (isLogged) R.string.logout else R.string.login),
-            icon = if (isLogged) R.drawable.ic_logout else R.drawable.ic_user,
+        AppButton(
+            label = stringResource(if (isLogged) R.string.logout else R.string.login),
             onClick = if (isLogged) onLogout else onLogin,
-            actionButtonType = if (isLogged) ActionButtonType.WARNING else ActionButtonType.SECONDARY,
-            enabled = !isBusy,
-            modifier = Modifier.fillMaxWidth()
+            leftIcon = if (isLogged) R.drawable.ic_logout else R.drawable.ic_user,
+            enabled = !isBusy
         )
     }
 }

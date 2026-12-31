@@ -2,7 +2,6 @@ package com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdeta
 
 import android.content.ClipData
 import androidx.activity.compose.BackHandler
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -14,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +28,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -77,8 +74,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.Res
 import com.carlostcdev.ilicitanairlines.model.enums.FlightStatus
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationFlightStatus
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.SheetTemplate
 import com.carlostcdev.ilicitanairlines.ui.enums.StatusSnackbarType
@@ -226,9 +222,9 @@ fun ReservationDetailScreen(
                         color = Palette.error,
                         textAlign = TextAlign.Center
                     )
-                    ActionButton(
-                        text = stringResource(R.string.retry),
-                        icon = R.drawable.ic_refresh,
+                    AppButton(
+                        label = stringResource(R.string.retry),
+                        leftIcon = R.drawable.ic_refresh,
                         onClick = viewModel::refresh
                     )
                 }
@@ -504,9 +500,9 @@ fun ReservationDetailScreen(
                             color = Palette.error,
                             fontSize = AppTextSizes.t14
                         )
-                        ActionButton(
-                            text = stringResource(R.string.retry),
-                            icon = R.drawable.ic_refresh,
+                        AppButton(
+                            label = stringResource(R.string.retry),
+                            leftIcon = R.drawable.ic_refresh,
                             enabled = !state.isLoading,
                             onClick = viewModel::refresh
                         )
@@ -572,15 +568,13 @@ fun ReservationDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(AppSpacing.p8)
                     ) {
-                        ReservationButton(
-                            text = if (state.checkedIn) pluralStringResource(
+                        AppButton(
+                            label = if (state.checkedIn) pluralStringResource(
                                 R.plurals.reservation_boarding_pass_label,
                                 state.passengers.size
                             ) else stringResource(R.string.checkin),
-                            icon = if (state.checkedIn) R.drawable.ic_flight_ticket else R.drawable.ic_qr_code_scanner,
-                            enabled = if (state.checkedIn) !state.isLoading &&
-                                    reservation.status == ReservationStatus.CONFIRMED
-                            else state.canCheckIn,
+                            leftIcon = if (state.checkedIn) R.drawable.ic_flight_ticket else R.drawable.ic_qr_code_scanner,
+                            enabled = if (state.checkedIn) !state.isLoading && reservation.status == ReservationStatus.CONFIRMED else state.canCheckIn,
                             onClick = {
                                 if (state.checkedIn) {
                                     boardingPassSegmentId = flight.id
@@ -619,9 +613,9 @@ fun ReservationDetailScreen(
                                 fontSize = AppTextSizes.t12,
                                 textAlign = TextAlign.Center
                             )
-                            ActionButton(
-                                text = stringResource(R.string.retry),
-                                icon = R.drawable.ic_refresh,
+                            AppButton(
+                                label = stringResource(R.string.retry),
+                                leftIcon = R.drawable.ic_refresh,
                                 enabled = !state.isLoading,
                                 onClick = viewModel::refresh
                             )
@@ -769,10 +763,9 @@ fun ReservationDetailScreen(
 
             if (state.savedLocally) {
                 item {
-                    ReservationButton(
-                        text = stringResource(R.string.reservation_remove),
-                        icon = R.drawable.ic_close,
-                        actionButtonType = ActionButtonType.PRIMARY,
+                    AppButton(
+                        label = stringResource(R.string.reservation_remove),
+                        leftIcon = R.drawable.ic_close,
                         modifier = Modifier.padding(horizontal = AppSpacing.p12),
                         enabled = !state.isLoading,
                         onClick = { sheet = ReservationSheetType.REMOVE }
@@ -799,10 +792,10 @@ fun ReservationDetailScreen(
                     )
                 }
 
-                ReservationButton(
-                    text = stringResource(R.string.reservation_cancel),
-                    icon = R.drawable.ic_delete,
-                    actionButtonType = ActionButtonType.WARNING,
+                AppButton(
+                    label = stringResource(R.string.reservation_cancel),
+                    leftIcon = R.drawable.ic_delete,
+                    primaryColor = Palette.error,
                     enabled = state.cancellable,
                     onClick = { sheet = ReservationSheetType.CANCELLATION }
                 )
@@ -836,9 +829,9 @@ fun ReservationDetailScreen(
                 state.passengers.forEach { passenger ->
                     val ticket = state.flightTickets.firstOrNull { it.passengerId == passenger.id }
 
-                    ActionButton(
-                        text = "${passenger.firstName} ${passenger.lastName}",
-                        icon = R.drawable.ic_id_card,
+                    AppButton(
+                        label = "${passenger.firstName} ${passenger.lastName}",
+                        leftIcon = R.drawable.ic_id_card,
                         modifier = Modifier.fillMaxWidth(),
                         enabled = ticket != null && !state.isLoading,
                         onClick = {
@@ -993,9 +986,9 @@ fun ReservationDetailScreen(
                             text = stringResource(review.messageRes),
                             color = Palette.error
                         )
-                        ActionButton(
-                            text = stringResource(R.string.retry),
-                            icon = R.drawable.ic_refresh,
+                        AppButton(
+                            label = stringResource(R.string.retry),
+                            leftIcon = R.drawable.ic_refresh,
                             onClick = { viewModel.reviewCheckin() }
                         )
                     }
@@ -1060,9 +1053,9 @@ fun ReservationDetailScreen(
                             )
                         }
 
-                        ReservationButton(
-                            text = stringResource(R.string.confirm),
-                            icon = R.drawable.ic_check,
+                        AppButton(
+                            label = stringResource(R.string.confirm),
+                            leftIcon = R.drawable.ic_check,
                             enabled = state.canConfirmCheckin,
                             onClick = viewModel::checkIn
                         )
@@ -1144,10 +1137,10 @@ fun ReservationDetailScreen(
                     )
                 }
 
-                ReservationButton(
-                    text = stringResource(R.string.confirm),
-                    icon = R.drawable.ic_delete,
-                    actionButtonType = ActionButtonType.WARNING,
+                AppButton(
+                    label = stringResource(R.string.confirm),
+                    leftIcon = R.drawable.ic_delete,
+                    primaryColor = Palette.error,
                     enabled = if (remove) state.savedLocally && !state.isLoading else state.cancellable,
                     onClick = if (remove) viewModel::removeReservation else viewModel::cancelReservation
                 )
@@ -1378,44 +1371,6 @@ private fun ReservationFlightCard(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ReservationButton(
-    text: String,
-    @DrawableRes icon: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    actionButtonType: ActionButtonType = ActionButtonType.SECONDARY,
-    enabled: Boolean = true
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = AppDimensions.s56),
-        shape = AppShapes.b5,
-        colors = actionButtonType.buttonColors,
-        contentPadding = PaddingValues(horizontal = AppSpacing.p16, vertical = AppSpacing.p16)
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(AppDimensions.ic20)
-            )
-            Text(
-                text = text,
-                fontSize = AppTextSizes.t16,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

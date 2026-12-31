@@ -29,8 +29,8 @@ import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.Res
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.TicketResponse
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButtonType
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
+import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButtonType
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
 import com.carlostcdev.ilicitanairlines.ui.components.fields.SelectorField
 import com.carlostcdev.ilicitanairlines.ui.components.sheets.CountrySelector
@@ -88,8 +88,17 @@ internal fun ApiDataContent(
             val error = state.apiDataStatus as? RequestStatus.Error
             if (error == null) CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = Palette.primary)
             else {
-                Text(stringResource(error.messageRes), color = Palette.error)
-                ActionButton(text = stringResource(R.string.retry), icon = R.drawable.ic_refresh, onClick = onRetry, enabled = !state.isLoading)
+                Text(
+                    text = stringResource(error.messageRes),
+                    color = Palette.error
+                )
+                AppButton(
+                    label = stringResource(R.string.retry),
+                    leftIcon = R.drawable.ic_refresh,
+                    onClick = onRetry,
+                    buttonType = AppButtonType.SECONDARY,
+                    enabled = !state.isLoading
+                )
             }
             return@Column
         }
@@ -207,10 +216,10 @@ internal fun ApiDataContent(
             (state.apiUpdateStatus as? RequestStatus.Error)?.let {
                 Text(stringResource(it.messageRes), color = Palette.error, fontSize = AppTextSizes.t14)
             }
-            ActionButton(
-                text = stringResource(R.string.reservation_data_save),
-                icon = R.drawable.ic_check,
-                actionButtonType = ActionButtonType.SECONDARY,
+            AppButton(
+                label = stringResource(R.string.reservation_data_save),
+                leftIcon = R.drawable.ic_check,
+                buttonType = AppButtonType.SECONDARY,
                 enabled = enabled && valid,
                 onClick = { request?.let(onSave) }
             )

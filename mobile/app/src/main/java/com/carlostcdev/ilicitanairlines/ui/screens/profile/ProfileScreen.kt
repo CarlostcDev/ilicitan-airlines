@@ -46,7 +46,6 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserPassengerResponse
 import com.carlostcdev.ilicitanairlines.model.enums.DocumentType
 import com.carlostcdev.ilicitanairlines.model.enums.Gender
-import com.carlostcdev.ilicitanairlines.ui.components.buttons.ActionButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppButton
 import com.carlostcdev.ilicitanairlines.ui.components.buttons.AppTextButton
 import com.carlostcdev.ilicitanairlines.ui.components.fields.AppTextField
@@ -156,7 +155,7 @@ fun ProfileScreen(
                     fontSize = AppTextSizes.t14
                 )
                 Text(
-                    text = user.phone.orEmpty(),
+                    text = user.phone,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -271,14 +270,14 @@ fun ProfileScreen(
 
                 Separator()
 
-                ActionButton(
-                    text = stringResource(R.string.profile_documents),
-                    icon = R.drawable.ic_id_card,
-                    enabled = !state.isLoading,
+                AppButton(
+                    label = stringResource(R.string.profile_documents),
                     onClick = {
                         documentPassenger = passenger
                         viewModel.loadDocuments(passenger.id)
-                    }
+                    },
+                    leftIcon = R.drawable.ic_id_card,
+                    enabled = !state.isLoading
                 )
 
                 AppTextButton(
@@ -301,15 +300,15 @@ fun ProfileScreen(
             color = Palette.secondaryBlack
         )
 
-        ActionButton(
-            text = stringResource(if (user.hasPassword) R.string.change_password else R.string.set_password),
-            icon = R.drawable.ic_user,
+        AppButton(
+            label = stringResource(if (user.hasPassword) R.string.change_password else R.string.set_password),
+            leftIcon = R.drawable.ic_user,
             onClick = onChangePassword
         )
 
-        ActionButton(
-            text = stringResource(R.string.settings),
-            icon = R.drawable.ic_settings,
+        AppButton(
+            label = stringResource(R.string.settings),
+            leftIcon = R.drawable.ic_settings,
             onClick = onSettings
         )
     }
@@ -597,7 +596,7 @@ private fun ProfileDocumentForm(
 ) {
     val number = rememberTextFieldState(document?.documentNumber.orEmpty())
 
-    var type by remember { mutableStateOf<DocumentType?>(document?.documentType) }
+    var type by remember { mutableStateOf(document?.documentType) }
     var country by remember { mutableStateOf(document?.issuingCountry) }
     var expiry by remember { mutableStateOf(document?.documentExpiryDate) }
 
