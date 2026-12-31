@@ -30,10 +30,7 @@ object NetworkModule {
     @Singleton
     fun provideJson(): Json = Json { ignoreUnknownKeys = true }
 
-    private fun clientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
-        .followRedirects(false)
-        .followSslRedirects(false)
-
+    private fun clientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
     private fun createRetrofit(json: Json, client: OkHttpClient): Retrofit = Retrofit.Builder()
         .baseUrl(BASE_URL)
         .client(client)
@@ -47,17 +44,7 @@ object NetworkModule {
     @Provides
     @Singleton
     @Authenticated
-    fun provideAuthenticatedRetrofit(
-        json: Json,
-        authInterceptor: AuthInterceptor,
-        tokenAuthenticator: TokenAuthenticator
-    ): Retrofit = createRetrofit(
-        json,
-        clientBuilder()
-            .addInterceptor(authInterceptor)
-            .authenticator(tokenAuthenticator)
-            .build()
-    )
+    fun provideAuthenticatedRetrofit(json: Json, authInterceptor: AuthInterceptor, tokenAuthenticator: TokenAuthenticator): Retrofit = createRetrofit(json, clientBuilder().addInterceptor(authInterceptor).authenticator(tokenAuthenticator).build())
 
     @Provides
     @Singleton

@@ -83,7 +83,7 @@ fun PassengerContent(
                 onDecrement = { onRemovePassenger(PassengerType.ADULT) }
             )
             NumberField(
-                label = stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE),
+                label = stringResource(R.string.minor, BookingRules.MIN_ADULT_AGE),
                 value = minorPassengers,
                 minValue = BookingRules.MIN_MINOR_PASSENGERS,
                 maxValue = minorPassengers + (BookingRules.MAX_PASSENGERS - totalPassengers),

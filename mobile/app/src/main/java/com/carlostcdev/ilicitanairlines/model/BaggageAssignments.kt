@@ -15,13 +15,7 @@ data class BaggageAssignments(
     fun isComplete(totalPassengers: Int, isRoundTrip: Boolean): Boolean {
         if (totalPassengers !in BookingRules.MIN_PASSENGERS..BookingRules.MAX_PASSENGERS) return false
         val expected = (1..totalPassengers).toSet()
-
-        fun isValid(baggages: Map<Int, Set<Baggage>>): Boolean {
-            return baggages.keys == expected && baggages.values.all { selected ->
-                selected.any { it.isIncluded }
-            }
-        }
-
+        fun isValid(baggage: Map<Int, Set<Baggage>>): Boolean = baggage.keys == expected && baggage.values.all { selected -> selected.any { it.isIncluded } }
         return isValid(outbound) && if (isRoundTrip) isValid(inbound) else inbound.isEmpty()
     }
 }

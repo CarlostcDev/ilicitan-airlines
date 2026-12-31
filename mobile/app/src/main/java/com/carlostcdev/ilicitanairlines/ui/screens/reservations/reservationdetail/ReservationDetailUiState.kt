@@ -9,11 +9,11 @@ import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.Res
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.ReservationFlightResponse
 import com.carlostcdev.ilicitanairlines.data.remote.reservation.dto.response.TicketResponse
 import com.carlostcdev.ilicitanairlines.model.enums.FlightStatus
-import com.carlostcdev.ilicitanairlines.model.enums.PassengerType
 import com.carlostcdev.ilicitanairlines.model.enums.PaymentStatus
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationFlightStatus
 import com.carlostcdev.ilicitanairlines.model.enums.ReservationStatus
 import com.carlostcdev.ilicitanairlines.model.enums.TicketStatus
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import java.time.Instant
 import java.time.LocalDate
@@ -127,5 +127,5 @@ internal fun isValidApiData(data: ApiDataResponse, flight: ReservationFlightResp
 internal fun isValidApiData(request: ApiDataRequest, original: ApiDataResponse, flight: ReservationFlightResponse, now: Instant): Boolean =
     isValidApiData(ApiDataResponse(original.ticketId, request.documentType, request.documentNumber, request.issuingCountry,
         request.nationalityCountry, request.documentExpiryDate, request.birthDate, request.gender, original.editable), flight, now) &&
-            (original.birthDate?.let { (Period.between(it, flight.departureDate).years >= PassengerType.MIN_ADULT_AGE) ==
-                    (Period.between(request.birthDate, flight.departureDate).years >= PassengerType.MIN_ADULT_AGE) } ?: true)
+            (original.birthDate?.let { (Period.between(it, flight.departureDate).years >= BookingRules.MIN_ADULT_AGE) ==
+                    (Period.between(request.birthDate, flight.departureDate).years >= BookingRules.MIN_ADULT_AGE) } ?: true)

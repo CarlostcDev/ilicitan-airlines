@@ -42,6 +42,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.rules.BookingRules
 import com.carlostcdev.ilicitanairlines.util.state.RequestStatus
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -159,7 +160,7 @@ fun PassengersScreen(
 
                 val typeName = when (passengerType) {
                     PassengerType.ADULT -> stringResource(R.string.adult)
-                    PassengerType.MINOR -> stringResource(R.string.minor, PassengerType.MIN_ADULT_AGE)
+                    PassengerType.MINOR -> stringResource(R.string.minor, BookingRules.MIN_ADULT_AGE)
                 }
 
                 val title = if (fullName.isNotBlank()) {
