@@ -33,7 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.FieldStateType
@@ -57,12 +59,7 @@ fun <T : Any> ObjectField(
     @DrawableRes rightIcon: Int? = null,
     clickable: Boolean = true,
     isLoading: Boolean = false,
-    content: @Composable (
-        items: List<T>,
-        isLoading: Boolean,
-        onSelect: (T) -> Unit,
-        onDismiss: () -> Unit
-    ) -> Unit
+    content: @Composable (items: List<T>, isLoading: Boolean, onSelect: (T) -> Unit, onDismiss: () -> Unit) -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focusManager = LocalFocusManager.current
@@ -70,12 +67,16 @@ fun <T : Any> ObjectField(
     val state = rememberTextFieldState(initialText = value)
     val isFocused by interactionSource.collectIsFocusedAsState()
     var showOptions by remember { mutableStateOf(false) }
-
+    val hasSelection = selectedItem != null
+    val canOpenOptions = clickable && !hasSelection
     val fieldState = when {
         errorMsg.isNotBlank() -> FieldStateType.ERROR
-        isFocused || showOptions || selectedItem != null -> FieldStateType.ACTIVE
+        !clickable -> FieldStateType.INACTIVE
+        isFocused || showOptions || hasSelection -> FieldStateType.ACTIVE
         else -> FieldStateType.DEFAULT
     }
+    val inactiveColor = if (hasSelection) Palette.transparentPrimary else Palette.silverGray
+    val iconColor = if (clickable || fieldState.isError) fieldState.iconColor else inactiveColor
 
     LaunchedEffect(value) {
         if (state.text.toString() != value) {
@@ -83,8 +84,8 @@ fun <T : Any> ObjectField(
         }
     }
 
-    LaunchedEffect(clickable, selectedItem) {
-        if (!clickable || selectedItem != null) showOptions = false
+    LaunchedEffect(canOpenOptions) {
+        if (!canOpenOptions) showOptions = false
     }
 
     Column(
@@ -102,19 +103,21 @@ fun <T : Any> ObjectField(
                 label = {
                     Text(
                         text = title,
-                        fontSize = AppTextSizes.t14
+                        fontSize = AppTextSizes.t14,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 leadingIcon = if (leftIcon != null) { {
                     Icon(
                         painter = painterResource(leftIcon),
                         contentDescription = null,
-                        tint = fieldState.iconColor,
+                        tint = iconColor,
                         modifier = Modifier.size(AppDimensions.ic24)
                     )
                 } } else null,
-                trailingIcon = if (selectedItem != null || rightIcon != null) { {
-                    if (selectedItem != null) {
+                trailingIcon = if (hasSelection || rightIcon != null) { {
+                    if (hasSelection) {
                         IconButton(
                             onClick = {
                                 showOptions = false
@@ -125,7 +128,9 @@ fun <T : Any> ObjectField(
                             shape = CircleShape,
                             colors = IconButtonDefaults.iconButtonColors(
                                 containerColor = fieldState.iconColor,
-                                contentColor = Palette.white
+                                contentColor = Palette.white,
+                                disabledContainerColor = fieldState.iconColor,
+                                disabledContentColor = Palette.white
                             )
                         ) {
                             Icon(
@@ -137,7 +142,7 @@ fun <T : Any> ObjectField(
                         Icon(
                             painter = painterResource(rightIcon),
                             contentDescription = null,
-                            tint = fieldState.iconColor,
+                            tint = iconColor,
                             modifier = Modifier.size(AppDimensions.ic24)
                         )
                     }
@@ -147,38 +152,41 @@ fun <T : Any> ObjectField(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 isError = fieldState.isError,
                 shape = AppShapes.b5,
-                textStyle = LocalTextStyle.current.copy(
-                    fontSize = AppTextSizes.t16,
-                    fontWeight = FontWeight.Normal
-                ),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Palette.white,
                     unfocusedContainerColor = if (fieldState.isActive) Palette.white else Palette.lightGray,
-                    disabledContainerColor = Palette.lightGray,
+                    disabledContainerColor = if (hasSelection) Palette.lightGray else Palette.white,
                     errorContainerColor = Palette.white,
                     focusedTextColor = Palette.black,
                     unfocusedTextColor = Palette.black,
+                    disabledTextColor = if (fieldState.isError) Palette.black else inactiveColor,
                     errorTextColor = Palette.black,
                     focusedLabelColor = Palette.primary,
                     unfocusedLabelColor = if (fieldState.isActive) Palette.primary else Palette.darkGray,
+                    disabledLabelColor = if (fieldState.isError) Palette.error else inactiveColor,
                     errorLabelColor = Palette.error,
                     focusedBorderColor = Palette.primary,
                     unfocusedBorderColor = if (fieldState.isActive) Palette.primary else Palette.transparent,
-                    disabledBorderColor = Palette.transparent,
+                    disabledBorderColor = if (fieldState.isError) Palette.error else inactiveColor,
                     errorBorderColor = Palette.error,
                     cursorColor = Palette.primary,
                     errorCursorColor = Palette.error
+                ),
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = AppTextSizes.t16,
+                    fontWeight = FontWeight.Normal
                 )
             )
 
-            if (clickable && selectedItem == null) {
+            if (canOpenOptions) {
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .clip(AppShapes.b5)
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
+                            interactionSource = null,
+                            indication = null,
+                            role = Role.Button
                         ) {
                             focusManager.clearFocus()
                             showOptions = true
@@ -190,22 +198,14 @@ fun <T : Any> ObjectField(
         if (fieldState.isError) {
             Text(
                 text = errorMsg,
-                color = fieldState.textColor,
+                color = fieldState.stateColor,
                 fontSize = AppTextSizes.t12
             )
         }
     }
 
-    if (showOptions && clickable && selectedItem == null) {
-        content(
-            items,
-            isLoading,
-            {
-                showOptions = false
-                onItemSelected(it)
-            },
-            { showOptions = false }
-        )
+    if (showOptions && canOpenOptions) {
+        content(items, isLoading, { showOptions = false; onItemSelected(it) }, { showOptions = false })
     }
 }
 
@@ -256,7 +256,8 @@ private fun ObjectSelectorFieldPreview() {
                 itemText = { it },
                 onItemSelected = {},
                 clickable = false,
-                content = { _, _, _, _ -> }
+                content = { _, _, _, _ -> },
+                leftIcon = R.drawable.ic_search
             )
         }
     }

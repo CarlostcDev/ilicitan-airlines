@@ -102,7 +102,7 @@ private fun NumberIconButton(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL)
 @Composable
 private fun NumberFieldPreview() {
     IlicitanAirlinesTheme {

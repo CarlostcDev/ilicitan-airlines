@@ -121,7 +121,7 @@ enum class AppButtonType {
     SECONDARY
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL)
 @Composable
 private fun AppButtonTextPreview() {
     IlicitanAirlinesTheme {
@@ -155,7 +155,7 @@ private fun AppButtonTextPreview() {
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL)
 @Composable
 private fun AppButtonIconTextPreview() {
     IlicitanAirlinesTheme {

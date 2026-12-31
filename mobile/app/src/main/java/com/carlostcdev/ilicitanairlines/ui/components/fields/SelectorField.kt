@@ -134,7 +134,7 @@ fun SelectorField(
             !enabled -> Palette.darkGray
             secondary -> Palette.white
             fieldState.isDefault -> Palette.dark
-            else -> fieldState.textColor
+            else -> fieldState.stateColor
         },
         animationSpec = tween(160)
     )
@@ -219,7 +219,7 @@ fun SelectorField(
         if (fieldState.isError) {
             Text(
                 text = errorMsg,
-                color = fieldState.textColor,
+                color = fieldState.stateColor,
                 fontSize = AppTextSizes.t12
             )
         }
@@ -284,12 +284,14 @@ private fun Modifier.flightBackground(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL, widthDp = 390)
+@Preview
 @Composable
 private fun SelectorFieldPreview() {
     IlicitanAirlinesTheme {
         Column(
-            modifier = Modifier.padding(AppSpacing.p20),
+            modifier = Modifier
+                .background(Palette.white)
+                .padding(AppSpacing.p20),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
         ) {
             SelectorFieldStyle.entries.forEach { style ->
