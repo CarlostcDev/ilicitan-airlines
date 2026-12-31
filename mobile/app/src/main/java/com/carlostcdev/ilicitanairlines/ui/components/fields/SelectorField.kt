@@ -134,7 +134,7 @@ fun SelectorField(
             !enabled -> Palette.darkGray
             secondary -> Palette.white
             fieldState.isDefault -> Palette.dark
-            else -> fieldState.stateColor
+            else -> fieldState.textColor
         },
         animationSpec = tween(160)
     )
@@ -219,7 +219,7 @@ fun SelectorField(
         if (fieldState.isError) {
             Text(
                 text = errorMsg,
-                color = fieldState.stateColor,
+                color = fieldState.textColor,
                 fontSize = AppTextSizes.t12
             )
         }

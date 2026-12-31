@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
@@ -61,22 +60,19 @@ fun <T : Any> ObjectField(
     isLoading: Boolean = false,
     content: @Composable (items: List<T>, isLoading: Boolean, onSelect: (T) -> Unit, onDismiss: () -> Unit) -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val focusManager = LocalFocusManager.current
-    val value = selectedItem?.let(itemText).orEmpty()
+    val [interactionSource, focusManager] = remember { MutableInteractionSource() } to LocalFocusManager.current
+    val [value, hasSelection] = selectedItem?.let(itemText).orEmpty() to (selectedItem != null)
     val state = rememberTextFieldState(initialText = value)
     val isFocused by interactionSource.collectIsFocusedAsState()
     var showOptions by remember { mutableStateOf(false) }
-    val hasSelection = selectedItem != null
     val canOpenOptions = clickable && !hasSelection
     val fieldState = when {
         errorMsg.isNotBlank() -> FieldStateType.ERROR
+        !clickable && hasSelection -> FieldStateType.INACTIVE_WITH_VALUE
         !clickable -> FieldStateType.INACTIVE
         isFocused || showOptions || hasSelection -> FieldStateType.ACTIVE
         else -> FieldStateType.DEFAULT
     }
-    val inactiveColor = if (hasSelection) Palette.transparentPrimary else Palette.silverGray
-    val iconColor = if (clickable || fieldState.isError) fieldState.iconColor else inactiveColor
 
     LaunchedEffect(value) {
         if (state.text.toString() != value) {
@@ -112,7 +108,7 @@ fun <T : Any> ObjectField(
                     Icon(
                         painter = painterResource(leftIcon),
                         contentDescription = null,
-                        tint = iconColor,
+                        tint = fieldState.iconColor,
                         modifier = Modifier.size(AppDimensions.ic24)
                     )
                 } } else null,
@@ -142,7 +138,7 @@ fun <T : Any> ObjectField(
                         Icon(
                             painter = painterResource(rightIcon),
                             contentDescription = null,
-                            tint = iconColor,
+                            tint = fieldState.iconColor,
                             modifier = Modifier.size(AppDimensions.ic24)
                         )
                     }
@@ -152,26 +148,7 @@ fun <T : Any> ObjectField(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 isError = fieldState.isError,
                 shape = AppShapes.b5,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = Palette.white,
-                    unfocusedContainerColor = if (fieldState.isActive) Palette.white else Palette.lightGray,
-                    disabledContainerColor = if (hasSelection) Palette.lightGray else Palette.white,
-                    errorContainerColor = Palette.white,
-                    focusedTextColor = Palette.black,
-                    unfocusedTextColor = Palette.black,
-                    disabledTextColor = if (fieldState.isError) Palette.black else inactiveColor,
-                    errorTextColor = Palette.black,
-                    focusedLabelColor = Palette.primary,
-                    unfocusedLabelColor = if (fieldState.isActive) Palette.primary else Palette.darkGray,
-                    disabledLabelColor = if (fieldState.isError) Palette.error else inactiveColor,
-                    errorLabelColor = Palette.error,
-                    focusedBorderColor = Palette.primary,
-                    unfocusedBorderColor = if (fieldState.isActive) Palette.primary else Palette.transparent,
-                    disabledBorderColor = if (fieldState.isError) Palette.error else inactiveColor,
-                    errorBorderColor = Palette.error,
-                    cursorColor = Palette.primary,
-                    errorCursorColor = Palette.error
-                ),
+                colors = fieldState.toOutlinedTextFieldColors(),
                 textStyle = LocalTextStyle.current.copy(
                     fontSize = AppTextSizes.t16,
                     fontWeight = FontWeight.Normal
@@ -198,7 +175,7 @@ fun <T : Any> ObjectField(
         if (fieldState.isError) {
             Text(
                 text = errorMsg,
-                color = fieldState.stateColor,
+                color = fieldState.supportingTextColor,
                 fontSize = AppTextSizes.t12
             )
         }

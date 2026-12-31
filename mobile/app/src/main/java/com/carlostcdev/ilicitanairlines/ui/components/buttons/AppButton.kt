@@ -33,6 +33,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.getTransparent
 
 @Composable
 fun AppButton(
@@ -107,7 +108,7 @@ fun AppButton(
                 shape = borderRadius,
                 border = if (enabled) BorderStroke(AppDimensions.bw2, primaryColor) else null,
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = if (isPressed) Palette.silverGray else primaryColor.copy(alpha = 0.10f),
+                    containerColor = if (isPressed) Palette.silverGray else primaryColor.getTransparent(),
                     contentColor = primaryColor,
                     disabledContainerColor = Palette.gray,
                     disabledContentColor = Palette.white

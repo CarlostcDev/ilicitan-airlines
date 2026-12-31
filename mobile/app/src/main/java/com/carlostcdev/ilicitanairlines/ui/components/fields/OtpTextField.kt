@@ -6,9 +6,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -30,12 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.FieldStateType
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
-import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
 fun OtpTextField(
@@ -46,9 +49,8 @@ fun OtpTextField(
     enabled: Boolean = true,
     autoFocus: Boolean = false
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    val [interactionSource, focusRequester] = remember { MutableInteractionSource() to FocusRequester() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(autoFocus, enabled) {
@@ -85,19 +87,23 @@ fun OtpTextField(
                 ) {
                     repeat(length) { index ->
                         val isActive = isFocused && state.selection.end.coerceIn(0, length - 1) == index
+                        val hasValue = state.text.getOrNull(index) != null
+                        val fieldState = when {
+                            isError -> FieldStateType.ERROR
+                            !enabled && hasValue -> FieldStateType.INACTIVE_WITH_VALUE
+                            !enabled -> FieldStateType.INACTIVE
+                            isActive -> FieldStateType.ACTIVE
+                            else -> FieldStateType.DEFAULT
+                        }
 
                         Box(
                             modifier = Modifier
-                                .weight(1f)
                                 .height(AppDimensions.s56)
-                                .background(Palette.lightGray, AppShapes.b5)
+                                .width(AppDimensions.s48)
+                                .background(fieldState.containerColor, AppShapes.b5)
                                 .border(
-                                    width = if (isActive) AppDimensions.bw2 else AppDimensions.bw1,
-                                    color = when {
-                                        isError -> Palette.error
-                                        isActive -> Palette.primary
-                                        else -> Palette.silverGray
-                                    },
+                                    width = if (fieldState.isActive) AppDimensions.bw2 else AppDimensions.bw1,
+                                    color = fieldState.borderColor,
                                     shape = AppShapes.b5
                                 ),
                             contentAlignment = Alignment.Center
@@ -106,7 +112,8 @@ fun OtpTextField(
                                 text = state.text.getOrNull(index)?.toString().orEmpty(),
                                 fontSize = AppTextSizes.t24,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Palette.black
+                                color = fieldState.textColor,
+                                maxLines = 1
                             )
                         }
                     }
@@ -124,12 +131,38 @@ fun OtpTextField(
     )
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFFL)
 @Composable
 private fun OtpTextFieldPreview() {
     IlicitanAirlinesTheme {
-        OtpTextField(
-            state = remember { TextFieldState("123") }
-        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(AppSpacing.p16),
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
+        ) {
+            OtpTextField(
+                state = remember { TextFieldState() }
+            )
+
+            OtpTextField(
+                state = remember { TextFieldState("123") }
+            )
+
+            OtpTextField(
+                state = remember { TextFieldState("123456") },
+                isError = true
+            )
+
+            OtpTextField(
+                state = remember { TextFieldState() },
+                enabled = false
+            )
+
+            OtpTextField(
+                state = remember { TextFieldState("123") },
+                enabled = false
+            )
+        }
     }
 }
