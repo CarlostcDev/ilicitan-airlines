@@ -73,9 +73,7 @@ fun OtpTextField(
             imeAction = ImeAction.Done
         ),
         inputTransformation = InputTransformation {
-            if (this.length > length || asCharSequence().any { it !in '0'..'9' }) {
-                revertAllChanges()
-            }
+            if (this.length > length || asCharSequence().any { it !in '0'..'9' }) revertAllChanges()
         },
         decorator = { innerTextField ->
             Box {
@@ -92,7 +90,7 @@ fun OtpTextField(
                             isError -> FieldStateType.ERROR
                             !enabled && hasValue -> FieldStateType.INACTIVE_WITH_VALUE
                             !enabled -> FieldStateType.INACTIVE
-                            isActive -> FieldStateType.ACTIVE
+                            isActive || hasValue -> FieldStateType.ACTIVE
                             else -> FieldStateType.DEFAULT
                         }
 
