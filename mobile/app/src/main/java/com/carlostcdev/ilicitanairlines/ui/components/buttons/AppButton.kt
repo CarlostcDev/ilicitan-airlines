@@ -42,20 +42,22 @@ fun AppButton(
     buttonType: AppButtonType = AppButtonType.PRIMARY,
     primaryColor: Color = Palette.primary,
     secondaryColor: Color = Palette.white,
-    @DrawableRes icon: Int? = null,
+    @DrawableRes leftIcon: Int? = null,
+    @DrawableRes rightIcon: Int? = null,
     enabled: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val buttonContent: @Composable RowScope.() -> Unit = {
-        icon?.let {
+        leftIcon?.let {
             Icon(
                 painter = painterResource(it),
                 contentDescription = null,
-                modifier = Modifier.size(AppDimensions.ic24)
+                modifier = Modifier
+                    .size(AppDimensions.ic34)
+                    .padding(end = ButtonDefaults.IconSpacing)
             )
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
         Text(
             text = label,
@@ -65,6 +67,16 @@ fun AppButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        rightIcon?.let {
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Icon(
+                painter = painterResource(it),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(AppDimensions.ic34)
+                    .padding(end = ButtonDefaults.IconSpacing)
+            )
+        }
     }
 
     when (buttonType) {
@@ -154,27 +166,27 @@ private fun AppButtonIconTextPreview() {
                 label = "Primary Enabled",
                 onClick = {},
                 buttonType = AppButtonType.PRIMARY,
-                icon = R.drawable.ic_edit
+                leftIcon = R.drawable.ic_edit
             )
             AppButton(
                 label = "Primary Disabled",
                 onClick = {},
                 enabled = false,
                 buttonType = AppButtonType.PRIMARY,
-                icon = R.drawable.ic_delete
+                leftIcon = R.drawable.ic_delete
             )
             AppButton(
                 label = "Secondary Enabled",
                 onClick = {},
                 buttonType = AppButtonType.SECONDARY,
-                icon = R.drawable.ic_plus
+                leftIcon = R.drawable.ic_plus
             )
             AppButton(
                 label = "Secondary Disabled",
                 onClick = {},
                 enabled = false,
                 buttonType = AppButtonType.SECONDARY,
-                icon = R.drawable.ic_qr_code_scanner
+                leftIcon = R.drawable.ic_qr_code_scanner
             )
         }
     }
