@@ -107,7 +107,7 @@ fun LoginScreen(
                     placeholder = stringResource(R.string.enter_email_adress),
                     errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
                     writable = !authState.isBusy,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         imeAction = ImeAction.Next
                     )

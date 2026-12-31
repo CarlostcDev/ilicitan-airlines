@@ -7,5 +7,4 @@ enum class IconPosition {
 
     val isLeft: Boolean get() = this == LEFT
     val isRight: Boolean get() = this == RIGHT
-    val isNothing: Boolean get() = this == NONE
 }

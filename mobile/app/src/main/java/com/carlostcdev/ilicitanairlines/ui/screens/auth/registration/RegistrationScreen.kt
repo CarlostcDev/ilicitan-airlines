@@ -155,7 +155,7 @@ fun RegistrationScreen(
                     placeholder = stringResource(R.string.enter_first_name),
                     errorMsg = state.firstNameError?.let { stringResource(it) }.orEmpty(),
                     writable = !authState.isBusy,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.PersonName,
                         imeAction = ImeAction.Next
                     )
@@ -166,7 +166,7 @@ fun RegistrationScreen(
                     placeholder = stringResource(R.string.enter_last_name),
                     errorMsg = state.lastNameError?.let { stringResource(it) }.orEmpty(),
                     writable = !authState.isBusy,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.PersonName,
                         capitalization = KeyboardCapitalization.Words,
                         autoCorrectEnabled = false,
@@ -179,7 +179,7 @@ fun RegistrationScreen(
                     placeholder = stringResource(R.string.enter_email_adress),
                     errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
                     writable = !authState.isBusy,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
                         capitalization = KeyboardCapitalization.None,
                         autoCorrectEnabled = false,

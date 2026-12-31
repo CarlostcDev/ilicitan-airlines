@@ -308,7 +308,7 @@ fun AirportSearchContent(
                     placeholder = placeholder,
                     leftIcon = R.drawable.ic_search,
                     autoFocus = true,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Text,
                         imeAction = ImeAction.Search,
                         autoCorrectEnabled = false

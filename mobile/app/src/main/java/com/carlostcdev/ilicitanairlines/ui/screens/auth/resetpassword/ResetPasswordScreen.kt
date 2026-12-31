@@ -170,7 +170,7 @@ fun ResetPasswordScreen(
                                     placeholder = stringResource(R.string.enter_email_adress),
                                     errorMsg = state.emailError?.let { stringResource(it) }.orEmpty(),
                                     writable = writable,
-                                    action = KeyboardOptions(
+                                    keyboardOptions = KeyboardOptions(
                                         keyboardType = KeyboardType.Email,
                                         autoCorrectEnabled = false,
                                         imeAction = ImeAction.Next

@@ -3,7 +3,7 @@ package com.carlostcdev.ilicitanairlines.ui.components.fields.enums
 import androidx.compose.ui.graphics.Color
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
-enum class FieldStateType(val textColor: Color, val iconColor: Color = textColor) {
+enum class FieldStateType(val stateColor: Color, val iconColor: Color = stateColor) {
     DEFAULT(Palette.lightGray, Palette.darkGray),
     ACTIVE(Palette.primary),
     ERROR(Palette.error);

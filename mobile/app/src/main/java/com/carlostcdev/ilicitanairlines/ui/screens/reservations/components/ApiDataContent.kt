@@ -136,7 +136,7 @@ internal fun ApiDataContent(
             writable = enabled,
             clickable = enabled,
             errorMsg = if (number.text.length > 50) stringResource(R.string.reservation_data_invalid) else "",
-            action = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false)
         )
 
         listOf(R.string.issuing_country to issuingCountry, R.string.nationality to nationality).forEachIndexed { index, [title, country] ->

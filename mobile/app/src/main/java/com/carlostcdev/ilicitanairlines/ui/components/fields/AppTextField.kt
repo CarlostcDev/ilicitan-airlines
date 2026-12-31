@@ -64,7 +64,7 @@ fun AppTextField(
     writable: Boolean = true,
     clickable: Boolean = true,
     autoFocus: Boolean = false,
-    action: KeyboardOptions = KeyboardOptions(
+    keyboardOptions: KeyboardOptions = KeyboardOptions(
         keyboardType = KeyboardType.Text,
         imeAction = ImeAction.Next,
         autoCorrectEnabled = true,
@@ -72,15 +72,11 @@ fun AppTextField(
     ),
     content: (@Composable (onDismiss: () -> Unit) -> Unit)? = null
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val focusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val focusManager = LocalFocusManager.current
+    val [interactionSource, focusRequester] = remember { MutableInteractionSource() to FocusRequester() }
+    val [keyboardController, focusManager] = LocalSoftwareKeyboardController.current to LocalFocusManager.current
     val isFocused by interactionSource.collectIsFocusedAsState()
+    var showContent by rememberSaveable(content != null && clickable) { mutableStateOf(false) }
     val readOnly = content != null || !writable
-    val canOpenContent = content != null && clickable
-    var showContent by rememberSaveable(canOpenContent) { mutableStateOf(false) }
-
     val fieldState = when {
         errorMsg.isNotBlank() -> FieldStateType.ERROR
         isFocused || showContent || state.text.isNotEmpty() -> FieldStateType.ACTIVE
@@ -98,7 +94,9 @@ fun AppTextField(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p4)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier.fillMaxWidth()
+        ) {
             OutlinedTextField(
                 state = state,
                 modifier = Modifier
@@ -141,7 +139,7 @@ fun AppTextField(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 isError = fieldState.isError,
                 shape = AppShapes.b5,
-                keyboardOptions = action,
+                keyboardOptions = keyboardOptions,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Palette.white,
                     unfocusedContainerColor = if (fieldState.isActive) Palette.white else Palette.lightGray,
@@ -170,16 +168,16 @@ fun AppTextField(
             )
 
             if (content != null) {
-                val description = listOf(title, state.text.toString().ifBlank { placeholder })
-                    .filter { it.isNotBlank() }
-                    .distinct()
-                    .joinToString(", ")
-
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .clip(AppShapes.b5)
-                        .semantics { contentDescription = description }
+                        .semantics {
+                            contentDescription = listOf(title, state.text.toString().ifBlank { placeholder })
+                                .filter { it.isNotBlank() }
+                                .distinct()
+                                .joinToString(", ")
+                        }
                         .clickable(
                             enabled = clickable,
                             role = Role.Button,
@@ -197,14 +195,14 @@ fun AppTextField(
         if (fieldState.isError) {
             Text(
                 text = errorMsg,
-                color = fieldState.textColor,
+                color = fieldState.stateColor,
                 fontSize = AppTextSizes.t12
             )
         }
     }
 
-    if (showContent && canOpenContent) {
-        content.invoke { showContent = false }
+    if (showContent && content != null && clickable) {
+        content { showContent = false }
     }
 }
 

@@ -63,7 +63,7 @@ fun CountrySelector(
             placeholder = stringResource(R.string.search_country_placeholder),
             leftIcon = R.drawable.ic_search,
             modifier = Modifier.padding(AppSpacing.p12),
-            action = KeyboardOptions(imeAction = ImeAction.Search)
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
         )
 
         if (filteredCountries.isEmpty()) {

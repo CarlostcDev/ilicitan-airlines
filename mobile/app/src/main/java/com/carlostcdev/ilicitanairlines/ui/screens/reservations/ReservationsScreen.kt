@@ -194,7 +194,7 @@ fun ReservationsScreen(
                     title = stringResource(R.string.reservation_reference),
                     placeholder = stringResource(R.string.reservation_reference_placeholder),
                     writable = !isLoading,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
                         autoCorrectEnabled = false,
                         imeAction = ImeAction.Next
@@ -206,7 +206,7 @@ fun ReservationsScreen(
                     placeholder = stringResource(R.string.reservation_passenger_name_placeholder),
                     leftIcon = R.drawable.ic_user,
                     writable = !isLoading,
-                    action = KeyboardOptions(
+                    keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Characters,
                         autoCorrectEnabled = false,
                         imeAction = ImeAction.Done
