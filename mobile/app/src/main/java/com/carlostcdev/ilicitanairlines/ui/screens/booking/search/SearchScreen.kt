@@ -285,8 +285,9 @@ fun SearchScreen(
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(AppSpacing.p12)
                             ) {
+                                val travelTypeText = stringResource(SearchTab.fromTravelType(state.selectedTravelType).tabName)
                                 SelectorField(
-                                    text = stringResource(SearchTab.fromTravelType(state.selectedTravelType).tabName),
+                                    state = remember(travelTypeText) { TextFieldState(travelTypeText) },
                                     style = SelectorFieldStyle.TERTIARY
                                 ) { onDismiss ->
                                     DropdownTemplate(

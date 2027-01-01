@@ -66,10 +66,9 @@ fun PassengerForm(
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
     ) {
         if (savedPassengers.isNotEmpty() || state.savedPassengerId != null) {
+            val savedPassengerText = savedPassengers.firstOrNull { it.id == state.savedPassengerId }?.let { "${it.firstName} ${it.lastName}" }.orEmpty()
             SelectorField(
-                text = savedPassengers.firstOrNull { it.id == state.savedPassengerId }?.let {
-                    "${it.firstName} ${it.lastName}"
-                }.orEmpty(),
+                state = remember(savedPassengerText) { TextFieldState(savedPassengerText) },
                 title = stringResource(R.string.select_saved_passenger),
                 style = SelectorFieldStyle.SECONDARY,
                 leftIcon = R.drawable.ic_user
@@ -193,8 +192,9 @@ fun PassengerForm(
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val fieldWidth = maxWidth
 
+            val nationalityText = countryName(state.nationalityCountry)
             SelectorField(
-                text = countryName(state.nationalityCountry),
+                state = remember(nationalityText) { TextFieldState(nationalityText) },
                 title = stringResource(R.string.nationality),
                 errorMsg = state.errors.nationalityCountry?.let { stringResource(it) }.orEmpty()
             ) { onDismiss ->
@@ -214,8 +214,9 @@ fun PassengerForm(
             }
         }
 
+        val genderText = state.gender?.let { stringResource(it.genderName) }.orEmpty()
         SelectorField(
-            text = state.gender?.let { stringResource(it.genderName) }.orEmpty(),
+            state = remember(genderText) { TextFieldState(genderText) },
             title = stringResource(R.string.gender),
             errorMsg = state.errors.gender?.let { stringResource(it) }.orEmpty()
         ) { onDismiss ->

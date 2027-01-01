@@ -89,10 +89,9 @@ fun PassengerDocumentForm(
         }
 
         if (state.savedDocuments.isNotEmpty()) {
+            val selectedDocumentText = state.selectedSavedDocument?.let { "${stringResource(it.documentType.documentName)} · ${it.maskedDocumentNumber}" }.orEmpty()
             SelectorField(
-                text = state.selectedSavedDocument?.let {
-                    "${stringResource(it.documentType.documentName)} · ${it.maskedDocumentNumber}"
-                }.orEmpty(),
+                state = remember(selectedDocumentText) { TextFieldState(selectedDocumentText) },
                 title = stringResource(R.string.select_saved_document),
                 style = SelectorFieldStyle.SECONDARY,
                 enabled = state.documentDetailsStatus != RequestStatus.Loading,
@@ -149,8 +148,9 @@ fun PassengerDocumentForm(
                 )
             }
 
+            val documentTypeText = document.documentType?.let { stringResource(it.documentName) }.orEmpty()
             SelectorField(
-                text = document.documentType?.let { stringResource(it.documentName) }.orEmpty(),
+                state = remember(documentTypeText) { TextFieldState(documentTypeText) },
                 title = stringResource(R.string.select_document_type),
                 errorMsg = errors.documentType?.let { stringResource(it) }.orEmpty()
             ) { onDismiss ->
@@ -203,8 +203,9 @@ fun PassengerDocumentForm(
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val fieldWidth = maxWidth
 
+                val issuingCountryText = countryName(document.issuingCountry)
                 SelectorField(
-                    text = countryName(document.issuingCountry),
+                    state = remember(issuingCountryText) { TextFieldState(issuingCountryText) },
                     title = stringResource(R.string.issuing_country),
                     errorMsg = errors.issuingCountry?.let { stringResource(it) }.orEmpty()
                 ) { onDismiss ->

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -111,8 +112,9 @@ fun ConfigurationScreen(
                 }
             }
 
+            val cabinClassText = stringResource(configuration.cabinClass.title)
             SelectorField(
-                text = stringResource(configuration.cabinClass.title),
+                state = remember(cabinClassText) { TextFieldState(cabinClassText) },
                 title = stringResource(R.string.settings_cabin_class),
                 leftIcon = R.drawable.ic_cabin_class
             ) { onDismiss ->
@@ -160,8 +162,9 @@ fun ConfigurationScreen(
         Column(
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
         ) {
+            val timeFormatText = stringResource(configuration.timeFormat.title)
             SelectorField(
-                text = stringResource(configuration.timeFormat.title),
+                state = remember(timeFormatText) { TextFieldState(timeFormatText) },
                 title = stringResource(R.string.settings_time_format)
             ) { onDismiss ->
                 DropdownTemplate(onDismiss = onDismiss) { closeDropdown ->
@@ -195,8 +198,9 @@ fun ConfigurationScreen(
                 }
             }
 
+            val measurementText = stringResource(configuration.measurement.title)
             SelectorField(
-                text = stringResource(configuration.measurement.title),
+                state = remember(measurementText) { TextFieldState(measurementText) },
                 title = stringResource(R.string.settings_measurement)
             ) { onDismiss ->
                 DropdownTemplate(onDismiss = onDismiss) { closeDropdown ->

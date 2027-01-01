@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -538,8 +539,9 @@ private fun ProfilePassengerForm(
             onChange = { nationality = it }
         )
 
+        val genderText = stringResource(gender.genderName)
         SelectorField(
-            text = stringResource(gender.genderName),
+            state = remember(genderText) { TextFieldState(genderText) },
             title = stringResource(R.string.gender),
             enabled = enabled
         ) { onDismiss ->
@@ -607,8 +609,9 @@ private fun ProfileDocumentForm(
             .padding(AppSpacing.p16),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.p12)
     ) {
+        val documentTypeText = type?.let { stringResource(it.documentName) }.orEmpty()
         SelectorField(
-            text = type?.let { stringResource(it.documentName) }.orEmpty(),
+            state = remember(documentTypeText) { TextFieldState(documentTypeText) },
             title = stringResource(R.string.select_document_type),
             enabled = enabled
         ) { onDismiss ->
@@ -684,9 +687,9 @@ private fun ProfileCountryField(
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         val fieldWidth = maxWidth
-
+        val selectedCountryText = countryName(selectedCountry)
         SelectorField(
-            text = countryName(selectedCountry),
+            state = remember(selectedCountryText) { TextFieldState(selectedCountryText) },
             title = title,
             enabled = enabled
         ) { onDismiss ->
@@ -714,8 +717,9 @@ private fun ProfileDateField(
     enabled: Boolean,
     onChange: (LocalDate) -> Unit
 ) {
+    val dateText = date?.formatInputDate().orEmpty()
     SelectorField(
-        text = date?.formatInputDate().orEmpty(),
+        state = remember(dateText) { TextFieldState(dateText) },
         title = title,
         enabled = enabled
     ) { onDismiss ->

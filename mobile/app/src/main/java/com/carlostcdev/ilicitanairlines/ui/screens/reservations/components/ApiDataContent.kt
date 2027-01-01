@@ -113,8 +113,9 @@ internal fun ApiDataContent(
         var birth by remember(ticket.id) { mutableStateOf(data.birthDate) }
         var gender by remember(ticket.id) { mutableStateOf(data.gender) }
 
+        val documentTypeText = type?.let { stringResource(it.documentName) }.orEmpty()
         SelectorField(
-            text = type?.let { stringResource(it.documentName) }.orEmpty(),
+            state = remember(documentTypeText) { TextFieldState(documentTypeText) },
             title = stringResource(R.string.select_document_type),
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled
@@ -140,8 +141,9 @@ internal fun ApiDataContent(
         )
 
         listOf(R.string.issuing_country to issuingCountry, R.string.nationality to nationality).forEachIndexed { index, [title, country] ->
+            val countryText = countryName(country?.takeIf { it in Locale.getISOCountries() })
             SelectorField(
-                text = countryName(country?.takeIf { it in Locale.getISOCountries() }),
+                state = remember(countryText) { TextFieldState(countryText) },
                 title = stringResource(title),
                 modifier = Modifier.fillMaxWidth(),
                 enabled = enabled
@@ -182,8 +184,9 @@ internal fun ApiDataContent(
             }
         }
 
+        val genderText = gender?.let { stringResource(it.genderName) }.orEmpty()
         SelectorField(
-            text = gender?.let { stringResource(it.genderName) }.orEmpty(),
+            state = remember(genderText) { TextFieldState(genderText) },
             title = stringResource(R.string.gender),
             modifier = Modifier.fillMaxWidth(),
             enabled = enabled
