@@ -33,10 +33,7 @@ fun AnimatedWallpaper(
     onLoadFinished: () -> Unit = {}
 ) {
     if (wallpapers.isEmpty()) return
-
-    var wallpaperIndex by remember(wallpapers) {
-        mutableIntStateOf(wallpapers.indices.random())
-    }
+    var wallpaperIndex by remember(wallpapers) { mutableIntStateOf(wallpapers.indices.random()) }
 
     LaunchedEffect(wallpapers, interval) {
         if (wallpapers.size > 1) {
@@ -47,11 +44,9 @@ fun AnimatedWallpaper(
         }
     }
 
-    Box(
-        modifier = modifier.clipToBounds()
-    ) {
+    Box(modifier = modifier.clipToBounds()) {
         AnimatedContent(
-            targetState = wallpaperIndex,
+            targetState = wallpapers[wallpaperIndex],
             modifier = Modifier.fillMaxSize(),
             transitionSpec = {
                 slideInHorizontally(
@@ -63,9 +58,9 @@ fun AnimatedWallpaper(
                 )
             },
             label = "WallpaperTransition"
-        ) { index ->
+        ) { wallpaper ->
             AsyncImage(
-                model = wallpapers[index],
+                model = wallpaper,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

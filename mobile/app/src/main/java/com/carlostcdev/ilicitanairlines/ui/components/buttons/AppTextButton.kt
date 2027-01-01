@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -44,7 +45,9 @@ fun AppTextButton(
             onClick = onClick
         ),
         textDecoration = textDecoration,
-        fontSize = fontSize
+        fontSize = fontSize,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis
     )
 }
 
