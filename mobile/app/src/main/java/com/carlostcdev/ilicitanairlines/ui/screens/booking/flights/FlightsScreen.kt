@@ -17,7 +17,6 @@ fun FlightsScreen(
     modifier: Modifier = Modifier,
     bookingViewModel: BookingViewModel,
     viewModel: FlightsViewModel,
-    headerHeight: Dp = AppSpacing.p0,
     onNavigateToReturn: () -> Unit = {},
     onNavigateToBaggages: () -> Unit = {}
 ) {
@@ -32,7 +31,6 @@ fun FlightsScreen(
         state = state,
         booking = booking,
         isReturn = search.isReturn,
-        headerHeight = headerHeight,
         onRetry = { viewModel.searchFlights(booking) },
         onFlightSelected = { flight ->
             if (search.isReturn) {

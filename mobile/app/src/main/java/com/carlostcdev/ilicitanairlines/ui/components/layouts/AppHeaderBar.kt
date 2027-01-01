@@ -12,22 +12,22 @@ fun AppHeaderBar(
     onBack: () -> Unit,
     onLogout: () -> Unit,
     onNavigateFrom: (NavKey) -> Unit,
-    isLogged: Boolean,
-    isReturn: Boolean
+    isLogged: Boolean
 ) {
-    val headerItem = HeaderItems.getHeaderItems(isLogged, isReturn).firstOrNull { it.key == currentKey }
+    val headerItem = HeaderItems.getHeaderItem(currentKey, isLogged)
 
     when(headerItem?.type) {
         HeaderItems.HeaderBarType.PAGE_HEADER ->
             PageHeaderBar(
-                onBack = onBack,
+                onBack = if (headerItem.isBack) onBack else null,
                 headerItem = headerItem
             )
         HeaderItems.HeaderBarType.BOOKING_HEADER ->
             BookingHeaderBar(
                 onBack = onBack,
-                headerItem = headerItem
-            ) {}
+                headerItem = headerItem,
+                bookingSteps = 5
+            )
         HeaderItems.HeaderBarType.USER_HEADER ->
             UserHeaderBar(
                 user = user,

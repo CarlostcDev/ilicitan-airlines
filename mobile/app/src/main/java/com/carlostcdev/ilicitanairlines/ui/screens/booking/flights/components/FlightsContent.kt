@@ -51,7 +51,6 @@ fun FlightsContent(
     state: FlightsUiState,
     booking: BookingUiState,
     isReturn: Boolean,
-    headerHeight: Dp,
     onRetry: () -> Unit,
     onFlightSelected: (Flight) -> Unit,
     modifier: Modifier = Modifier
@@ -64,7 +63,6 @@ fun FlightsContent(
         state.flightsStatus == RequestStatus.Idle || state.flightsStatus == RequestStatus.Loading -> {
             Box(
                 modifier = modifier
-                    .padding(top = headerHeight)
                     .background(Palette.white)
                     .fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -91,7 +89,6 @@ fun FlightsContent(
         flightsStatus is RequestStatus.Error -> {
             Box(
                 modifier = modifier
-                    .padding(top = headerHeight)
                     .background(Palette.white)
                     .fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -142,7 +139,6 @@ fun FlightsContent(
         noFlightsAvailable -> {
             Box(
                 modifier = modifier
-                    .padding(top = headerHeight)
                     .background(Palette.white)
                     .fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -169,7 +165,6 @@ fun FlightsContent(
         else -> {
             LazyColumn(
                 modifier = modifier
-                    .padding(top = headerHeight)
                     .background(Palette.white)
                     .fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.p12),
@@ -229,7 +224,6 @@ private fun FlightsContentPreview() {
             ),
             booking = BookingUiState(travelType = TravelType.ONE_WAY),
             isReturn = false,
-            headerHeight = AppSpacing.p0,
             onRetry = {},
             onFlightSelected = {}
         )
@@ -244,7 +238,6 @@ private fun FlightsContentLoadingPreview() {
             state = FlightsUiState(flightsStatus = RequestStatus.Loading),
             booking = BookingUiState(),
             isReturn = false,
-            headerHeight = AppSpacing.p0,
             onRetry = {},
             onFlightSelected = {}
         )
@@ -259,7 +252,6 @@ private fun FlightsContentErrorPreview() {
             state = FlightsUiState(flightsStatus = RequestStatus.Error(RequestErrorType.SERVER)),
             booking = BookingUiState(),
             isReturn = false,
-            headerHeight = AppSpacing.p0,
             onRetry = {},
             onFlightSelected = {}
         )
@@ -281,7 +273,6 @@ private fun FlightsContentEmptyPreview() {
             ),
             booking = BookingUiState(),
             isReturn = false,
-            headerHeight = AppSpacing.p0,
             onRetry = {},
             onFlightSelected = {}
         )

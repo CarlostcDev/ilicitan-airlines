@@ -16,7 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
-import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems
+import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems.HeaderBarType
+import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems.HeaderItem
+import com.carlostcdev.ilicitanairlines.ui.navigation.Settings
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -26,7 +28,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 @Composable
 fun PageHeaderBar(
     onBack: (() -> Unit)?,
-    headerItem: HeaderItems.HeaderItem,
+    headerItem: HeaderItem,
     modifier: Modifier = Modifier,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
@@ -79,7 +81,7 @@ private fun PageHeaderBarPreview() {
     IlicitanAirlinesTheme {
         PageHeaderBar(
             onBack = {},
-            headerItem = HeaderItems.getHeaderItems(isLogged = true, isReturn = false).first()
+            headerItem = HeaderItem(Settings, R.string.settings, R.drawable.ic_menu, HeaderBarType.PAGE_HEADER)
         )
     }
 }

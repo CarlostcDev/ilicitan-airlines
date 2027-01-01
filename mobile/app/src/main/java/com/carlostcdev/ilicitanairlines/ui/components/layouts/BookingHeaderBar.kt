@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -39,6 +38,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import com.carlostcdev.ilicitanairlines.R
@@ -55,14 +55,12 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
-private const val BOOKING_STEPS = 5
-
 @Composable
 fun BookingHeaderBar(
     onBack: () -> Unit,
     headerItem: HeaderItems.HeaderItem,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    bookingSteps: Int,
+    modifier: Modifier = Modifier
 ) {
     val step = when (headerItem.key) {
         is Flights -> 1
@@ -107,12 +105,14 @@ fun BookingHeaderBar(
                     .background(if (isPressed) Palette.transparentSecondary else Palette.lightGray)
                     .padding(AppSpacing.p8)
             )
-            Box(
+            Text(
+                text = stringResource(headerItem.label),
                 modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                content()
-            }
+                fontWeight = FontWeight.SemiBold,
+                fontSize = AppTextSizes.t22,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             if (headerItem.icon != null) {
                 Icon(
                     painter = painterResource(headerItem.icon),
@@ -122,13 +122,13 @@ fun BookingHeaderBar(
                 )
             }
         }
-        BookingRouteStepper(step)
+        BookingRouteStepper(step, bookingSteps)
     }
 }
 
 @OptIn(ExperimentalFoundationStyleApi::class)
 @Composable
-private fun BookingRouteStepper(step: Int?) {
+private fun BookingRouteStepper(step: Int?, bookingSteps: Int) {
     val initialStep = if (LocalInspectionMode.current) step else step?.minus(1)
     val position = remember { Animatable(initialStep?.toFloat() ?: 0f) }
     val rotation = remember { Animatable(90f) }
@@ -168,7 +168,7 @@ private fun BookingRouteStepper(step: Int?) {
                 .padding(horizontal = AppSpacing.p12),
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.p4)
         ) {
-            repeat(BOOKING_STEPS) { index ->
+            repeat(bookingSteps) { index ->
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -189,7 +189,7 @@ private fun BookingRouteStepper(step: Int?) {
             contentDescription = null,
             tint = Palette.primary,
             modifier = Modifier
-                .align(BiasAlignment(2f * position.value / BOOKING_STEPS - 1f, 0f))
+                .align(BiasAlignment(2f * position.value / bookingSteps - 1f, 0f))
                 .size(AppDimensions.ic24)
                 .background(Palette.white)
                 .padding(AppSpacing.p2)
@@ -204,7 +204,8 @@ private fun BookingRouteStepper(step: Int?) {
 @Composable
 private fun BookingHeaderBarPreview() {
     IlicitanAirlinesTheme {
-        val headers = HeaderItems.getHeaderItems(isLogged = true, isReturn = true)
+        val flightHeader = HeaderItems.getHeaderItem(Flights(isReturn = true), isLogged = true)!!
+        val paymentHeader = HeaderItems.getHeaderItem(Payment, isLogged = true)!!
 
         Column(
             modifier = Modifier.background(Palette.lightGray),
@@ -212,33 +213,14 @@ private fun BookingHeaderBarPreview() {
         ) {
             BookingHeaderBar(
                 onBack = {},
-                headerItem = headers.first { it.key is Flights }
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.p8)
-                ) {
-                    Text("HKG", fontSize = AppTextSizes.t20, fontWeight = FontWeight.Bold, color = Palette.black)
-                    Icon(
-                        painter = painterResource(R.drawable.ic_aircraft),
-                        contentDescription = null,
-                        tint = Palette.primary,
-                        modifier = Modifier.size(AppDimensions.ic24).rotate(90f)
-                    )
-                    Text("FUK", fontSize = AppTextSizes.t20, fontWeight = FontWeight.Bold, color = Palette.black)
-                }
-            }
+                headerItem = flightHeader,
+                bookingSteps = 3
+            )
             BookingHeaderBar(
                 onBack = {},
-                headerItem = headers.first { it.key == Payment }
-            ) {
-                Text(
-                    text = stringResource(R.string.payment_title),
-                    fontSize = AppTextSizes.t20,
-                    fontWeight = FontWeight.Bold,
-                    color = Palette.black
-                )
-            }
+                headerItem = paymentHeader,
+                bookingSteps = 10
+            )
         }
     }
 }

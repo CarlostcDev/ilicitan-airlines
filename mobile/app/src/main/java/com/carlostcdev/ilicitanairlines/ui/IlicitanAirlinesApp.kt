@@ -99,7 +99,7 @@ fun IlicitanAirlinesApp(
         is Login, is Register, is Welcome, is ResetPassword, is ReservationDetail -> true
         else -> false
     }
-    val isScreenWithoutHeader = isScreenWithoutFooter || isHome || currentKey is Flights
+    val isScreenWithoutHeader = isScreenWithoutFooter || isHome
 
     val resources = LocalResources.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -185,8 +185,7 @@ fun IlicitanAirlinesApp(
                         onBack = ::navigateBack,
                         onLogout = authViewModel::logout,
                         onNavigateFrom = ::navigateToSection,
-                        isLogged = authState.isLogged,
-                        isReturn = bookingState.isRoundTrip
+                        isLogged = authState.isLogged
                     )
                 },
                 bottomBar = {
@@ -304,7 +303,6 @@ fun IlicitanAirlinesApp(
                                 search = key,
                                 bookingViewModel = bookingViewModel,
                                 viewModel = flightsViewModel,
-                                headerHeight = innerPadding.calculateTopPadding(),
                                 onNavigateToReturn = { navigateFrom(key, Flights(isReturn = true)) },
                                 onNavigateToBaggages = { navigateFrom(key, Baggages) }
                             )
