@@ -176,7 +176,9 @@ fun <T : Any> ObjectField(
             Text(
                 text = errorMsg,
                 color = fieldState.supportingTextColor,
-                fontSize = AppTextSizes.t12
+                fontSize = AppTextSizes.t12,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

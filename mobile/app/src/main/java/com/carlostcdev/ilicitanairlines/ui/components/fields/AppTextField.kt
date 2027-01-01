@@ -121,7 +121,13 @@ fun AppTextField(
                         overflow = TextOverflow.Ellipsis
                     )
                 } } else null,
-                placeholder = { Text(text = placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = {
+                    Text(
+                        text = placeholder,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
                 leadingIcon = leftIcon?.let { {
                     Icon(
                         painter = painterResource(it),
@@ -180,7 +186,9 @@ fun AppTextField(
             Text(
                 text = errorMsg,
                 color = fieldState.supportingTextColor,
-                fontSize = AppTextSizes.t12
+                fontSize = AppTextSizes.t12,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

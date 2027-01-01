@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.components.fields.enums.FieldStateType
@@ -97,10 +98,18 @@ fun PasswordTextField(
             label = if (title.isNotBlank()) { {
                 Text(
                     text = if (hasValue || isFocused) title else placeholder,
-                    fontSize = AppTextSizes.t14
+                    fontSize = AppTextSizes.t14,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             } } else null,
-            placeholder = { Text(text = placeholder) },
+            placeholder = {
+                Text(
+                    text = placeholder,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             leadingIcon = if (iconPosition.isLeft) fieldIcon else null,
             trailingIcon = if (iconPosition.isRight) fieldIcon else null,
             enabled = writable,
@@ -125,7 +134,9 @@ fun PasswordTextField(
             Text(
                 text = errorMsg,
                 color = fieldState.supportingTextColor,
-                fontSize = AppTextSizes.t12
+                fontSize = AppTextSizes.t12,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

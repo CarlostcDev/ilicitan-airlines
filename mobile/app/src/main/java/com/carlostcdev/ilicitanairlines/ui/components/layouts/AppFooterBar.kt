@@ -12,15 +12,16 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.ui.navigation.FooterItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
-import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.getTransparent
 
 @Composable
 fun FooterBar(
@@ -32,8 +33,7 @@ fun FooterBar(
 ) {
     NavigationBar(
         modifier = if (onScreen) modifier else modifier.shadow(AppDimensions.shadow),
-        containerColor = if (onScreen) Palette.darkBlack else Palette.white,
-        tonalElevation = AppSpacing.p0
+        containerColor = if (onScreen) Palette.transparent else Palette.white
     ) {
         items.forEach { item ->
             val selected = item.key == selectedKey
@@ -53,15 +53,17 @@ fun FooterBar(
                     Text(
                         text = label,
                         fontSize = AppTextSizes.t12,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Palette.primary,
                     selectedTextColor = Palette.primary,
-                    indicatorColor = Palette.transparentSecondary,
-                    unselectedIconColor = if (onScreen) Palette.white else Palette.black,
-                    unselectedTextColor = if (onScreen) Palette.white else Palette.black
+                    indicatorColor = Palette.secondary.getTransparent(),
+                    unselectedIconColor = if (onScreen) Palette.white else Palette.lightBlack,
+                    unselectedTextColor = if (onScreen) Palette.white else Palette.lightBlack
                 )
             )
         }

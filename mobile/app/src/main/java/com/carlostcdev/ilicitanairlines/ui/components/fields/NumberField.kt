@@ -93,7 +93,7 @@ private fun NumberIconButton(
             painter = painterResource(icon),
             contentDescription = stringResource(description, label),
             modifier = Modifier
-                .size(AppDimensions.ic24)
+                .size(AppDimensions.ic28)
                 .clip(CircleShape)
                 .background(if (enabled) Palette.primary else Palette.lightGray)
                 .padding(AppSpacing.p2),

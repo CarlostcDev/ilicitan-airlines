@@ -161,7 +161,9 @@ fun SelectorField(
                     Text(
                         text = errorMsg,
                         color = Palette.error,
-                        fontSize = AppTextSizes.t12
+                        fontSize = AppTextSizes.t12,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

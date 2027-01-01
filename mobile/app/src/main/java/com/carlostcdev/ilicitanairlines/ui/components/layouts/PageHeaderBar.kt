@@ -14,6 +14,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems.HeaderBarType
@@ -39,9 +40,11 @@ fun PageHeaderBar(
         title = {
             Text(
                 text = stringResource(headerItem.label),
-                fontSize = AppTextSizes.t24,
-                fontWeight = FontWeight.Bold,
-                color = Palette.lightBlack
+                fontSize = AppTextSizes.t22,
+                fontWeight = FontWeight.SemiBold,
+                color = Palette.lightBlack,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         navigationIcon = {

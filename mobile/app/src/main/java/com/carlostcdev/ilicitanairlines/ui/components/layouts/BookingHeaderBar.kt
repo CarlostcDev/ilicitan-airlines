@@ -54,6 +54,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.getTransparent
 
 @Composable
 fun BookingHeaderBar(
@@ -92,7 +93,7 @@ fun BookingHeaderBar(
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = stringResource(R.string.back),
-                tint = Palette.black,
+                tint = if (isPressed) Palette.lightBlack else Palette.primary,
                 modifier = Modifier
                     .size(AppDimensions.ic40)
                     .clip(CircleShape)
@@ -102,7 +103,7 @@ fun BookingHeaderBar(
                         role = Role.Button,
                         onClick = onBack
                     )
-                    .background(if (isPressed) Palette.transparentSecondary else Palette.lightGray)
+                    .background(if (isPressed) Palette.lightGray else Palette.secondary.getTransparent())
                     .padding(AppSpacing.p8)
             )
             Text(
@@ -111,13 +112,14 @@ fun BookingHeaderBar(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = AppTextSizes.t22,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                color = Palette.lightBlack
             )
             if (headerItem.icon != null) {
                 Icon(
                     painter = painterResource(headerItem.icon),
                     contentDescription = null,
-                    tint = Palette.dark,
+                    tint = Palette.lightBlack,
                     modifier = Modifier.size(AppDimensions.ic30)
                 )
             }

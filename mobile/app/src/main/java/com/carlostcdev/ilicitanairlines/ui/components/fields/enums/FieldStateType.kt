@@ -17,7 +17,7 @@ enum class FieldStateType(
 ) {
     DEFAULT(
         containerColor = Palette.lightGray,
-        textColor = Palette.black,
+        textColor = Palette.lightBlack,
         placeholderColor = Palette.darkGray,
         labelColor = Palette.darkGray,
         borderColor = Palette.transparent,
@@ -41,15 +41,15 @@ enum class FieldStateType(
     ),
     ACTIVE(
         containerColor = Palette.white,
-        textColor = Palette.black,
-        placeholderColor = Palette.black,
+        textColor = Palette.lightBlack,
+        placeholderColor = Palette.lightBlack,
         labelColor = Palette.primary,
         borderColor = Palette.primary,
         iconColor = Palette.primary
     ),
     ERROR(
         containerColor = Palette.white,
-        textColor = Palette.black,
+        textColor = Palette.lightBlack,
         placeholderColor = Palette.darkGray,
         labelColor = Palette.error,
         borderColor = Palette.error,
