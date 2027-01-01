@@ -49,7 +49,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun UserMenu(
     user: UserAccountResponse?,
     isLogged: Boolean,
-    onNavigateFrom: (NavKey) -> Unit,
+    onNavigateToSection: (NavKey) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
     borderColor: Color = Palette.white
@@ -64,7 +64,7 @@ fun UserMenu(
                 .border(AppDimensions.bw2, borderColor, CircleShape)
                 .clickable {
                     if (isLogged) expanded = true
-                    else onNavigateFrom(Login)
+                    else onNavigateToSection(Login)
                 }
         ) {
             AsyncImage(
@@ -112,14 +112,14 @@ fun UserMenu(
                         text = "${it.firstName} ${it.lastName}",
                         fontWeight = FontWeight.SemiBold,
                         fontSize = AppTextSizes.t16,
-                        color = Palette.black,
+                        color = Palette.lightBlack,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = it.email,
                         fontSize = AppTextSizes.t12,
-                        color = Palette.darkGray,
+                        color = Palette.lightBlack,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -127,9 +127,9 @@ fun UserMenu(
             }
 
             listOf(
-                Triple(stringResource(R.string.my_profile), R.drawable.ic_user) { onNavigateFrom(Profile) },
-                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft) { onNavigateFrom(Reservations) },
-                Triple(stringResource(R.string.settings), R.drawable.ic_settings) { onNavigateFrom(Settings) }
+                Triple(stringResource(R.string.my_profile), R.drawable.ic_user) { onNavigateToSection(Profile) },
+                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft) { onNavigateToSection(Reservations) },
+                Triple(stringResource(R.string.settings), R.drawable.ic_settings) { onNavigateToSection(Settings) }
             ).forEach { [label, icon, action] ->
                 DropdownMenuItem(
                     text = {
@@ -137,7 +137,9 @@ fun UserMenu(
                             text = label,
                             fontSize = AppTextSizes.t14,
                             fontWeight = FontWeight.Medium,
-                            color = Palette.dark
+                            color = Palette.lightBlack,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     },
                     leadingIcon = {
@@ -162,7 +164,9 @@ fun UserMenu(
                         text = stringResource(R.string.logout),
                         fontSize = AppTextSizes.t14,
                         fontWeight = FontWeight.Medium,
-                        color = Palette.error
+                        color = Palette.error,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 leadingIcon = {

@@ -24,7 +24,7 @@ fun UserHeaderBar(
     user: UserAccountResponse?,
     isLogged: Boolean,
     headerItem: HeaderItems.HeaderItem,
-    onNavigateFrom: (NavKey) -> Unit,
+    onNavigateToSection: (NavKey) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -46,7 +46,7 @@ fun UserHeaderBar(
         UserMenu(
             user = user,
             isLogged = isLogged,
-            onNavigateFrom = onNavigateFrom,
+            onNavigateToSection = onNavigateToSection,
             onLogout = onLogout
         )
     }

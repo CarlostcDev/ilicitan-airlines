@@ -44,6 +44,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
+import com.carlostcdev.ilicitanairlines.util.extensions.getTransparent
 
 @Composable
 fun HomeScreen(
@@ -119,7 +120,7 @@ fun HomeScreen(
                                 if (firstName.isNotBlank()) {
                                     val start = greeting.lastIndexOf(firstName)
                                     addStyle(
-                                        style = SpanStyle(color = Palette.primary),
+                                        style = SpanStyle(color = Palette.tertiary),
                                         start = start,
                                         end = start + firstName.length
                                     )
@@ -148,8 +149,8 @@ fun HomeScreen(
                                     .weight(1f)
                                     .aspectRatio(1f)
                                     .clip(AppShapes.b5)
-                                    .background(Palette.transparentSecondary)
-                                    .border(AppDimensions.bw2, Palette.primary, AppShapes.b5)
+                                    .background(Palette.tertiary.getTransparent())
+                                    .border(AppDimensions.bw2, Palette.tertiary, AppShapes.b5)
                                     .clickable(onClick = action)
                                     .padding(AppSpacing.p8),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -158,13 +159,13 @@ fun HomeScreen(
                                 Icon(
                                     painter = painterResource(icon),
                                     contentDescription = null,
-                                    tint = Palette.primary,
+                                    tint = Palette.tertiary,
                                     modifier = Modifier.size(AppDimensions.ic40)
                                 )
                                 Text(
                                     text = title,
                                     textAlign = TextAlign.Center,
-                                    color = Palette.primary,
+                                    color = Palette.tertiary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }

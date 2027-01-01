@@ -11,7 +11,7 @@ fun AppHeaderBar(
     currentKey: NavKey?,
     onBack: () -> Unit,
     onLogout: () -> Unit,
-    onNavigateFrom: (NavKey) -> Unit,
+    onNavigateToSection: (NavKey) -> Unit,
     isLogged: Boolean
 ) {
     val headerItem = HeaderItems.getHeaderItem(currentKey, isLogged)
@@ -32,7 +32,7 @@ fun AppHeaderBar(
             UserHeaderBar(
                 user = user,
                 isLogged = isLogged,
-                onNavigateFrom = onNavigateFrom,
+                onNavigateToSection = onNavigateToSection,
                 onLogout = onLogout,
                 headerItem = headerItem
             )

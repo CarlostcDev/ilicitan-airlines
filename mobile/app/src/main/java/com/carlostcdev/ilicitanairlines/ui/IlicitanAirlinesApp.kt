@@ -184,7 +184,7 @@ fun IlicitanAirlinesApp(
                         currentKey = currentKey,
                         onBack = ::navigateBack,
                         onLogout = authViewModel::logout,
-                        onNavigateFrom = ::navigateToSection,
+                        onNavigateToSection = ::navigateToSection,
                         isLogged = authState.isLogged
                     )
                 },
