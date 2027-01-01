@@ -31,9 +31,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import coil3.compose.AsyncImage
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
+import com.carlostcdev.ilicitanairlines.ui.navigation.Login
+import com.carlostcdev.ilicitanairlines.ui.navigation.Profile
+import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
+import com.carlostcdev.ilicitanairlines.ui.navigation.Settings
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -44,11 +49,8 @@ import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 fun UserMenu(
     user: UserAccountResponse?,
     isLogged: Boolean,
-    onNavigateToLogin: () -> Unit,
-    onProfile: () -> Unit,
+    onNavigateFrom: (NavKey) -> Unit,
     onLogout: () -> Unit,
-    onSettings: () -> Unit,
-    onReservations: () -> Unit,
     modifier: Modifier = Modifier,
     borderColor: Color = Palette.white
 ) {
@@ -62,7 +64,7 @@ fun UserMenu(
                 .border(AppDimensions.bw2, borderColor, CircleShape)
                 .clickable {
                     if (isLogged) expanded = true
-                    else onNavigateToLogin()
+                    else onNavigateFrom(Login)
                 }
         ) {
             AsyncImage(
@@ -125,9 +127,9 @@ fun UserMenu(
             }
 
             listOf(
-                Triple(stringResource(R.string.my_profile), R.drawable.ic_user, onProfile),
-                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft, onReservations),
-                Triple(stringResource(R.string.settings), R.drawable.ic_settings, onSettings)
+                Triple(stringResource(R.string.my_profile), R.drawable.ic_user) { onNavigateFrom(Profile) },
+                Triple(stringResource(R.string.my_reservations), R.drawable.ic_aircraft) { onNavigateFrom(Reservations) },
+                Triple(stringResource(R.string.settings), R.drawable.ic_settings) { onNavigateFrom(Settings) }
             ).forEach { [label, icon, action] ->
                 DropdownMenuItem(
                     text = {

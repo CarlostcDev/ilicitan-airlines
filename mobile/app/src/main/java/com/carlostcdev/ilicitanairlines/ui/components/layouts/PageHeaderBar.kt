@@ -1,6 +1,5 @@
 package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.carlostcdev.ilicitanairlines.R
+import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
@@ -24,11 +24,10 @@ import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 
 @Composable
-fun HeaderBar(
+fun PageHeaderBar(
     onBack: (() -> Unit)?,
-    title: String,
+    headerItem: HeaderItems.HeaderItem,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     TopAppBar(
@@ -37,7 +36,7 @@ fun HeaderBar(
             .shadow(AppDimensions.shadow),
         title = {
             Text(
-                text = title,
+                text = stringResource(headerItem.label),
                 fontSize = AppTextSizes.t24,
                 fontWeight = FontWeight.Bold,
                 color = Palette.lightBlack
@@ -60,9 +59,9 @@ fun HeaderBar(
                 Box(modifier = Modifier.padding(horizontal = AppSpacing.p20)) {
                     trailingContent()
                 }
-            } else if (icon != null) {
+            } else if (headerItem.icon != null) {
                 Icon(
-                    painter = painterResource(icon),
+                    painter = painterResource(headerItem.icon),
                     contentDescription = null,
                     modifier = Modifier
                         .padding(horizontal = AppSpacing.p20)
@@ -76,12 +75,11 @@ fun HeaderBar(
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
-private fun HeaderBarPreview() {
+private fun PageHeaderBarPreview() {
     IlicitanAirlinesTheme {
-        HeaderBar(
+        PageHeaderBar(
             onBack = {},
-            title = "Vuelo de ida",
-            icon = R.drawable.ic_flight_takeoff
+            headerItem = HeaderItems.getHeaderItems(isLogged = true, isReturn = false).first()
         )
     }
 }

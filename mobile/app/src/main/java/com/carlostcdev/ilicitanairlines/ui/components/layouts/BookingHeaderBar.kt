@@ -1,6 +1,5 @@
 package com.carlostcdev.ilicitanairlines.ui.components.layouts
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -42,10 +41,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.R
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
+import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Passengers
 import com.carlostcdev.ilicitanairlines.ui.navigation.Payment
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
@@ -61,12 +60,11 @@ private const val BOOKING_STEPS = 5
 @Composable
 fun BookingHeaderBar(
     onBack: () -> Unit,
-    currentKey: NavKey?,
+    headerItem: HeaderItems.HeaderItem,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
     content: @Composable () -> Unit
 ) {
-    val step = when (currentKey) {
+    val step = when (headerItem.key) {
         is Flights -> 1
         is Baggages -> 2
         is Seats -> 3
@@ -115,9 +113,9 @@ fun BookingHeaderBar(
             ) {
                 content()
             }
-            if (icon != null) {
+            if (headerItem.icon != null) {
                 Icon(
-                    painter = painterResource(icon),
+                    painter = painterResource(headerItem.icon),
                     contentDescription = null,
                     tint = Palette.dark,
                     modifier = Modifier.size(AppDimensions.ic30)
@@ -206,13 +204,15 @@ private fun BookingRouteStepper(step: Int?) {
 @Composable
 private fun BookingHeaderBarPreview() {
     IlicitanAirlinesTheme {
+        val headers = HeaderItems.getHeaderItems(isLogged = true, isReturn = true)
+
         Column(
             modifier = Modifier.background(Palette.lightGray),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.p16)
         ) {
             BookingHeaderBar(
                 onBack = {},
-                currentKey = Flights()
+                headerItem = headers.first { it.key is Flights }
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -230,8 +230,7 @@ private fun BookingHeaderBarPreview() {
             }
             BookingHeaderBar(
                 onBack = {},
-                currentKey = Payment,
-                icon = R.drawable.ic_credit_card
+                headerItem = headers.first { it.key == Payment }
             ) {
                 Text(
                     text = stringResource(R.string.payment_title),

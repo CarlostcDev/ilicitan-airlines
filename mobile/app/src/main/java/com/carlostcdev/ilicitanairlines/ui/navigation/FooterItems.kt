@@ -17,6 +17,6 @@ object FooterItems {
         FooterItem(Search, R.string.search, R.drawable.ic_search),
         FooterItem(Reservations, R.string.reservations, R.drawable.ic_aircraft),
         FooterItem(if (isLogged) Profile else Register, R.string.profile, R.drawable.ic_user),
-        FooterItem(Configuration, R.string.more, R.drawable.ic_menu)
+        FooterItem(Settings, R.string.more, R.drawable.ic_menu)
     )
 }

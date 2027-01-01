@@ -43,4 +43,8 @@
     <string name="remove_item">Quitar %1$s</string>
     <string name="add_item">Añadir %1$s</string>
     <string name="select">Seleccionar</string>
+    <string name="outbound_seats">Asiento de ida</string>
+    <string name="inbound_seats">Asientos de vuelta</string>
+    <string name="outbound_flights">Vuelo de ida</string>
+    <string name="inbound_flights">Vuelo de vuelta</string>
 </resources>

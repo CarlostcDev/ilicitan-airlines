@@ -25,12 +25,12 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.carlostcdev.ilicitanairlines.data.local.useraccount.UserAccountState
+import com.carlostcdev.ilicitanairlines.ui.components.layouts.AppHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.AppSnackbar
 import com.carlostcdev.ilicitanairlines.ui.components.layouts.FooterBar
 import com.carlostcdev.ilicitanairlines.ui.components.others.SessionInitialization
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
 import com.carlostcdev.ilicitanairlines.ui.navigation.Baggages
-import com.carlostcdev.ilicitanairlines.ui.navigation.Configuration
 import com.carlostcdev.ilicitanairlines.ui.navigation.Flights
 import com.carlostcdev.ilicitanairlines.ui.navigation.FooterItems
 import com.carlostcdev.ilicitanairlines.ui.navigation.Home
@@ -42,9 +42,9 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.Register
 import com.carlostcdev.ilicitanairlines.ui.navigation.ReservationDetail
 import com.carlostcdev.ilicitanairlines.ui.navigation.Reservations
 import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
-import com.carlostcdev.ilicitanairlines.ui.navigation.ScreenHeaderBar
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
+import com.carlostcdev.ilicitanairlines.ui.navigation.Settings
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
@@ -95,8 +95,10 @@ fun IlicitanAirlinesApp(
     val currentKey = backStack.lastOrNull()
 
     val isHome = currentKey is Home
-    val isScreenWithoutFooter = currentKey is Login || currentKey is Register ||
-            currentKey is Welcome || currentKey is ResetPassword || currentKey is ReservationDetail
+    val isScreenWithoutFooter = when (currentKey) {
+        is Login, is Register, is Welcome, is ResetPassword, is ReservationDetail -> true
+        else -> false
+    }
     val isScreenWithoutHeader = isScreenWithoutFooter || isHome || currentKey is Flights
 
     val resources = LocalResources.current
@@ -177,17 +179,14 @@ fun IlicitanAirlinesApp(
         CompositionLocalProvider(LocalTravelConfiguration provides configurationState.configuration) {
             Scaffold(
                 topBar = {
-                    ScreenHeaderBar(
-                        currentKey = currentKey,
-                        booking = bookingState,
-                        onBack = ::navigateBack,
+                    AppHeaderBar(
                         user = user,
-                        isLogged = authState.isLogged,
-                        onNavigateToLogin = ::navigateToLogin,
-                        onProfile = { navigateToSection(Profile) },
-                        onSettings = { navigateToSection(Configuration) },
+                        currentKey = currentKey,
+                        onBack = ::navigateBack,
                         onLogout = authViewModel::logout,
-                        onReservations = { navigateToSection(Reservations) }
+                        onNavigateFrom = ::navigateToSection,
+                        isLogged = authState.isLogged,
+                        isReturn = bookingState.isRoundTrip
                     )
                 },
                 bottomBar = {
@@ -288,10 +287,10 @@ fun IlicitanAirlinesApp(
                             ProfileScreen(
                                 user = user,
                                 onChangePassword = { navigateFrom(Profile, ResetPassword) },
-                                onSettings = { navigateToSection(Configuration) }
+                                onSettings = { navigateToSection(Settings) }
                             )
                         }
-                        entry<Configuration> {
+                        entry<Settings> {
                             ConfigurationScreen(
                                 viewModel = configurationViewModel,
                                 isLogged = authState.isLogged,

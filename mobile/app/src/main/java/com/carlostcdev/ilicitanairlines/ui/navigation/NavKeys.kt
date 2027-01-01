@@ -31,7 +31,7 @@ data class ReservationDetail(val reservationId: Long): NavKey
 data object Profile: NavKey
 
 @Serializable
-data object Configuration: NavKey
+data object Settings: NavKey
 
 @Serializable
 data object Login: NavKey

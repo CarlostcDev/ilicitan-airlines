@@ -12,21 +12,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import com.carlostcdev.ilicitanairlines.R
+import androidx.navigation3.runtime.NavKey
 import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.UserAccountResponse
 import com.carlostcdev.ilicitanairlines.ui.components.others.UserMenu
+import com.carlostcdev.ilicitanairlines.ui.navigation.HeaderItems
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 
 @Composable
-fun HeaderHome(
+fun UserHeaderBar(
     user: UserAccountResponse?,
     isLogged: Boolean,
-    onNavigateToLogin: () -> Unit,
-    onProfile: () -> Unit,
+    headerItem: HeaderItems.HeaderItem,
+    onNavigateFrom: (NavKey) -> Unit,
     onLogout: () -> Unit,
-    onSettings: () -> Unit,
-    onReservations: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -37,19 +36,18 @@ fun HeaderHome(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(R.drawable.ic_ilicitan_airlines_banner),
-            contentDescription = stringResource(R.string.app_name),
-            modifier = Modifier.height(AppDimensions.ic48)
-        )
+        if (headerItem.icon != null) {
+            Image(
+                painter = painterResource(headerItem.icon),
+                contentDescription = stringResource(headerItem.label),
+                modifier = Modifier.height(AppDimensions.ic48)
+            )
+        }
         UserMenu(
             user = user,
             isLogged = isLogged,
-            onNavigateToLogin = onNavigateToLogin,
-            onProfile = onProfile,
-            onSettings = onSettings,
-            onLogout = onLogout,
-            onReservations = onReservations
+            onNavigateFrom = onNavigateFrom,
+            onLogout = onLogout
         )
     }
 }
