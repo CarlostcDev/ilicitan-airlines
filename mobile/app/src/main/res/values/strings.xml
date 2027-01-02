@@ -47,4 +47,21 @@
     <string name="inbound_seats">Asientos de vuelta</string>
     <string name="outbound_flights">Vuelo de ida</string>
     <string name="inbound_flights">Vuelo de vuelta</string>
+
+    <string name="flight_status_search_title">Consultar estado del vuelo</string>
+    <string name="flight_status_code_title">Código del vuelo</string>
+    <string name="flight_status_code_placeholder">Ej. IL1234</string>
+    <string name="flight_status_invalid_code">Introduce un código de vuelo válido (IL1234)</string>
+    <string name="flight_status_date_title">Fecha de salida</string>
+    <string name="flight_status_search">Consultar vuelo</string>
+    <string name="flight_status_retry">Reintentar</string>
+    <string name="flight_status_departure">Salida</string>
+    <string name="flight_status_arrival">Llegada</string>
+    <string name="flight_status_total_duration">Duración total</string>
+    <string name="flight_status_remaining_time">Tiempo restante</string>
+    <string name="flight_status_actual_duration">Duración del vuelo</string>
+    <string name="flight_status_planned_duration">Duración prevista</string>
+    <string name="flight_status_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="flight_status_duration_hours">%1$d h</string>
+    <string name="flight_status_duration_minutes">%1$d min</string>
 </resources>

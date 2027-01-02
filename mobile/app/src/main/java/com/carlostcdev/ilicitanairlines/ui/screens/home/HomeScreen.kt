@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import com.carlostcdev.ilicitanairlines.data.remote.useraccount.dto.response.Use
 import com.carlostcdev.ilicitanairlines.ui.components.others.AnimatedWallpaper
 import com.carlostcdev.ilicitanairlines.ui.components.others.LoadingOverlay
 import com.carlostcdev.ilicitanairlines.ui.enums.AccountType
+import com.carlostcdev.ilicitanairlines.ui.screens.home.components.FlightStatusSearchSheet
 import com.carlostcdev.ilicitanairlines.ui.theme.AppDimensions
 import com.carlostcdev.ilicitanairlines.ui.theme.AppShapes
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
@@ -45,6 +47,7 @@ import com.carlostcdev.ilicitanairlines.ui.theme.AppTextSizes
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.Palette
 import com.carlostcdev.ilicitanairlines.util.extensions.getTransparent
+import java.time.LocalDate
 
 @Composable
 fun HomeScreen(
@@ -56,17 +59,19 @@ fun HomeScreen(
     onReservations: () -> Unit,
     onCheckin: () -> Unit,
     onBoardingPasses: () -> Unit,
-    onFlightStatus: () -> Unit,
+    onFlightStatus: (String, LocalDate) -> Unit,
     onHelp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showFlightStatusSearch by rememberSaveable { mutableStateOf(false) }
+
     val buttons = when (accountType) {
         AccountType.GUEST -> listOf(
             Triple(R.drawable.ic_user, stringResource(R.string.create_account), onRegister),
             Triple(R.drawable.ic_aircraft, stringResource(R.string.add_flight), onAddFlight),
             Triple(R.drawable.ic_search, stringResource(R.string.book_flight), onSearch),
             Triple(R.drawable.ic_check, stringResource(R.string.flight_checkin), onCheckin),
-            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), onFlightStatus),
+            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), { showFlightStatusSearch = true }),
             Triple(R.drawable.ic_help, stringResource(R.string.help_contact), onHelp)
         )
         AccountType.LOGGED -> listOf(
@@ -74,7 +79,7 @@ fun HomeScreen(
             Triple(R.drawable.ic_aircraft, stringResource(R.string.my_reservations), onReservations),
             Triple(R.drawable.ic_check, stringResource(R.string.flight_checkin), onCheckin),
             Triple(R.drawable.ic_flight_ticket, stringResource(R.string.boarding_passes), onBoardingPasses),
-            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), onFlightStatus),
+            Triple(R.drawable.ic_cabin_class, stringResource(R.string.flight_status), { showFlightStatusSearch = true }),
             Triple(R.drawable.ic_help, stringResource(R.string.help_contact), onHelp)
         )
         AccountType.INITIALIZING, AccountType.UNAUTHENTICATED -> emptyList()
@@ -199,6 +204,15 @@ fun HomeScreen(
             }
         }
     }
+    if (showFlightStatusSearch) {
+        FlightStatusSearchSheet(
+            onDismiss = { showFlightStatusSearch = false },
+            onSearch = { flightIata, departureDate ->
+                showFlightStatusSearch = false
+                onFlightStatus(flightIata, departureDate)
+            }
+        )
+    }
 }
 
 @Preview(showBackground = true, showSystemUi = true)
@@ -214,7 +228,7 @@ private fun HomeScreenPreview() {
             onReservations = {},
             onCheckin = {},
             onBoardingPasses = {},
-            onFlightStatus = {},
+            onFlightStatus = { _, _ -> },
             onHelp = {}
         )
     }

@@ -45,6 +45,7 @@ import com.carlostcdev.ilicitanairlines.ui.navigation.ResetPassword
 import com.carlostcdev.ilicitanairlines.ui.navigation.Search
 import com.carlostcdev.ilicitanairlines.ui.navigation.Seats
 import com.carlostcdev.ilicitanairlines.ui.navigation.Settings
+import com.carlostcdev.ilicitanairlines.ui.navigation.StatusFlight
 import com.carlostcdev.ilicitanairlines.ui.navigation.Welcome
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.AuthViewModel
 import com.carlostcdev.ilicitanairlines.ui.screens.auth.login.LoginScreen
@@ -67,6 +68,7 @@ import com.carlostcdev.ilicitanairlines.ui.screens.home.HomeScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.profile.ProfileScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.ReservationsScreen
 import com.carlostcdev.ilicitanairlines.ui.screens.reservations.reservationdetail.ReservationDetailScreen
+import com.carlostcdev.ilicitanairlines.ui.screens.statusflight.StatusFlightScreen
 import com.carlostcdev.ilicitanairlines.ui.theme.AppSpacing
 import com.carlostcdev.ilicitanairlines.ui.theme.IlicitanAirlinesTheme
 import com.carlostcdev.ilicitanairlines.ui.theme.LocalTravelConfiguration
@@ -96,7 +98,7 @@ fun IlicitanAirlinesApp(
 
     val isHome = currentKey is Home
     val isScreenWithoutFooter = when (currentKey) {
-        is Login, is Register, is Welcome, is ResetPassword, is ReservationDetail -> true
+        is Login, is Register, is Welcome, is ResetPassword, is ReservationDetail, is StatusFlight -> true
         else -> false
     }
     val isScreenWithoutHeader = isScreenWithoutFooter || isHome
@@ -258,7 +260,9 @@ fun IlicitanAirlinesApp(
                                 onReservations = { navigateToSection(Reservations) },
                                 onCheckin = {},
                                 onBoardingPasses = {},
-                                onFlightStatus = {},
+                                onFlightStatus = { flightIata, departureDate ->
+                                    navigateFrom(Home, StatusFlight(flightIata, departureDate.toString()))
+                                },
                                 onHelp = {}
                             )
                         }
@@ -346,6 +350,13 @@ fun IlicitanAirlinesApp(
                                 viewModel = paymentViewModel,
                                 onPendingExit = { navigateToSection(Home) },
                                 onExit = { navigateToSection(Reservations) }
+                            )
+                        }
+                        entry<StatusFlight> { key ->
+                            StatusFlightScreen(
+                                flightIata = key.flightIata,
+                                departureDate = key.departureDate,
+                                onBack = ::navigateBack
                             )
                         }
                     }

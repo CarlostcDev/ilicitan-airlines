@@ -47,3 +47,6 @@ data object ResetPassword: NavKey
 
 @Serializable
 data object Passengers: NavKey
+
+@Serializable
+data class StatusFlight(val flightIata: String, val departureDate: String): NavKey
