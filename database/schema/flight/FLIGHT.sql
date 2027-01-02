@@ -1,8 +1,8 @@
 CREATE TABLE flight (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    flight_iata VARCHAR(5) AS (CONCAT(RTRIM(airline_code), RTRIM(flight_number))) VIRTUAL,
+    flight_iata VARCHAR(6) AS (CONCAT(RTRIM(airline_code), RTRIM(flight_number))) VIRTUAL,
     airline_code CHAR(2) NOT NULL DEFAULT 'IL',
-    flight_number VARCHAR(3) NOT NULL,
+    flight_number VARCHAR(4) NOT NULL,
     origin_airport_id BIGINT UNSIGNED NOT NULL,
     destination_airport_id BIGINT UNSIGNED NOT NULL,
     aircraft_id BIGINT UNSIGNED NOT NULL,
@@ -27,5 +27,5 @@ CREATE TABLE flight (
     CONSTRAINT fk_flight_active_aircraft FOREIGN KEY (aircraft_id, required_aircraft_status) REFERENCES aircraft(id, status),
     CONSTRAINT chk_flight_airports CHECK (origin_airport_id <> destination_airport_id),
     CONSTRAINT chk_flight_audit_dates CHECK (created_at <= updated_at),
-    CONSTRAINT chk_flight_number CHECK (flight_number REGEXP '^[1-9][0-9]{2}$')
+    CONSTRAINT chk_flight_number CHECK (flight_number <> '000' AND flight_number REGEXP '^([0-9]{3}|[1-9][0-9]{3})$')
 ) ENGINE=InnoDB;

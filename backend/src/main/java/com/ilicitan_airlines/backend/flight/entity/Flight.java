@@ -18,7 +18,7 @@ public class Flight {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "flight_iata", length = 5, insertable = false, updatable = false)
+    @Column(name = "flight_iata", length = 6, insertable = false, updatable = false)
     private String flightIata;
 
     @NotBlank
@@ -27,8 +27,8 @@ public class Flight {
     private String airlineCode = "IL";
 
     @NotBlank
-    @Pattern(regexp = "^[1-9][0-9]{2}$")
-    @Column(name = "flight_number", nullable = false, length = 3)
+    @Pattern(regexp = "^(?!000$)(?:[0-9]{3}|[1-9][0-9]{3})$")
+    @Column(name = "flight_number", nullable = false, length = 4)
     private String flightNumber;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

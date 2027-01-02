@@ -42,7 +42,10 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
                                 "/actuator/health"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/auth/csrf").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/auth/csrf",
+                                "/flights/status"
+                        ).permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/payments/stripe/webhook",
                                 "/payments/checkout",
@@ -58,7 +61,6 @@ public class SecurityConfig {
                                 "/auth/logout",
                                 "/flights/search",
                                 "/flights/search/global",
-                                "/flights/status",
                                 "/reservations",
                                 "/reservations/access",
                                 "/reservations/*/cancel",

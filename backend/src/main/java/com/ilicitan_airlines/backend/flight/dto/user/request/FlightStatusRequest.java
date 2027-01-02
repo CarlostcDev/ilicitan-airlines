@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Schema(name = "FlightStatusRequest", description = "Datos necesarios para consultar el estado de un vuelo")
 public record FlightStatusRequest(
         @Schema(description = "Código IATA del vuelo", example = "IL123", requiredMode = Schema.RequiredMode.REQUIRED)
-        @NotBlank @Pattern(regexp = "^IL[1-9][0-9]{2}$") String flightIata,
+        @NotBlank @Pattern(regexp = "^IL(?!000$)(?:[0-9]{3}|[1-9][0-9]{3})$") String flightIata,
 
         @Schema(description = "Fecha local de salida del vuelo", example = "2027-06-02", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate departureDate
