@@ -58,6 +58,7 @@ public class SecurityConfig {
                                 "/auth/logout",
                                 "/flights/search",
                                 "/flights/search/global",
+                                "/flights/status",
                                 "/reservations",
                                 "/reservations/access",
                                 "/reservations/*/cancel",

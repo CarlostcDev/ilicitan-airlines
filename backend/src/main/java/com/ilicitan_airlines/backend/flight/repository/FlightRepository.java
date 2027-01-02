@@ -67,4 +67,25 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT f FROM Flight f WHERE f.id = :id")
     Optional<Flight> findByIdForUpdate(@Param("id") Long id);
+
+    @Query("""
+        SELECT f FROM Flight f
+        JOIN FETCH f.origin o
+        JOIN FETCH o.city oc
+        JOIN FETCH oc.country
+        JOIN FETCH f.destination d
+        JOIN FETCH d.city dc
+        JOIN FETCH dc.country
+        JOIN FETCH f.aircraft a
+        JOIN FETCH a.aircraftModel
+        WHERE f.flightIata = :flightIata
+        AND f.scheduledDepartureUtc >= :startUtc
+        AND f.scheduledDepartureUtc < :endUtc
+        ORDER BY f.scheduledDepartureUtc
+        """)
+    List<Flight> findFlightStatusCandidates(
+            @Param("flightIata") String flightIata,
+            @Param("startUtc") LocalDateTime startUtc,
+            @Param("endUtc") LocalDateTime endUtc
+    );
 }

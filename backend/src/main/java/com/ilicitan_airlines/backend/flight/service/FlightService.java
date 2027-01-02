@@ -1,11 +1,9 @@
 package com.ilicitan_airlines.backend.flight.service;
 
 import com.ilicitan_airlines.backend.flight.dto.user.request.FlightSearchRequest;
+import com.ilicitan_airlines.backend.flight.dto.user.request.FlightStatusRequest;
 import com.ilicitan_airlines.backend.flight.dto.user.request.GlobalFlightSearchRequest;
-import com.ilicitan_airlines.backend.flight.dto.user.response.FlightFareOptionResponse;
-import com.ilicitan_airlines.backend.flight.dto.user.response.FlightOptionResponse;
-import com.ilicitan_airlines.backend.flight.dto.user.response.FlightSearchResponse;
-import com.ilicitan_airlines.backend.flight.dto.user.response.GlobalFlightDestinationResponse;
+import com.ilicitan_airlines.backend.flight.dto.user.response.*;
 import com.ilicitan_airlines.backend.flight.entity.Flight;
 import com.ilicitan_airlines.backend.flight.mapper.FlightFareMapper;
 import com.ilicitan_airlines.backend.flight.enums.FlightStatus;
@@ -23,21 +21,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
+import java.time.*;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
 public class FlightService {
+    private static final ZoneOffset MAX_LOCAL_OFFSET = ZoneOffset.ofHours(14);
+    private static final ZoneOffset MIN_LOCAL_OFFSET = ZoneOffset.ofHours(-12);
     private final FlightRepository flightRepository;
     private final FlightFareRepository flightFareRepository;
     private final AirportRepository airportRepository;
@@ -306,6 +299,101 @@ public class FlightService {
         }
 
         return cheapestPrice;
+    }
+
+    @Transactional(readOnly = true)
+    public FlightStatusResponse getFlightStatus(FlightStatusRequest request) {
+        ServiceValidator.validate(request);
+        String flightIata = request.flightIata().toUpperCase(Locale.ROOT);
+        LocalDate departureDate = request.departureDate();
+        LocalDateTime startUtc = departureDate.atStartOfDay(MAX_LOCAL_OFFSET).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+        LocalDateTime endUtc = departureDate.plusDays(1).atStartOfDay(MIN_LOCAL_OFFSET).withZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
+        List<Flight> flights = flightRepository.findFlightStatusCandidates(flightIata, startUtc, endUtc)
+                .stream()
+                .filter(flight -> flight.getScheduledDepartureUtc()
+                        .atOffset(ZoneOffset.UTC)
+                        .atZoneSameInstant(ZoneId.of(flight.getOrigin().getTimezone()))
+                        .toLocalDate()
+                        .equals(departureDate))
+                .toList();
+
+        if (flights.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró el vuelo indicado para esa fecha");
+        }
+
+        if (flights.size() > 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Se encontraron varios vuelos con ese código y fecha");
+        }
+
+        return toFlightStatusResponse(flights.getFirst(), LocalDateTime.now(ZoneOffset.UTC));
+    }
+
+    private FlightStatusResponse toFlightStatusResponse(Flight flight, LocalDateTime nowUtc) {
+        LocalDateTime departureUtc;
+        LocalDateTime arrivalUtc;
+        long durationMinutes;
+
+        switch (flight.getStatus()) {
+            case SCHEDULED, BOARDING, DELAYED -> {
+                departureUtc = flight.getScheduledDepartureUtc();
+                arrivalUtc = flight.getScheduledArrivalUtc();
+                durationMinutes = calculateDurationMinutes(departureUtc, arrivalUtc);
+            }
+            case DEPARTED -> {
+                departureUtc = flight.getEstimatedDepartureUtc() != null
+                        ? flight.getEstimatedDepartureUtc()
+                        : flight.getScheduledDepartureUtc();
+
+                arrivalUtc = flight.getScheduledArrivalUtc();
+
+                long remainingSeconds = Duration.between(nowUtc, arrivalUtc).getSeconds();
+                durationMinutes = remainingSeconds <= 0 ? 0 : (remainingSeconds + 59) / 60;
+            }
+            case ARRIVED -> {
+                departureUtc = flight.getEstimatedDepartureUtc() != null
+                        ? flight.getEstimatedDepartureUtc()
+                        : flight.getScheduledDepartureUtc();
+
+                arrivalUtc = flight.getEstimatedArrivalUtc() != null
+                        ? flight.getEstimatedArrivalUtc()
+                        : flight.getScheduledArrivalUtc();
+
+                durationMinutes = calculateDurationMinutes(departureUtc, arrivalUtc);
+            }
+            case CANCELLED -> {
+                departureUtc = null;
+                arrivalUtc = null;
+                durationMinutes = calculateDurationMinutes(
+                        flight.getScheduledDepartureUtc(),
+                        flight.getScheduledArrivalUtc()
+                );
+            }
+            default -> throw new IllegalStateException("Estado de vuelo no soportado");
+        }
+
+        String aircraftModel = flight.getAircraft().getAircraftModel().getManufacturer()
+                + " " + flight.getAircraft().getAircraftModel().getModel();
+
+        return new FlightStatusResponse(
+                flight.getFlightIata(),
+                aircraftModel,
+                toUtcOffset(departureUtc),
+                toUtcOffset(arrivalUtc),
+                flight.getOrigin().getTimezone(),
+                flight.getDestination().getTimezone(),
+                toAirportUserResponse(flight.getOrigin()),
+                toAirportUserResponse(flight.getDestination()),
+                durationMinutes,
+                flight.getStatus()
+        );
+    }
+
+    private long calculateDurationMinutes(LocalDateTime departureUtc, LocalDateTime arrivalUtc) {
+        return Math.max(0, Duration.between(departureUtc, arrivalUtc).toMinutes());
+    }
+
+    private OffsetDateTime toUtcOffset(LocalDateTime utc) {
+        return utc != null ? utc.atOffset(ZoneOffset.UTC) : null;
     }
 
     private LocalDateTime startOfDayUtc(LocalDate date, Airport airport) {
